@@ -356,6 +356,11 @@ impl Tree {
     }
 
     /// Position of `child` among `parent`'s children (identity lookup).
+    ///
+    /// # Panics
+    ///
+    /// If `child` is not a direct child of `parent` (Python raises
+    /// `ValueError`).
     pub fn token_index(&self, parent: NodeId, child: NodeId) -> usize {
         self.token_index_from(parent, child, 0)
     }
@@ -750,14 +755,23 @@ impl<'a> Node<'a> {
         self.tree.matches(self.id, ttype, values)
     }
 
-    /// `Token.match(ttype, patterns, regex=True)`.
-    pub fn match_regex(&self, ttype: TokenType, patterns: &[&str]) -> bool {
-        let res: Vec<regex::Regex> = patterns
-            .iter()
-            .map(|p| regex::RegexBuilder::new(p).case_insensitive(self.is_keyword()).build().expect("invalid pattern"))
-            .collect();
-        let refs: Vec<&regex::Regex> = res.iter().collect();
-        self.tree.matches_regex(self.id, ttype, &refs)
+    /// `Token.match(ttype, patterns, regex=True)`: exact type, then any
+    /// pattern found in `normalized` (case-insensitive for keywords).
+    ///
+    /// Like Python, patterns are compiled lazily: a type mismatch returns
+    /// `Ok(false)` without compiling anything, and an invalid pattern is an
+    /// error only if it is reached before a match.
+    pub fn match_regex(&self, ttype: TokenType, patterns: &[&str]) -> Result<bool, regex::Error> {
+        if self.ttype() != Some(ttype) {
+            return Ok(false);
+        }
+        for p in patterns {
+            let re = regex::RegexBuilder::new(p).case_insensitive(self.is_keyword()).build()?;
+            if re.is_match(self.normalized()) {
+                return Ok(true);
+            }
+        }
+        Ok(false)
     }
 
     /// `within(cls)`: some ancestor is an instance of `kind`.
@@ -815,6 +829,10 @@ impl<'a> Node<'a> {
     }
 
     /// Index of `child` in this list.
+    ///
+    /// # Panics
+    ///
+    /// If `child` is not a direct child of this node.
     pub fn token_index(&self, child: Node<'_>) -> usize {
         self.tree.token_index(self.id, child.id)
     }

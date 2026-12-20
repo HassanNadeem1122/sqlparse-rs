@@ -1,0 +1,60 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    name: test (${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest, macos-latest]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          components: clippy, rustfmt
+      - run: cargo fmt --check
+      - run: cargo clippy --all-targets -- -D warnings
+      - run: cargo test
+
+  msrv:
+    name: build on Rust 1.82 (MSRV)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@1.82
+      - run: cargo build --lib --bins
+
+  differential:
+    name: differential test vs Python sqlparse 0.6.1
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Fetch python-sqlparse at the commit the port targets
+        run: |
+          git clone https://github.com/andialbrecht/sqlparse ../upstream
+          git -C ../upstream checkout 7d5bbe37a381913c2e86c135833ce4329c642cd0
+          pip install ../upstream
+      - name: Build corpus and Python results
+        run: |
+          python tools/diff/corpus.py ../upstream 3000
+          python tools/diff/py_run.py tools/diff/corpus.json expected.jsonl
+          python tools/diff/fuzz_corpus.py fuzz.json 4000 7
+          python tools/diff/py_run.py fuzz.json fuzz_expected.jsonl
+      - name: Run Rust and compare
+        run: |
+          cargo run --release --example diff_run -- tools/diff/corpus.json actual.jsonl
+          python tools/diff/compare.py tools/diff/corpus.json expected.jsonl actual.jsonl
+          cargo run --release --example diff_run -- fuzz.json fuzz_actual.jsonl
+          python tools/diff/compare.py fuzz.json fuzz_expected.jsonl fuzz_actual.jsonl

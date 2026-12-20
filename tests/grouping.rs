@@ -654,7 +654,7 @@ fn test_like_and_ilike_comparison() {
         for (where_token, expected) in where_clause.tokens().into_iter().zip(expected_tokens) {
             if where_token.ttype().is_some() {
                 match expected {
-                    Exp::T(tt, Some(v)) => assert!(where_token.match_regex(*tt, &[v])),
+                    Exp::T(tt, Some(v)) => assert!(where_token.match_regex(*tt, &[v]).unwrap()),
                     // values=None: Python only checks the ttype
                     Exp::T(tt, None) => assert!(where_token.match_(*tt, &[])),
                     Exp::K(..) => panic!("expected a group, got {where_token:?}"),

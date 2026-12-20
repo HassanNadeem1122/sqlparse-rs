@@ -211,6 +211,19 @@ fn tree_editing_keeps_python_semantics() {
 }
 
 #[test]
+fn match_regex_is_lazy_like_python() {
+    let mut t = sqlparse::Tree::default();
+    let id = t.new_token(T::Keyword, "from");
+    let tok = t.node(id);
+    // Type mismatch: False, the bad pattern is never compiled.
+    assert_eq!(tok.match_regex(T::Name, &["(bad"]), Ok(false));
+    // A match before the bad pattern wins.
+    assert_eq!(tok.match_regex(T::Keyword, &["FR", "(bad"]), Ok(true));
+    // Reaching the bad pattern is an error (Python: re.error), not a panic.
+    assert!(tok.match_regex(T::Keyword, &["(bad"]).is_err());
+}
+
+#[test]
 fn group_tokens_caches_value() {
     let mut stmts = sqlparse::parse("select a , b").unwrap();
     let stmt = &mut stmts[0];

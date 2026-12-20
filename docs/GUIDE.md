@@ -20,16 +20,16 @@ cargo install --git https://github.com/HassanNadeem1122/sqlparse-rs
 sqlformat --help
 ```
 
-You need Rust 1.80 or newer.
+You need Rust 1.82 or newer.
 
 ## Split a script into statements
 
 ```rust
 let stmts = sqlparse::split("select 1; select 2;\n-- done\nselect 3");
-assert_eq!(stmts, ["select 1;", "select 2;\n-- done\nselect 3"]);
+assert_eq!(stmts, ["select 1;", "select 2;", "-- done\nselect 3"]);
 ```
 
-`split` keeps each statement's text as written, trimmed at both ends. Semicolons inside strings, comments, `BEGIN ... END` blocks and dollar-quoted bodies do not split. To drop trailing semicolons:
+`split` keeps each statement's text as written, trimmed at both ends. Spaces and a same-line `--` comment after a semicolon stay with that statement; a line break starts the next one, which is why `-- done` opens the third statement. Semicolons inside strings, comments, `BEGIN ... END` blocks and dollar-quoted bodies do not split. To drop trailing semicolons:
 
 ```rust
 let lexer = sqlparse::Lexer::default_instance();
@@ -166,7 +166,41 @@ let deep = "(".repeat(200) + &")".repeat(200);
 assert!(matches!(sqlparse::parse(&deep), Err(sqlparse::SqlParseError::MaxDepth(100))));
 ```
 
+Python lets you raise or switch off these limits by assigning `grouping.MAX_GROUPING_DEPTH` and `MAX_GROUPING_TOKENS`. Here they live on the `Lexer`:
+
+```rust
+use sqlparse::{grouping::Limits, Lexer};
+
+let mut lexer = Lexer::new();
+lexer.set_limits(Limits { max_tokens: None, ..Limits::default() });
+// A 15,000-column SELECT now parses instead of returning MaxTokens.
+```
+
+With `max_depth: None`, a hard recursion ceiling of 500 levels still applies and returns `SqlParseError::Recursion` ("Maximum recursion depth exceeded", Python's message for the same case). A test runs this on a 1 MiB stack to make sure deep input fails cleanly instead of overflowing.
+
 `split` and plain `format` (no grouping options) never fail.
+
+## Custom filters
+
+`FilterStack` is public, so you can build your own pipeline the way Python code appends to `stack.preprocess`, `stack.stmtprocess` and `stack.postprocess`:
+
+```rust
+use sqlparse::filters::{OutputFilter, OutputLanguage, StmtFilter, StripCommentsFilter, TokenFilter};
+use sqlparse::{Case, FilterStack, Lexer};
+
+let mut stack = FilterStack::new();
+stack.enable_grouping();
+stack.add_preprocess(TokenFilter::KeywordCase(Case::Upper));
+stack.add_stmtprocess(StmtFilter::StripComments(StripCommentsFilter));
+stack.add_postprocess(OutputFilter::with_varname(OutputLanguage::Python, "q"));
+stack.run(Lexer::default_instance(), "select 1 -- one\n", |stmt| {
+    println!("{stmt}");
+    Ok(())
+})?;
+# Ok::<(), sqlparse::SqlParseError>(())
+```
+
+To edit trees yourself, `Statement::tree_mut()` gives you the arena. `Tree` has the Python `TokenList` editing methods under the same names: `group_tokens`, `insert_before`, `insert_after`, `token_index`, `token_next_by`, plus `children` / `children_mut`, `set_value` and `set_ttype`. They keep Python's quirks: `set_value` does not change `normalized`, `set_ttype` does not recompute `is_keyword`, and a group's cached `value` is not refreshed when its children change (`to_string()` always is).
 
 ## The `sqlformat` CLI
 
@@ -182,10 +216,13 @@ sqlformat --encoding gbk legacy.sql      # non-UTF-8 input
 
 Exit codes: 0 on success, 1 when a file fails (bad input, unreadable file, invalid option value), 2 for usage errors. A formatting error never truncates the output file, because formatting happens before the file is opened.
 
-Two deliberate differences from the Python tool:
+`--encoding` takes Python codec names (`utf-8`, `utf-8-sig`, `latin-1`, `ascii`, `cp1252`, `cp1251`, `gbk`, `shift_jis`, ...). Python's spelling rules apply: case doesn't matter, and `-`, `_` and spaces are interchangeable. `latin-1` maps each byte to the code point of the same value and `ascii` rejects bytes above 0x7F, as in Python. (The WHATWG rules most Rust encoding libraries follow treat both as windows-1252. An early build of this port did too, until the drift audit caught it.)
+
+Deliberate differences from the Python tool:
 
 - Output always uses `\n` line endings. Python's text mode writes `\r\n` on Windows.
-- Undecodable input is reported as `[ERROR] Failed to read ...` with exit code 1. Python crashes with a `UnicodeDecodeError` traceback.
+- Stdout is always UTF-8. Python writes in the console's code page, which mangles non-ASCII text on a default Windows console.
+- Undecodable input or an unknown codec is reported as `[ERROR] Failed to read ...` with exit code 1. Python crashes with a `UnicodeDecodeError` or `LookupError` traceback.
 
 ## Coming from Python
 
@@ -214,6 +251,9 @@ Two deliberate differences from the Python tool:
 | `ident.get_real_name()` etc. | same names, return `Option<String>` |
 | `stmt._pprint_tree()` | `print!("{}", stmt.pprint_tree())` |
 | `Lexer.get_default_instance().add_keywords(d)` | `let mut lx = Lexer::new(); lx.add_keywords(...)`, then `parse_with(&lx, ..)` |
+| `grouping.MAX_GROUPING_TOKENS = None` | `lx.set_limits(Limits { max_tokens: None, ..Limits::default() })` |
+| `stack.stmtprocess.append(f)` | `stack.add_stmtprocess(f)` |
+| `tlist.group_tokens(cls, start, end)` | `tree.group_tokens(list, Kind::X, start, end, true, false)` |
 | `SQLParseError` | `SqlParseError` |
 
 Python validates option *values* at runtime (`keyword_case='foo'` raises). In Rust most of those mistakes do not compile. The remaining runtime checks (`indent_width: Some(0)`, `truncate_strings: Some(1)`, `right_margin` below 10) return `SqlParseError::InvalidOption` with Python's message.

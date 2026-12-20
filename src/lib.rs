@@ -96,3 +96,9 @@ pub fn split_with(lexer: &Lexer, sql: &str, strip_semicolon: bool) -> Vec<String
 pub fn tokenize(sql: &str) -> Vec<(TokenType, &str)> {
     lexer::tokenize(sql)
 }
+
+/// Every Rust example in docs/GUIDE.md runs as a doctest, so the guide
+/// can't drift from the code.
+#[cfg(doctest)]
+#[doc = include_str!("../docs/GUIDE.md")]
+pub struct GuideDoctests;
