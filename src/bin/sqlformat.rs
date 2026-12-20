@@ -264,32 +264,108 @@ fn error(msg: &str) -> u8 {
     1
 }
 
+/// A text codec, resolved from a Python codec name.
+///
+/// `encoding_rs` follows the WHATWG Encoding Standard, which maps
+/// `latin-1`, `iso-8859-1` and `ascii` to windows-1252. Python does not:
+/// its latin-1 maps every byte to the code point of the same value, and
+/// its ascii rejects bytes above 0x7F. Those two, plus UTF-8, are handled
+/// here; everything else goes to `encoding_rs`.
+enum Codec {
+    Utf8 { strip_bom: bool },
+    Latin1,
+    Ascii,
+    Cp1252,
+    Other(&'static encoding_rs::Encoding),
+}
+
+/// Python's codec-name normalization: case-insensitive, and `-`, `_` and
+/// spaces are interchangeable.
+fn codec_for(name: &str) -> Option<Codec> {
+    let n: String =
+        name.trim().to_ascii_lowercase().chars().map(|c| if c == '_' || c == ' ' { '-' } else { c }).collect();
+    Some(match n.as_str() {
+        "utf-8" | "utf8" | "u8" | "utf" | "cp65001" => Codec::Utf8 { strip_bom: false },
+        "utf-8-sig" | "utf8-sig" => Codec::Utf8 { strip_bom: true },
+        "latin-1" | "latin1" | "latin" | "l1" | "iso-8859-1" | "iso8859-1" | "8859" | "cp819" | "iso-ir-100" => {
+            Codec::Latin1
+        }
+        "ascii" | "us-ascii" | "646" | "us" => Codec::Ascii,
+        "cp1252" | "windows-1252" => Codec::Cp1252,
+        "cp936" | "ms936" => Codec::Other(encoding_rs::GBK),
+        other => Codec::Other(encoding_rs::Encoding::for_label(other.as_bytes())?),
+    })
+}
+
+/// Python cp1252 leaves these five bytes undefined (WHATWG maps them to
+/// C1 controls).
+const CP1252_UNDEFINED: [u8; 5] = [0x81, 0x8D, 0x8F, 0x90, 0x9D];
+
 /// Decode bytes like Python's text-mode `open(..., encoding=enc)`:
 /// strict decoding plus universal newlines (CRLF and CR become LF).
 fn decode(bytes: &[u8], enc: &str) -> Result<String, String> {
-    let encoding = encoding_rs::Encoding::for_label(normalize_label(enc).as_bytes())
-        .ok_or_else(|| format!("unknown encoding: {enc}"))?;
-    let (text, had_errors) = encoding.decode_without_bom_handling(bytes);
-    if had_errors {
-        return Err(format!("'{enc}' codec can't decode the input"));
-    }
+    let codec = codec_for(enc).ok_or_else(|| format!("unknown encoding: {enc}"))?;
+    let bad = || format!("'{enc}' codec can't decode the input");
+    let text: String = match codec {
+        Codec::Utf8 { strip_bom } => {
+            let b = if strip_bom { bytes.strip_prefix(b"\xEF\xBB\xBF").unwrap_or(bytes) } else { bytes };
+            std::str::from_utf8(b).map_err(|_| bad())?.to_string()
+        }
+        Codec::Latin1 => bytes.iter().map(|&b| b as char).collect(),
+        Codec::Ascii => {
+            if !bytes.is_ascii() {
+                return Err(bad());
+            }
+            bytes.iter().map(|&b| b as char).collect()
+        }
+        Codec::Cp1252 => {
+            if bytes.iter().any(|b| CP1252_UNDEFINED.contains(b)) {
+                return Err(bad());
+            }
+            encoding_rs::WINDOWS_1252.decode_without_bom_handling(bytes).0.into_owned()
+        }
+        Codec::Other(e) => {
+            let (text, had_errors) = e.decode_without_bom_handling(bytes);
+            if had_errors {
+                return Err(bad());
+            }
+            text.into_owned()
+        }
+    };
     Ok(text.replace("\r\n", "\n").replace('\r', "\n"))
 }
 
-fn encode(text: &str, enc: &str) -> Vec<u8> {
-    match encoding_rs::Encoding::for_label(normalize_label(enc).as_bytes()) {
-        Some(e) => e.encode(text).0.into_owned(),
-        None => text.as_bytes().to_vec(),
-    }
-}
-
-/// Map Python codec spellings that WHATWG labels lack.
-fn normalize_label(enc: &str) -> String {
-    let e = enc.to_ascii_lowercase().replace('_', "-");
-    match e.as_str() {
-        "utf8" | "u8" => "utf-8".into(),
-        "cp936" => "gbk".into(),
-        _ => e,
+/// Encode for writing. Fails, like Python, when a char has no mapping.
+fn encode(text: &str, enc: &str) -> Result<Vec<u8>, String> {
+    let codec = codec_for(enc).ok_or_else(|| format!("unknown encoding: {enc}"))?;
+    let bad = || format!("'{enc}' codec can't encode the output");
+    match codec {
+        Codec::Utf8 { strip_bom } => {
+            let mut out = if strip_bom { b"\xEF\xBB\xBF".to_vec() } else { Vec::new() };
+            out.extend_from_slice(text.as_bytes());
+            Ok(out)
+        }
+        Codec::Latin1 => text.chars().map(|c| u8::try_from(c as u32).map_err(|_| bad())).collect(),
+        Codec::Ascii => {
+            if text.is_ascii() {
+                Ok(text.as_bytes().to_vec())
+            } else {
+                Err(bad())
+            }
+        }
+        Codec::Cp1252 | Codec::Other(_) => {
+            let e = match codec {
+                Codec::Other(e) => e,
+                _ => encoding_rs::WINDOWS_1252,
+            };
+            let (bytes, used, had_errors) = e.encode(text);
+            // encoding_rs can only encode to UTF-8 for UTF-16 labels; treat
+            // a silent switch of output encoding as an error too.
+            if had_errors || used != e {
+                return Err(bad());
+            }
+            Ok(bytes.into_owned())
+        }
     }
 }
 
@@ -359,11 +435,19 @@ fn process_file(filename: &str, args: &Args) -> u8 {
         o.clone()
     } else {
         let mut out = std::io::stdout().lock();
-        let _ = out.write_all(s.as_bytes());
-        let _ = out.flush();
-        return 0;
+        return match out.write_all(s.as_bytes()).and_then(|_| out.flush()) {
+            Ok(()) => 0,
+            // A closed pipe (`sqlformat x.sql | head`) is not an error.
+            Err(e) if e.kind() == std::io::ErrorKind::BrokenPipe => 0,
+            Err(e) => error(&format!("Failed to write output: {e}")),
+        };
     };
-    match std::fs::write(&outfile, encode(&s, &args.encoding)) {
+    // Encode before opening, so an encoding failure leaves the file intact.
+    let bytes = match encode(&s, &args.encoding) {
+        Ok(b) => b,
+        Err(e) => return error(&format!("Failed to write {outfile}: {e}")),
+    };
+    match std::fs::write(&outfile, bytes) {
         Ok(()) => 0,
         Err(e) => error(&format!("Failed to open {outfile}: {e}")),
     }

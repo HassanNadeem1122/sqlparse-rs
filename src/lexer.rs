@@ -15,6 +15,7 @@ use std::collections::HashMap;
 use std::hash::{BuildHasherDefault, Hasher};
 use std::sync::LazyLock;
 
+use crate::grouping::Limits;
 use crate::keywords_data;
 use crate::tokens::TokenType;
 use crate::unicode_data;
@@ -1078,11 +1079,13 @@ struct Scan {
 /// [`Lexer::default()`] gives the same rules and keyword tables as Python
 /// sqlparse's default instance. Unlike Python there is no mutable global
 /// singleton: build a `Lexer`, change it, and pass it to the `*_with`
-/// entry points.
+/// entry points. Because it is the one configuration object every entry
+/// point takes, it also carries the grouping [`Limits`].
 #[derive(Clone, Debug)]
 pub struct Lexer {
     rules: Vec<Rule>,
     keywords: HashMap<String, TokenType, BuildHasherDefault<Fnv1a>>,
+    limits: Limits,
 }
 
 static DEFAULT_LEXER: LazyLock<Lexer> = LazyLock::new(Lexer::new);
@@ -1111,7 +1114,18 @@ impl Lexer {
 
     /// A lexer with no rules and no keywords (Python's `clear()`).
     pub fn empty() -> Lexer {
-        Lexer { rules: Vec::new(), keywords: HashMap::default() }
+        Lexer { rules: Vec::new(), keywords: HashMap::default(), limits: Limits::default() }
+    }
+
+    /// Grouping limits used by `parse_with` / `format_with`.
+    pub fn limits(&self) -> Limits {
+        self.limits
+    }
+
+    /// Change the grouping limits (Python: assigning
+    /// `sqlparse.engine.grouping.MAX_GROUPING_DEPTH` / `MAX_GROUPING_TOKENS`).
+    pub fn set_limits(&mut self, limits: Limits) {
+        self.limits = limits;
     }
 
     /// Replace the rule list.

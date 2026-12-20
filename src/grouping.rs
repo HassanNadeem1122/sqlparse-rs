@@ -17,10 +17,35 @@ use crate::error::{Result, SqlParseError};
 use crate::sql::{Kind, NodeId, Tree};
 use crate::tokens::TokenType as T;
 
-/// Maximum nesting depth for grouping (DoS guard, same as Python).
+/// Default maximum nesting depth for grouping (DoS guard, same as Python).
 pub const MAX_GROUPING_DEPTH: usize = 100;
-/// Maximum children in one list for grouping (DoS guard, same as Python).
+/// Default maximum children in one list for grouping (DoS guard, same as Python).
 pub const MAX_GROUPING_TOKENS: usize = 10000;
+/// Hard ceiling on grouping recursion, applied even when `max_depth` is
+/// `None`. Python gets the same protection from its interpreter recursion
+/// limit, which `FilterStack.run` turns into `SQLParseError`.
+pub const MAX_RECURSION: usize = 500;
+
+/// Grouping limits. Python keeps these in module globals
+/// (`grouping.MAX_GROUPING_DEPTH`, `grouping.MAX_GROUPING_TOKENS`) that
+/// callers may raise or set to `None`; here they live on the [`Lexer`]
+/// passed to the `*_with` entry points.
+///
+/// [`Lexer`]: crate::Lexer
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct Limits {
+    /// Maximum nesting depth; `None` disables the check (the recursion
+    /// ceiling [`MAX_RECURSION`] still applies).
+    pub max_depth: Option<usize>,
+    /// Maximum children in one token list; `None` disables the check.
+    pub max_tokens: Option<usize>,
+}
+
+impl Default for Limits {
+    fn default() -> Self {
+        Limits { max_depth: Some(MAX_GROUPING_DEPTH), max_tokens: Some(MAX_GROUPING_TOKENS) }
+    }
+}
 
 const T_NUMERICAL: [T; 3] = [T::Number, T::NumberInteger, T::NumberFloat];
 const T_STRING: [T; 3] = [T::String, T::StringSingle, T::StringSymbol];
@@ -31,11 +56,19 @@ const T_NUM_STR_NAME: [T; 8] =
     [T_NUMERICAL[0], T_NUMERICAL[1], T_NUMERICAL[2], T_STRING[0], T_STRING[1], T_STRING[2], T_NAME[0], T_NAME[1]];
 
 fn check_limits(t: &Tree, list: NodeId, depth: usize) -> Result<()> {
-    if depth > MAX_GROUPING_DEPTH {
-        return Err(SqlParseError::MaxDepth(MAX_GROUPING_DEPTH));
+    let limits = t.limits;
+    if let Some(max) = limits.max_depth {
+        if depth > max {
+            return Err(SqlParseError::MaxDepth(max));
+        }
     }
-    if t.len(list) > MAX_GROUPING_TOKENS {
-        return Err(SqlParseError::MaxTokens(MAX_GROUPING_TOKENS));
+    if depth > MAX_RECURSION {
+        return Err(SqlParseError::Recursion);
+    }
+    if let Some(max) = limits.max_tokens {
+        if t.len(list) > max {
+            return Err(SqlParseError::MaxTokens(max));
+        }
     }
     Ok(())
 }

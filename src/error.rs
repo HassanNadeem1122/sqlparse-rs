@@ -9,6 +9,10 @@ pub enum SqlParseError {
     MaxDepth(usize),
     /// A token list was longer than [`crate::grouping::MAX_GROUPING_TOKENS`].
     MaxTokens(usize),
+    /// Grouping recursed past [`crate::grouping::MAX_RECURSION`] (only
+    /// reachable with `max_depth: None`). Python reports this as
+    /// "Maximum recursion depth exceeded".
+    Recursion,
     /// A formatting option had an invalid value.
     InvalidOption(String),
     /// The requested feature exists in the API but has no implementation,
@@ -21,6 +25,7 @@ impl fmt::Display for SqlParseError {
         match self {
             SqlParseError::MaxDepth(n) => write!(f, "Maximum grouping depth exceeded ({n})."),
             SqlParseError::MaxTokens(n) => write!(f, "Maximum number of tokens exceeded ({n})."),
+            SqlParseError::Recursion => f.write_str("Maximum recursion depth exceeded"),
             SqlParseError::InvalidOption(msg) => f.write_str(msg),
             SqlParseError::NotImplemented(what) => write!(f, "{what} is not implemented"),
         }

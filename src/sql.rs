@@ -114,11 +114,13 @@ pub(crate) struct NodeData {
 #[derive(Clone, Debug, Default)]
 pub struct Tree {
     pub(crate) nodes: Vec<NodeData>,
+    /// Limits for the grouping run over this tree.
+    pub(crate) limits: crate::grouping::Limits,
 }
 
 impl Tree {
     pub(crate) fn with_capacity(n: usize) -> Tree {
-        Tree { nodes: Vec::with_capacity(n) }
+        Tree { nodes: Vec::with_capacity(n), limits: Default::default() }
     }
 
     /// Create a leaf token (Python `sql.Token(ttype, value)`).
@@ -183,6 +185,19 @@ impl Tree {
     #[inline]
     pub fn node(&self, id: NodeId) -> Node<'_> {
         Node { tree: self, id }
+    }
+
+    /// Children of a node (Python `tlist.tokens`), read-only.
+    pub fn children(&self, id: NodeId) -> &[NodeId] {
+        &self.nodes[id.ix()].children
+    }
+
+    /// Children of a node, mutable (Python `tlist.tokens.insert(...)` and
+    /// friends). Like Python, this does not update parent links or cached
+    /// group values; use [`Tree::insert_before`] / [`Tree::group_tokens`]
+    /// when you want those.
+    pub fn children_mut(&mut self, id: NodeId) -> &mut Vec<NodeId> {
+        &mut self.nodes[id.ix()].children
     }
 
     #[inline]
@@ -341,7 +356,7 @@ impl Tree {
     }
 
     /// Position of `child` among `parent`'s children (identity lookup).
-    pub(crate) fn token_index(&self, parent: NodeId, child: NodeId) -> usize {
+    pub fn token_index(&self, parent: NodeId, child: NodeId) -> usize {
         self.token_index_from(parent, child, 0)
     }
 
@@ -380,7 +395,17 @@ impl Tree {
 
     /// `token_next_by(..., idx=idx)` with an arbitrary predicate. `idx` is
     /// Python's `idx` argument (search starts at `idx + 1`); pass `None`
-    /// for the default of `-1`.
+    /// for the default of `-1`. Combine `i=`, `m=` and `t=` tests inside
+    /// the predicate.
+    pub fn token_next_by(
+        &self,
+        list: NodeId,
+        idx: Option<usize>,
+        f: impl FnMut(&Tree, NodeId) -> bool,
+    ) -> Option<(usize, NodeId)> {
+        self.next_by(list, idx, f)
+    }
+
     pub(crate) fn next_by(
         &self,
         list: NodeId,
@@ -398,7 +423,7 @@ impl Tree {
     }
 
     /// `token_next(idx, skip_ws, skip_cm)`.
-    pub(crate) fn token_next(
+    pub fn token_next(
         &self,
         list: NodeId,
         idx: Option<usize>,
@@ -410,7 +435,7 @@ impl Tree {
     }
 
     /// `token_prev(idx, skip_ws, skip_cm)`.
-    pub(crate) fn token_prev(
+    pub fn token_prev(
         &self,
         list: NodeId,
         idx: Option<usize>,
@@ -422,7 +447,7 @@ impl Tree {
     }
 
     /// `token_first(skip_ws, skip_cm)`.
-    pub(crate) fn token_first(&self, list: NodeId, skip_ws: bool, skip_cm: bool) -> Option<NodeId> {
+    pub fn token_first(&self, list: NodeId, skip_ws: bool, skip_cm: bool) -> Option<NodeId> {
         self.token_matching_by(list, 0, None, false, Tree::skip_matcher(skip_ws, skip_cm)).map(|x| x.1)
     }
 
@@ -438,7 +463,7 @@ impl Tree {
     }
 
     /// `group_tokens(grp_cls, start, end, include_end, extend)`.
-    pub(crate) fn group_tokens(
+    pub fn group_tokens(
         &mut self,
         list: NodeId,
         kind: Kind,
@@ -475,12 +500,12 @@ impl Tree {
     }
 
     /// `insert_before(where, token)` with an index.
-    pub(crate) fn insert_before(&mut self, list: NodeId, idx: usize, token: NodeId) {
+    pub fn insert_before(&mut self, list: NodeId, idx: usize, token: NodeId) {
         self.insert_at(list, idx, token);
     }
 
     /// `insert_after(where, token, skip_ws)` with an index.
-    pub(crate) fn insert_after(&mut self, list: NodeId, idx: usize, token: NodeId, skip_ws: bool) {
+    pub fn insert_after(&mut self, list: NodeId, idx: usize, token: NodeId, skip_ws: bool) {
         match self.token_next(list, Some(idx), skip_ws, false) {
             None => {
                 self.n_mut(token).parent = Some(list);
@@ -491,12 +516,12 @@ impl Tree {
     }
 
     /// Groups among the children (`get_sublists()`), snapshot.
-    pub(crate) fn sublists(&self, list: NodeId) -> Vec<NodeId> {
+    pub fn sublists(&self, list: NodeId) -> Vec<NodeId> {
         self.kids(list).iter().copied().filter(|&c| self.is_group(c)).collect()
     }
 
     /// `within(group_cls)`.
-    pub(crate) fn within(&self, id: NodeId, kind: Kind) -> bool {
+    pub fn within(&self, id: NodeId, kind: Kind) -> bool {
         let mut p = self.n(id).parent;
         while let Some(pid) = p {
             if self.is_instance(pid, kind) {
@@ -507,9 +532,9 @@ impl Tree {
         false
     }
 
-    /// Detach `id` from the arena root so a fresh tree can be cut later.
-    /// (Nodes are never freed; arenas are per statement.)
-    pub(crate) fn parent(&self, id: NodeId) -> Option<NodeId> {
+    /// Parent of `id` (Python `token.parent`). As in Python, tokens inserted
+    /// with a raw list insert keep no parent.
+    pub fn parent(&self, id: NodeId) -> Option<NodeId> {
         self.n(id).parent
     }
 }

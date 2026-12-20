@@ -108,6 +108,21 @@ impl FilterStack {
         self.grouping = true;
     }
 
+    /// Append a token-stream filter (Python `stack.preprocess.append`).
+    pub fn add_preprocess(&mut self, f: TokenFilter) {
+        self.preprocess.push(f);
+    }
+
+    /// Append a statement filter (Python `stack.stmtprocess.append`).
+    pub fn add_stmtprocess(&mut self, f: StmtFilter) {
+        self.stmtprocess.push(f);
+    }
+
+    /// Append an output filter (Python `stack.postprocess.append`).
+    pub fn add_postprocess(&mut self, f: OutputFilter) {
+        self.postprocess.push(f);
+    }
+
     /// Python `build_filter_stack`.
     pub fn from_options(v: &ValidatedOptions) -> FilterStack {
         let o = &v.o;
@@ -181,6 +196,7 @@ impl FilterStack {
             let n = chunk.len();
             let mut stmt = Statement::from_tokens(chunk.iter().map(|(t, v)| (*t, v.as_ref())), n);
             if self.grouping {
+                stmt.tree.limits = lexer.limits();
                 grouping::group_statement(&mut stmt.tree, stmt.root)?;
             }
             for f in &mut self.stmtprocess {
