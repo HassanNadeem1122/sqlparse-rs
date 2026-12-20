@@ -130,12 +130,7 @@ fn test_grouping_identifiers() {
 #[test]
 fn test_simple_identifiers() {
     for s in [
-        "1 as f",
-        "foo as f",
-        "foo f",
-        "1/2 as f",
-        "1/2 f",
-        "1<2 as f", // issue327
+        "1 as f", "foo as f", "foo f", "1/2 as f", "1/2 f", "1<2 as f", // issue327
         "1<2 f",
     ] {
         let st = parse1(s);
@@ -388,10 +383,7 @@ fn test_grouping_typecast() {
     // note: typecast needs to be 2nd token for this test
     for (sql, expected) in [
         ("select foo::integer from bar", "integer"),
-        (
-            "select (current_database())::information_schema.sql_identifier",
-            "information_schema.sql_identifier",
-        ),
+        ("select (current_database())::information_schema.sql_identifier", "information_schema.sql_identifier"),
     ] {
         let st = parse1(sql);
         assert_eq!(st.root().tokens()[2].get_typecast().as_deref(), Some(expected), "case {sql:?}");
@@ -639,9 +631,7 @@ fn test_comparison_with_parenthesis() {
 #[test]
 fn test_comparison_with_strings() {
     // issue148
-    for operator in [
-        "=", "!=", ">", "<", "<=", ">=", "~", "~~", "!~~", "LIKE", "NOT LIKE", "ILIKE", "NOT ILIKE",
-    ] {
+    for operator in ["=", "!=", ">", "<", "<=", ">=", "~", "~~", "!~~", "LIKE", "NOT LIKE", "ILIKE", "NOT ILIKE"] {
         let st = parse1(&format!("foo {operator} 'bar'"));
         let p = st.root();
         assert_eq!(p.tokens().len(), 1, "case {operator:?}");

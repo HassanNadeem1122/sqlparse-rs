@@ -137,9 +137,8 @@ fn resolve_long(name: &str) -> Result<(&'static str, bool), String> {
 }
 
 fn parse_case(opt: &str, v: &str) -> Result<Case, String> {
-    Case::parse(v).ok_or_else(|| {
-        format!("argument {opt}: invalid choice: '{v}' (choose from 'upper', 'lower', 'capitalize')")
-    })
+    Case::parse(v)
+        .ok_or_else(|| format!("argument {opt}: invalid choice: '{v}' (choose from 'upper', 'lower', 'capitalize')"))
 }
 
 fn parse_int(opt: &str, v: &str) -> Result<i64, String> {
@@ -170,7 +169,9 @@ fn apply(args: &mut Args, name: &str, value: Option<String>) -> Result<Option<Pa
             args.output_format = Some(match v.as_str() {
                 "python" => OutputLanguage::Python,
                 "php" => OutputLanguage::Php,
-                _ => return Err(format!("argument -l/--language: invalid choice: '{v}' (choose from 'python', 'php')")),
+                _ => {
+                    return Err(format!("argument -l/--language: invalid choice: '{v}' (choose from 'python', 'php')"))
+                }
             })
         }
         "--strip-comments" => args.strip_comments = true,
@@ -215,8 +216,8 @@ fn parse_args(argv: Vec<String>) -> ParseOutcome {
                         None => Some(it.next().ok_or_else(|| format!("argument {long}: expected one argument"))?),
                     }
                 } else {
-                    if inline.is_some() {
-                        return Err(format!("argument {long}: ignored explicit argument '{}'", inline.unwrap()));
+                    if let Some(v) = inline {
+                        return Err(format!("argument {long}: ignored explicit argument '{v}'"));
                     }
                     None
                 };

@@ -291,7 +291,7 @@ impl Tree {
         if n.is_keyword {
             values.iter().any(|v| ascii_or_py_upper_eq(v, norm))
         } else {
-            values.iter().any(|v| *v == norm)
+            values.contains(&norm)
         }
     }
 
@@ -309,6 +309,12 @@ impl Tree {
         }
         let norm = self.normalized(id);
         patterns.iter().any(|p| p.is_match(norm))
+    }
+
+    /// `Token.match(ttype, patterns, regex=True)` with all patterns compiled
+    /// into one set (same result: any pattern found in `normalized`).
+    pub(crate) fn matches_regex_set(&self, id: NodeId, t: TokenType, set: &regex::RegexSet) -> bool {
+        self.ttype(id) == Some(t) && set.is_match(self.normalized(id))
     }
 
     /// All leaves under `id`, in order (`flatten()`).
@@ -340,11 +346,7 @@ impl Tree {
     }
 
     pub(crate) fn token_index_from(&self, parent: NodeId, child: NodeId, start: usize) -> usize {
-        start
-            + self.kids(parent)[start..]
-                .iter()
-                .position(|&c| c == child)
-                .expect("token is not a child of this list")
+        start + self.kids(parent)[start..].iter().position(|&c| c == child).expect("token is not a child of this list")
     }
 
     // -- TokenList navigation -------------------------------------------
@@ -391,19 +393,30 @@ impl Tree {
 
     fn skip_matcher(skip_ws: bool, skip_cm: bool) -> impl Fn(&Tree, NodeId) -> bool {
         move |t: &Tree, id: NodeId| {
-            !((skip_ws && t.is_ws(id))
-                || (skip_cm && (t.tt_in(id, TokenType::Comment) || t.kind(id) == Kind::Comment)))
+            !((skip_ws && t.is_ws(id)) || (skip_cm && (t.tt_in(id, TokenType::Comment) || t.kind(id) == Kind::Comment)))
         }
     }
 
     /// `token_next(idx, skip_ws, skip_cm)`.
-    pub(crate) fn token_next(&self, list: NodeId, idx: Option<usize>, skip_ws: bool, skip_cm: bool) -> Option<(usize, NodeId)> {
+    pub(crate) fn token_next(
+        &self,
+        list: NodeId,
+        idx: Option<usize>,
+        skip_ws: bool,
+        skip_cm: bool,
+    ) -> Option<(usize, NodeId)> {
         let idx = idx?;
         self.token_matching_by(list, idx + 1, None, false, Tree::skip_matcher(skip_ws, skip_cm))
     }
 
     /// `token_prev(idx, skip_ws, skip_cm)`.
-    pub(crate) fn token_prev(&self, list: NodeId, idx: Option<usize>, skip_ws: bool, skip_cm: bool) -> Option<(usize, NodeId)> {
+    pub(crate) fn token_prev(
+        &self,
+        list: NodeId,
+        idx: Option<usize>,
+        skip_ws: bool,
+        skip_cm: bool,
+    ) -> Option<(usize, NodeId)> {
         let idx = idx?;
         self.token_matching_by(list, idx + 1, None, true, Tree::skip_matcher(skip_ws, skip_cm))
     }
@@ -716,12 +729,7 @@ impl<'a> Node<'a> {
     pub fn match_regex(&self, ttype: TokenType, patterns: &[&str]) -> bool {
         let res: Vec<regex::Regex> = patterns
             .iter()
-            .map(|p| {
-                regex::RegexBuilder::new(p)
-                    .case_insensitive(self.is_keyword())
-                    .build()
-                    .expect("invalid pattern")
-            })
+            .map(|p| regex::RegexBuilder::new(p).case_insensitive(self.is_keyword()).build().expect("invalid pattern"))
             .collect();
         let refs: Vec<&regex::Regex> = res.iter().collect();
         self.tree.matches_regex(self.id, ttype, &refs)
@@ -778,9 +786,7 @@ impl<'a> Node<'a> {
 
     /// `token_next_by(m=(ttype, values))` from the start.
     pub fn token_next_by_match(&self, ttype: TokenType, values: &[&str]) -> Option<(usize, Node<'a>)> {
-        self.tree
-            .next_by(self.id, None, |t, id| t.matches(id, ttype, values))
-            .map(|(i, c)| (i, self.wrap(c)))
+        self.tree.next_by(self.id, None, |t, id| t.matches(id, ttype, values)).map(|(i, c)| (i, self.wrap(c)))
     }
 
     /// Index of `child` in this list.
@@ -808,11 +814,8 @@ impl<'a> Node<'a> {
         if !self.kind().has_name_alias() {
             return None;
         }
-        let dot_idx = self
-            .tree
-            .kids(self.id)
-            .iter()
-            .rposition(|&c| self.tree.matches(c, TokenType::Punctuation, &["."]));
+        let dot_idx =
+            self.tree.kids(self.id).iter().rposition(|&c| self.tree.matches(c, TokenType::Punctuation, &["."]));
         self.get_first_name(dot_idx, false, false, true)
     }
 
@@ -945,10 +948,7 @@ impl<'a> Node<'a> {
 
     /// `IdentifierList.get_identifiers()`.
     pub fn get_identifiers(&self) -> Vec<Node<'a>> {
-        self.tokens()
-            .into_iter()
-            .filter(|n| !(n.is_whitespace() || n.match_(TokenType::Punctuation, &[","])))
-            .collect()
+        self.tokens().into_iter().filter(|n| !(n.is_whitespace() || n.match_(TokenType::Punctuation, &[","]))).collect()
     }
 
     /// `Comment.is_multiline()`.
@@ -1016,11 +1016,8 @@ impl<'a> Node<'a> {
 
     fn repr_value(&self) -> String {
         let raw = self.to_string();
-        let raw: String = if raw.chars().count() > 7 {
-            raw.chars().take(6).chain("...".chars()).collect()
-        } else {
-            raw
-        };
+        let raw: String =
+            if raw.chars().count() > 7 { raw.chars().take(6).chain("...".chars()).collect() } else { raw };
         collapse_ws(&raw)
     }
 

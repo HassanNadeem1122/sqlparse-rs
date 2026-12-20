@@ -11,7 +11,9 @@ mod reindent;
 mod tokens;
 
 pub use aligned_indent::AlignedIndentFilter;
-pub use others::{SpacesAroundOperatorsFilter, StripCommentsFilter, StripTrailingSemicolonFilter, StripWhitespaceFilter};
+pub use others::{
+    SpacesAroundOperatorsFilter, StripCommentsFilter, StripTrailingSemicolonFilter, StripWhitespaceFilter,
+};
 pub use output::{OutputFilter, OutputLanguage};
 pub use reindent::{ReindentFilter, ReindentOptions};
 pub use tokens::{Case, TokenFilter};

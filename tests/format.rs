@@ -73,10 +73,7 @@ fn format_test_strip_comments_single() {
         ("select *-- statement starts here\n\nfrom foo", "select *\n\nfrom foo"),
         ("select * from foo-- statement starts here\nwhere", "select * from foo\nwhere"),
         ("select a-- statement starts here\nfrom foo", "select a\nfrom foo"),
-        (
-            concat!("--comment\nselect a-- statement starts here\n", "from foo--comment\nf"),
-            "select a\nfrom foo\nf",
-        ),
+        (concat!("--comment\nselect a-- statement starts here\n", "from foo--comment\nf"), "select a\nfrom foo\nf"),
         ("--A;--B;", ""),
         ("--A;\n--B;", ""),
     ];
@@ -134,10 +131,7 @@ fn format_test_strip_comments_preserves_hint() {
         ("#+ hint\nselect * from foo", "#+ hint\nselect * from foo"),
         ("select --+full(u)\n--comment simple", "select --+full(u)\n"),
         ("#+ hint\nselect * from foo\n# comment simple", "#+ hint\nselect * from foo\n"),
-        (
-            "SELECT /*+cluster(T)*/* FROM T_EEE T where A >:1",
-            "SELECT /*+cluster(T)*/* FROM T_EEE T where A >:1",
-        ),
+        ("SELECT /*+cluster(T)*/* FROM T_EEE T where A >:1", "SELECT /*+cluster(T)*/* FROM T_EEE T where A >:1"),
         (
             "insert /*+ DIRECT */ into sch.table_name as select * from foo",
             "insert /*+ DIRECT */ into sch.table_name as select * from foo",
@@ -518,10 +512,7 @@ fn format_reindent_test_identifier_list() {
         reindent("select foo, bar, baz from table1, table2 where 1 = 2"),
         ["select foo,", "       bar,", "       baz", "from table1,", "     table2", "where 1 = 2"].join("\n")
     );
-    assert_eq!(
-        reindent("select a.*, b.id from a, b"),
-        ["select a.*,", "       b.id", "from a,", "     b"].join("\n")
-    );
+    assert_eq!(reindent("select a.*, b.id from a, b"), ["select a.*,", "       b.id", "from a,", "     b"].join("\n"));
 }
 
 #[test]
@@ -557,13 +548,8 @@ fn format_reindent_test_identifier_list_with_functions() {
     let s = concat!("select 'abc' as foo, coalesce(col1, col2)||col3 as bar,", "col3 from my_table");
     assert_eq!(
         reindent(s),
-        [
-            "select 'abc' as foo,",
-            "       coalesce(col1, col2)||col3 as bar,",
-            "       col3",
-            "from my_table",
-        ]
-        .join("\n")
+        ["select 'abc' as foo,", "       coalesce(col1, col2)||col3 as bar,", "       col3", "from my_table",]
+            .join("\n")
     );
 }
 
@@ -622,10 +608,7 @@ fn format_reindent_test_duplicate_linebreaks() {
         &FormatOptions { reindent: true, strip_comments: true, ..Default::default() },
     );
     assert_eq!(r, ["select c1", "from foo"].join("\n"));
-    assert_eq!(
-        reindent("select c1\nfrom foo\norder by c1"),
-        ["select c1", "from foo", "order by c1"].join("\n")
-    );
+    assert_eq!(reindent("select c1\nfrom foo\norder by c1"), ["select c1", "from foo", "order by c1"].join("\n"));
     assert_eq!(
         reindent("select c1 from t1 where (c1 = 1) order by c1"),
         ["select c1", "from t1", "where (c1 = 1)", "order by c1"].join("\n")
@@ -635,10 +618,7 @@ fn format_reindent_test_duplicate_linebreaks() {
 #[test]
 fn format_reindent_test_keywordfunctions() {
     // issue36
-    assert_eq!(
-        reindent("select max(a) b, foo, bar"),
-        ["select max(a) b,", "       foo,", "       bar"].join("\n")
-    );
+    assert_eq!(reindent("select max(a) b, foo, bar"), ["select max(a) b,", "       foo,", "       bar"].join("\n"));
 }
 
 #[test]
@@ -773,10 +753,7 @@ fn output_format_test_php_dollar_escape_multiline() {
 #[test]
 fn output_format_test_php_variable_name_keeps_dollar() {
     // only SQL content is escaped, not the generated assignment target
-    assert_eq!(
-        fmt("select 1; select 2", &out(OutputLanguage::Php)),
-        "$sql = \"select 1; \";\n$sql2 = \"select 2\";"
-    );
+    assert_eq!(fmt("select 1; select 2", &out(OutputLanguage::Php)), "$sql = \"select 1; \";\n$sql2 = \"select 2\";");
 }
 
 #[test]

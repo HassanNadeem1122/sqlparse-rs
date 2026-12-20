@@ -59,10 +59,20 @@ fn error_of(op: &str, s: &str) -> Option<String> {
 
 fn main() {
     let dir = concat!(env!("CARGO_MANIFEST_DIR"), "/tools/bench/inputs");
-    let mut names: Vec<_> = std::fs::read_dir(dir).expect("run make_inputs.py first").flatten().map(|e| e.file_name()).collect();
+    let mut names: Vec<_> =
+        std::fs::read_dir(dir).expect("run make_inputs.py first").flatten().map(|e| e.file_name()).collect();
     names.sort();
-    let ops: [(&str, Op); 5] =
-        [("tokenize", op_tokenize), ("split", op_split), ("parse", op_parse), ("format", op_format), ("format_reindent", op_format_reindent)];
+    // Optional filter: only inputs whose name contains this substring.
+    if let Some(f) = std::env::args().nth(1) {
+        names.retain(|n| n.to_string_lossy().contains(f.as_str()));
+    }
+    let ops: [(&str, Op); 5] = [
+        ("tokenize", op_tokenize),
+        ("split", op_split),
+        ("parse", op_parse),
+        ("format", op_format),
+        ("format_reindent", op_format_reindent),
+    ];
     let mut rows = Vec::new();
     for name in names {
         let name = name.to_string_lossy().to_string();

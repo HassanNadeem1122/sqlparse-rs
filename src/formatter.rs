@@ -4,11 +4,11 @@
 use std::borrow::Cow;
 
 use crate::error::{Result, SqlParseError};
-use crate::filters::{
-    serialize_unicode, AlignedIndentFilter, Case, OutputFilter, OutputLanguage, ReindentFilter, SpacesAroundOperatorsFilter,
-    StmtFilter, StripCommentsFilter, StripWhitespaceFilter, TokenFilter,
-};
 use crate::filters::reindent_options;
+use crate::filters::{
+    serialize_unicode, AlignedIndentFilter, Case, OutputFilter, OutputLanguage, ReindentFilter,
+    SpacesAroundOperatorsFilter, StmtFilter, StripCommentsFilter, StripWhitespaceFilter, TokenFilter,
+};
 use crate::grouping;
 use crate::lexer::Lexer;
 use crate::splitter::split_tokens;

@@ -32,13 +32,8 @@ fn test_split_backslash() {
 
 #[test]
 fn test_split_create_function() {
-    for fname in [
-        "function.sql",
-        "function_psql.sql",
-        "function_psql2.sql",
-        "function_psql3.sql",
-        "function_psql4.sql",
-    ] {
+    for fname in ["function.sql", "function_psql.sql", "function_psql2.sql", "function_psql3.sql", "function_psql4.sql"]
+    {
         let sql = load_file(fname);
         let stmts = sqlparse::parse(&sql).unwrap();
         assert_eq!(stmts.len(), 1, "case {fname}");
@@ -56,12 +51,9 @@ fn test_split_dashcomments() {
 
 #[test]
 fn test_split_dashcomments_eol() {
-    for s in [
-        "select foo; -- comment\n",
-        "select foo; -- comment\r",
-        "select foo; -- comment\r\n",
-        "select foo; -- comment",
-    ] {
+    for s in
+        ["select foo; -- comment\n", "select foo; -- comment\r", "select foo; -- comment\r\n", "select foo; -- comment"]
+    {
         let stmts = sqlparse::parse(s).unwrap();
         assert_eq!(stmts.len(), 1, "case {s:?}");
     }
@@ -217,11 +209,7 @@ fn test_split_strip_semicolon() {
 
 #[test]
 fn test_split_strip_semicolon_procedure() {
-    let stmts = sqlparse::split_with(
-        sqlparse::Lexer::default_instance(),
-        &load_file("mysql_handler.sql"),
-        true,
-    );
+    let stmts = sqlparse::split_with(sqlparse::Lexer::default_instance(), &load_file("mysql_handler.sql"), true);
     assert_eq!(stmts.len(), 2);
     assert!(stmts[0].ends_with("end"));
     assert!(stmts[1].ends_with("end"));
@@ -230,11 +218,9 @@ fn test_split_strip_semicolon_procedure() {
 #[test]
 fn test_split_go() {
     // issue762
-    for (sql, num) in [
-        ("USE foo;\nGO\nSELECT 1;\nGO", 4),
-        ("SELECT * FROM foo;\nGO", 2),
-        ("USE foo;\nGO 2\nSELECT 1;", 3),
-    ] {
+    for (sql, num) in
+        [("USE foo;\nGO\nSELECT 1;\nGO", 4), ("SELECT * FROM foo;\nGO", 2), ("USE foo;\nGO 2\nSELECT 1;", 3)]
+    {
         let stmts = sqlparse::split(sql);
         assert_eq!(stmts.len(), num, "case {sql:?}");
     }

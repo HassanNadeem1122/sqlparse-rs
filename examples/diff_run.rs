@@ -79,7 +79,8 @@ fn main() {
         let split = sqlparse::split(sql);
         let (tree, names) = match sqlparse::parse(sql) {
             Ok(stmts) => {
-                let tree: Vec<String> = stmts.iter().map(|s| format!("{}\n{}", s.get_type(), s.pprint_tree())).collect();
+                let tree: Vec<String> =
+                    stmts.iter().map(|s| format!("{}\n{}", s.get_type(), s.pprint_tree())).collect();
                 let mut names = Vec::new();
                 for s in &stmts {
                     walk_names(s.root(), &mut names);

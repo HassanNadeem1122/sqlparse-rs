@@ -195,9 +195,10 @@ fn test_quoted_identifier() {
 #[test]
 fn test_valid_identifier_names() {
     for name in [
-        "foo", "_foo",   // issue175
-        "1_data",        // valid MySQL table name, see issue337
-        "業者名稱",      // valid at least for SQLite3, see issue641
+        "foo",
+        "_foo",     // issue175
+        "1_data",   // valid MySQL table name, see issue337
+        "業者名稱", // valid at least for SQLite3, see issue641
     ] {
         let st = parse1(name);
         let t = st.tokens();
@@ -379,13 +380,8 @@ fn test_typed_array_definition() {
     // array indices aren't grouped with built-ins, but make sure we can extract
     // identifier names
     let st = parse1("x int, y int[], z int");
-    let names: Vec<Option<String>> = st
-        .root()
-        .sublists()
-        .into_iter()
-        .filter(|x| x.is_instance(Kind::Identifier))
-        .map(|x| x.get_name())
-        .collect();
+    let names: Vec<Option<String>> =
+        st.root().sublists().into_iter().filter(|x| x.is_instance(Kind::Identifier)).map(|x| x.get_name()).collect();
     assert_eq!(names, vec![Some("x".to_string()), Some("y".to_string()), Some("z".to_string())]);
 }
 
@@ -610,10 +606,7 @@ fn test_parenthesis() {
     use TokenType::*;
     let st = parse1("(\n\n1\n\n)");
     let types: Vec<Option<TokenType>> = st.tokens()[0].tokens().iter().map(|t| t.ttype()).collect();
-    assert_eq!(
-        types,
-        [Punctuation, Newline, Newline, NumberInteger, Newline, Newline, Punctuation].map(Some).to_vec()
-    );
+    assert_eq!(types, [Punctuation, Newline, Newline, NumberInteger, Newline, Newline, Punctuation].map(Some).to_vec());
     let st = parse1("(\n\n 1 \n\n)");
     let types: Vec<Option<TokenType>> = st.tokens()[0].tokens().iter().map(|t| t.ttype()).collect();
     assert_eq!(
@@ -645,11 +638,7 @@ fn test_configurable_keywords() {
     // `Lexer.get_default_instance().add_keywords(...)` and resets it afterwards;
     // here a private custom lexer is used instead.
     let mut lx = Lexer::new();
-    lx.add_keywords([
-        ("BACON", TokenType::NameBuiltin),
-        ("SPAM", TokenType::Keyword),
-        ("EGGS", TokenType::Keyword),
-    ]);
+    lx.add_keywords([("BACON", TokenType::NameBuiltin), ("SPAM", TokenType::Keyword), ("EGGS", TokenType::Keyword)]);
     let st = sqlparse::parse_with(&lx, sql).unwrap().into_iter().next().unwrap();
 
     assert_eq!(

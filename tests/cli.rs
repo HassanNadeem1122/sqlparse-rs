@@ -160,11 +160,7 @@ fn test_stdout() {
 #[test]
 fn test_script() {
     // Changed: `python -m sqlparse.cli --help` -> the sqlformat binary.
-    let status = Command::new(env!("CARGO_BIN_EXE_sqlformat"))
-        .arg("--help")
-        .stdout(Stdio::null())
-        .status()
-        .unwrap();
+    let status = Command::new(env!("CARGO_BIN_EXE_sqlformat")).arg("--help").stdout(Stdio::null()).status().unwrap();
     assert_eq!(status.code(), Some(0));
 }
 

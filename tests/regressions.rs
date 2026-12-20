@@ -128,16 +128,10 @@ fn test_issue40() {
     assert_eq!(sp.tokens()[3].kind(), Kind::IdentifierList);
     // make sure that formatting works as expected
     let s = fmt("SELECT id ==  name FROM (SELECT id, name FROM bar)", &reindent());
-    assert_eq!(
-        s,
-        ["SELECT id == name", "FROM", "  (SELECT id,", "          name", "   FROM bar)"].join("\n")
-    );
+    assert_eq!(s, ["SELECT id == name", "FROM", "  (SELECT id,", "          name", "   FROM bar)"].join("\n"));
 
     let s = fmt("SELECT id ==  name FROM (SELECT id, name FROM bar) as foo", &reindent());
-    assert_eq!(
-        s,
-        ["SELECT id == name", "FROM", "  (SELECT id,", "          name", "   FROM bar) as foo"].join("\n")
-    );
+    assert_eq!(s, ["SELECT id == name", "FROM", "  (SELECT id,", "          name", "   FROM bar) as foo"].join("\n"));
 }
 
 #[test]
@@ -365,15 +359,8 @@ fn test_issue207_runaway_format() {
     let p = fmt(sql, &reindent());
     assert_eq!(
         p,
-        [
-            "select 1",
-            "from",
-            "  (select 1 as one,",
-            "          2 as two,",
-            "          3",
-            "   from dual) t0",
-        ]
-        .join("\n")
+        ["select 1", "from", "  (select 1 as one,", "          2 as two,", "          3", "   from dual) t0",]
+            .join("\n")
     );
 }
 
@@ -466,8 +453,7 @@ fn test_issue484_comments_and_newlines() {
     );
     assert_eq!(
         formatted,
-        ["Create table myTable", "(", "  myId TINYINT NOT NULL,", "  myName VARCHAR2(100) NOT NULL", ")"]
-            .join("\n")
+        ["Create table myTable", "(", "  myId TINYINT NOT NULL,", "  myName VARCHAR2(100) NOT NULL", ")"].join("\n")
     );
 }
 
@@ -582,11 +568,8 @@ fn test_between_leading_dot_float_issue601() {
         let stmts = sqlparse::parse(sql).unwrap();
         let p = stmts[0].root();
         assert!(p.token_next_by_match(TokenType::Keyword, &["BETWEEN"]).is_some(), "case {sql:?}");
-        let floats: Vec<&str> = p
-            .flatten()
-            .filter(|t| t.ttype() == Some(TokenType::NumberFloat))
-            .map(|t| t.value())
-            .collect();
+        let floats: Vec<&str> =
+            p.flatten().filter(|t| t.ttype() == Some(TokenType::NumberFloat)).map(|t| t.value()).collect();
         assert_eq!(floats, [".03", ".06"], "case {sql:?}");
         // 'and' must remain a keyword too, not be absorbed into an identifier.
         assert!(p.token_next_by_match(TokenType::Keyword, &["AND"]).is_some(), "case {sql:?}");

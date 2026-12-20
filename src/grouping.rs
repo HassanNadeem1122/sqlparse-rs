@@ -27,16 +27,8 @@ const T_STRING: [T; 3] = [T::String, T::StringSingle, T::StringSymbol];
 const T_NAME: [T; 2] = [T::Name, T::NamePlaceholder];
 
 /// `T_NUMERICAL + T_STRING + T_NAME`, exact-match tuple.
-const T_NUM_STR_NAME: [T; 8] = [
-    T_NUMERICAL[0],
-    T_NUMERICAL[1],
-    T_NUMERICAL[2],
-    T_STRING[0],
-    T_STRING[1],
-    T_STRING[2],
-    T_NAME[0],
-    T_NAME[1],
-];
+const T_NUM_STR_NAME: [T; 8] =
+    [T_NUMERICAL[0], T_NUMERICAL[1], T_NUMERICAL[2], T_STRING[0], T_STRING[1], T_STRING[2], T_NAME[0], T_NAME[1]];
 
 fn check_limits(t: &Tree, list: NodeId, depth: usize) -> Result<()> {
     if depth > MAX_GROUPING_DEPTH {
@@ -64,17 +56,20 @@ struct Markers {
     close: (T, &'static [&'static str]),
 }
 
-const PARENTHESIS: Markers = Markers { kind: Kind::Parenthesis, open: (T::Punctuation, &["("]), close: (T::Punctuation, &[")"]) };
+const PARENTHESIS: Markers =
+    Markers { kind: Kind::Parenthesis, open: (T::Punctuation, &["("]), close: (T::Punctuation, &[")"]) };
 const SQUARE_BRACKETS: Markers =
     Markers { kind: Kind::SquareBrackets, open: (T::Punctuation, &["["]), close: (T::Punctuation, &["]"]) };
 const CASE: Markers = Markers { kind: Kind::Case, open: (T::Keyword, &["CASE"]), close: (T::Keyword, &["END"]) };
 const IF: Markers = Markers { kind: Kind::If, open: (T::Keyword, &["IF"]), close: (T::Keyword, &["END IF"]) };
-const FOR: Markers = Markers { kind: Kind::For, open: (T::Keyword, &["FOR", "FOREACH"]), close: (T::Keyword, &["END LOOP"]) };
+const FOR: Markers =
+    Markers { kind: Kind::For, open: (T::Keyword, &["FOR", "FOREACH"]), close: (T::Keyword, &["END LOOP"]) };
 const BEGIN: Markers = Markers { kind: Kind::Begin, open: (T::Keyword, &["BEGIN"]), close: (T::Keyword, &["END"]) };
 
 /// Groups built by `_group_matching`; their first and last child are the
 /// delimiters.
-const DELIMITED_GROUPS: [Kind; 6] = [Kind::Parenthesis, Kind::SquareBrackets, Kind::Case, Kind::If, Kind::For, Kind::Begin];
+const DELIMITED_GROUPS: [Kind; 6] =
+    [Kind::Parenthesis, Kind::SquareBrackets, Kind::Case, Kind::If, Kind::For, Kind::Begin];
 
 fn group_matching(t: &mut Tree, list: NodeId, m: Markers, depth: usize) -> Result<()> {
     check_limits(t, list, depth)?;
@@ -127,6 +122,9 @@ pub fn group_begin(t: &mut Tree, list: NodeId) -> Result<()> {
 // _group
 // ---------------------------------------------------------------------------
 
+/// `post(tlist, pidx, tidx, nidx) -> (from, to)` callback of `_group`.
+type PostFn = dyn Fn(&mut Tree, NodeId, usize, usize, Option<usize>) -> (usize, usize);
+
 /// The callbacks of Python's `_group(tlist, cls, match, valid_prev,
 /// valid_next, post, extend, recurse)`.
 struct GroupSpec<'a> {
@@ -135,7 +133,7 @@ struct GroupSpec<'a> {
     valid_prev: &'a dyn Fn(&Tree, NodeId) -> bool,
     valid_next: &'a dyn Fn(&Tree, Option<NodeId>) -> bool,
     /// `post(tlist, pidx, tidx, nidx) -> (from, to)`.
-    post: &'a dyn Fn(&mut Tree, NodeId, usize, usize, Option<usize>) -> (usize, usize),
+    post: &'a PostFn,
     extend: bool,
     recurse: bool,
 }
@@ -278,10 +276,14 @@ pub fn group_period(t: &mut Tree, list: NodeId) -> Result<()> {
     let spec = GroupSpec {
         kind: Kind::Identifier,
         matcher: &|t, id| {
-            t.matches(id, T::Punctuation, &["."]) || t.matches(id, T::Operator, &["->"]) || t.matches(id, T::Operator, &["->>"])
+            t.matches(id, T::Punctuation, &["."])
+                || t.matches(id, T::Operator, &["->"])
+                || t.matches(id, T::Operator, &["->>"])
         },
         // i=(SquareBrackets, Identifier), t=(Name, String.Symbol) exact
-        valid_prev: &|t, id| kind_in(t, id, &[Kind::SquareBrackets, Kind::Identifier]) || t.tt_any(id, &[T::Name, T::StringSymbol]),
+        valid_prev: &|t, id| {
+            kind_in(t, id, &[Kind::SquareBrackets, Kind::Identifier]) || t.tt_any(id, &[T::Name, T::StringSymbol])
+        },
         valid_next: &always,
         post: &|t, list, p, tidx, n| {
             // issue261: validate next_ here and fall back to (pidx, tidx).
@@ -290,7 +292,11 @@ pub fn group_period(t: &mut Tree, list: NodeId) -> Result<()> {
                 kind_in(t, id, &[Kind::SquareBrackets, Kind::Function])
                     || t.tt_any(id, &[T::Name, T::StringSymbol, T::Wildcard, T::StringSingle])
             });
-            if ok { (p, n.unwrap()) } else { (p, tidx) }
+            if ok {
+                (p, n.unwrap())
+            } else {
+                (p, tidx)
+            }
         },
         extend: true,
         recurse: true,
@@ -332,7 +338,8 @@ pub fn group_assignment(t: &mut Tree, list: NodeId) -> Result<()> {
 }
 
 pub fn group_comparison(t: &mut Tree, list: NodeId) -> Result<()> {
-    const SQLCLS: [Kind; 5] = [Kind::Parenthesis, Kind::Function, Kind::Identifier, Kind::Operation, Kind::TypedLiteral];
+    const SQLCLS: [Kind; 5] =
+        [Kind::Parenthesis, Kind::Function, Kind::Identifier, Kind::Operation, Kind::TypedLiteral];
     let valid = |t: &Tree, id: NodeId| {
         t.tt_any(id, &T_NUM_STR_NAME) || kind_in(t, id, &SQLCLS) || (t.n(id).is_keyword && t.normalized(id) == "NULL")
     };
@@ -350,7 +357,12 @@ pub fn group_comparison(t: &mut Tree, list: NodeId) -> Result<()> {
 
 /// Python's `@recurse(*cls)` decorator: run `f` on every sublist that is
 /// not one of `skip`, children first, then on `list`.
-fn recurse(t: &mut Tree, list: NodeId, skip: &[Kind], f: &mut dyn FnMut(&mut Tree, NodeId) -> Result<()>) -> Result<()> {
+fn recurse(
+    t: &mut Tree,
+    list: NodeId,
+    skip: &[Kind],
+    f: &mut dyn FnMut(&mut Tree, NodeId) -> Result<()>,
+) -> Result<()> {
     for sg in t.sublists(list) {
         if !kind_in(t, sg, skip) {
             recurse(t, sg, skip, f)?;
@@ -393,7 +405,8 @@ pub fn group_arrays(t: &mut Tree, list: NodeId) -> Result<()> {
         kind: Kind::Identifier,
         matcher: &|t, id| t.is_instance(id, Kind::SquareBrackets),
         valid_prev: &|t, id| {
-            kind_in(t, id, &[Kind::SquareBrackets, Kind::Identifier, Kind::Function]) || t.tt_any(id, &[T::Name, T::StringSymbol])
+            kind_in(t, id, &[Kind::SquareBrackets, Kind::Identifier, Kind::Function])
+                || t.tt_any(id, &[T::Name, T::StringSymbol])
         },
         valid_next: &always,
         post: &post_prev_tidx,
@@ -404,8 +417,14 @@ pub fn group_arrays(t: &mut Tree, list: NodeId) -> Result<()> {
 }
 
 pub fn group_operator(t: &mut Tree, list: NodeId) -> Result<()> {
-    const SQLCLS: [Kind; 6] =
-        [Kind::SquareBrackets, Kind::Parenthesis, Kind::Function, Kind::Identifier, Kind::Operation, Kind::TypedLiteral];
+    const SQLCLS: [Kind; 6] = [
+        Kind::SquareBrackets,
+        Kind::Parenthesis,
+        Kind::Function,
+        Kind::Identifier,
+        Kind::Operation,
+        Kind::TypedLiteral,
+    ];
     let valid = |t: &Tree, id: NodeId| {
         t.tt_any(id, &T_NUM_STR_NAME)
             || kind_in(t, id, &SQLCLS)
@@ -443,7 +462,9 @@ pub fn group_identifier_list(t: &mut Tree, list: NodeId) -> Result<()> {
         T::Comment,
         T::Wildcard,
     ];
-    let valid = |t: &Tree, id: NodeId| kind_in(t, id, &SQLCLS) || t.matches(id, T::Keyword, &["null", "role"]) || t.tt_any(id, &TTYPES);
+    let valid = |t: &Tree, id: NodeId| {
+        kind_in(t, id, &SQLCLS) || t.matches(id, T::Keyword, &["null", "role"]) || t.tt_any(id, &TTYPES)
+    };
     let spec = GroupSpec {
         kind: Kind::IdentifierList,
         matcher: &|t, id| t.matches(id, T::Punctuation, &[","]),
@@ -505,7 +526,8 @@ pub fn group_where(t: &mut Tree, list: NodeId) -> Result<()> {
 }
 
 pub fn group_aliased(t: &mut Tree, list: NodeId) -> Result<()> {
-    const I_ALIAS: [Kind; 6] = [Kind::Parenthesis, Kind::Function, Kind::Case, Kind::Identifier, Kind::Operation, Kind::Comparison];
+    const I_ALIAS: [Kind; 6] =
+        [Kind::Parenthesis, Kind::Function, Kind::Case, Kind::Identifier, Kind::Operation, Kind::Comparison];
     recurse(t, list, &[], &mut |t, list| {
         let m = |t: &Tree, id: NodeId| kind_in(t, id, &I_ALIAS) || t.tt_in(id, T::Number);
         let mut cur = t.next_by(list, None, m);

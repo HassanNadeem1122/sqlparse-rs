@@ -50,7 +50,8 @@ def timeit(fn, arg, budget=2.0, repeat=5):
 
 
 results = []
-for name in sorted(os.listdir(INPUTS)):
+only = sys.argv[1] if len(sys.argv) > 1 else ''
+for name in sorted(n for n in os.listdir(INPUTS) if only in n):
     text = open(os.path.join(INPUTS, name), encoding='utf-8').read()
     for op, fn in OPS.items():
         try:

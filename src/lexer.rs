@@ -12,11 +12,12 @@
 //! decoded `char`s, so multi-byte input behaves like Python's code points.
 
 use std::collections::HashMap;
+use std::hash::{BuildHasherDefault, Hasher};
 use std::sync::LazyLock;
 
 use crate::keywords_data;
-use crate::unicode_data;
 use crate::tokens::TokenType;
+use crate::unicode_data;
 
 // ---------------------------------------------------------------------------
 // Character classes (Python `re` with IGNORECASE | UNICODE)
@@ -140,11 +141,7 @@ fn ci_word(text: &str, i: usize, word: &str) -> Option<usize> {
     let mut pos = i;
     for &b in word.as_bytes() {
         let c = char_at(text, pos)?;
-        let ok = if b.is_ascii_alphabetic() {
-            ci_eq(c, b.to_ascii_uppercase())
-        } else {
-            c as u32 == b as u32
-        };
+        let ok = if b.is_ascii_alphabetic() { ci_eq(c, b.to_ascii_uppercase()) } else { c as u32 == b as u32 };
         if !ok {
             return None;
         }
@@ -352,15 +349,14 @@ impl Builtin {
             Builtin::DoubleColon => Emit(T::Punctuation),
             Builtin::Wildcard => Emit(T::Wildcard),
             Builtin::BacktickName | Builtin::AcuteName => Emit(T::Name),
-            Builtin::QuestionPlaceholder
-            | Builtin::PercentPlaceholder
-            | Builtin::PrefixedPlaceholder => Emit(T::NamePlaceholder),
+            Builtin::QuestionPlaceholder | Builtin::PercentPlaceholder | Builtin::PrefixedPlaceholder => {
+                Emit(T::NamePlaceholder)
+            }
             Builtin::Command => Emit(T::Command),
             Builtin::SpecialKeyword => Emit(T::Keyword),
-            Builtin::AtName
-            | Builtin::NameBeforeDot
-            | Builtin::NameAfterDot
-            | Builtin::NameBeforeParen => Emit(T::Name),
+            Builtin::AtName | Builtin::NameBeforeDot | Builtin::NameAfterDot | Builtin::NameBeforeParen => {
+                Emit(T::Name)
+            }
             Builtin::Hexadecimal => Emit(T::NumberHexadecimal),
             Builtin::FloatExponent | Builtin::Float => Emit(T::NumberFloat),
             Builtin::Integer => Emit(T::NumberInteger),
@@ -385,6 +381,59 @@ impl Builtin {
             Builtin::JsonOperator => Emit(T::Operator),
             Builtin::Comparison => Emit(T::OperatorComparison),
             Builtin::Operator => Emit(T::Operator),
+        }
+    }
+
+    /// Cheap pre-check on an ASCII first byte: false means the rule can't
+    /// match here, so `try_match` is skipped. Each set is a superset of the
+    /// rule's real first characters (both cases for keywords). Non-ASCII
+    /// first chars always go to `try_match`, since case folding lets e.g.
+    /// `ſ` match `S`.
+    #[inline]
+    fn may_start(self, b: u8) -> bool {
+        let u = b.to_ascii_uppercase();
+        match self {
+            Builtin::CommentSingleHint | Builtin::CommentSingle => b == b'-' || b == b'#',
+            Builtin::Newline => b == b'\r' || b == b'\n',
+            Builtin::Whitespace => matches!(b, b' ' | b'\t' | b'\n' | b'\r' | 0x0b | 0x0c | 0x1c..=0x1f),
+            Builtin::Assignment | Builtin::DoubleColon => b == b':',
+            Builtin::Wildcard => b == b'*',
+            Builtin::BacktickName => b == b'`',
+            Builtin::AcuteName | Builtin::DoubleStringFallback => false,
+            Builtin::QuestionPlaceholder => b == b'?',
+            Builtin::PercentPlaceholder => b == b'%',
+            Builtin::PrefixedPlaceholder => matches!(b, b'$' | b':' | b'?'),
+            Builtin::Command => b == b'\\',
+            Builtin::SpecialKeyword => matches!(u, b'C' | b'I' | b'V' | b'U' | b'F' | b'A'),
+            Builtin::AtName => b == b'@' || b == b'#',
+            Builtin::NameBeforeDot | Builtin::NameAfterDot | Builtin::NameBeforeParen => b.is_ascii_alphabetic(),
+            Builtin::Hexadecimal => b == b'-' || b == b'0',
+            Builtin::FloatExponent | Builtin::Integer => b == b'-' || b.is_ascii_digit(),
+            Builtin::Float => b == b'-' || b == b'.' || b.is_ascii_digit(),
+            Builtin::SingleString => b == b'\'',
+            Builtin::DoubleString => b == b'"',
+            Builtin::BracketName => b == b'[',
+            Builtin::Join => matches!(u, b'L' | b'R' | b'F' | b'I' | b'O' | b'S' | b'C' | b'N' | b'J'),
+            Builtin::End => u == b'E',
+            Builtin::IfExists => u == b'I',
+            Builtin::NotNull | Builtin::Nulls => u == b'N',
+            Builtin::OrderNulls | Builtin::Order => u == b'A' || u == b'D',
+            Builtin::UnionAll => u == b'U',
+            Builtin::Create => u == b'C',
+            Builtin::DoublePrecision => u == b'D',
+            Builtin::GroupBy | Builtin::Go => u == b'G',
+            Builtin::OrderBy => u == b'O',
+            Builtin::PrimaryKey => u == b'P',
+            Builtin::HandlerFor => u == b'H',
+            Builtin::LateralView => u == b'L',
+            Builtin::TzCast => u == b'A' || u == b'W',
+            Builtin::Like => matches!(u, b'N' | b'L' | b'I' | b'R'),
+            Builtin::Regexp => u == b'N' || u == b'R',
+            Builtin::Word => b.is_ascii_alphanumeric() || b == b'_',
+            Builtin::Punctuation => matches!(b, b';' | b':' | b'(' | b')' | b'[' | b']' | b',' | b'.'),
+            Builtin::JsonOperator => matches!(b, b'-' | b'#' | b'@' | b'<' | b'?'),
+            Builtin::Comparison => matches!(b, b'<' | b'>' | b'=' | b'~' | b'!'),
+            Builtin::Operator => matches!(b, b'+' | b'/' | b'@' | b'#' | b'%' | b'^' | b'&' | b'|' | b'-'),
         }
     }
 
@@ -436,9 +485,7 @@ impl Builtin {
                         }
                     }
                 }
-                char_at(text, p)
-                    .filter(|&c| ci_eq(c, b'S'))
-                    .map(|e| p + e.len_utf8())
+                char_at(text, p).filter(|&c| ci_eq(c, b'S')).map(|e| p + e.len_utf8())
             }
             // (?<!\w)[$:?]\w+
             Builtin::PrefixedPlaceholder => {
@@ -622,18 +669,18 @@ impl Builtin {
                     let e = ci_word(text, at, "JOIN")?;
                     boundary(text, e).then_some(e)
                 };
+                // Python's backtracking order: (side, inner), (side),
+                // (inner), (), then (cross|natural).
                 let side = word_ws(i, &["LEFT", "RIGHT", "FULL"]);
-                let mut tries: Vec<usize> = Vec::with_capacity(6);
                 for first in [side, Some(i)].into_iter().flatten() {
-                    if let Some(s) = word_ws(first, &["INNER", "OUTER", "STRAIGHT"]) {
-                        tries.push(s);
+                    if let Some(e) = word_ws(first, &["INNER", "OUTER", "STRAIGHT"]).and_then(join_at) {
+                        return Some(e);
                     }
-                    tries.push(first);
+                    if let Some(e) = join_at(first) {
+                        return Some(e);
+                    }
                 }
-                if let Some(s) = word_ws(i, &["CROSS", "NATURAL"]) {
-                    tries.push(s);
-                }
-                tries.into_iter().find_map(join_at)
+                word_ws(i, &["CROSS", "NATURAL"]).and_then(join_at)
             }
             // END(\s+IF|\s+LOOP|\s+WHILE|\s+FOR|\s+CASE)?\b
             Builtin::End => {
@@ -708,11 +755,7 @@ impl Builtin {
             Builtin::LateralView => {
                 let s = ws1(text, ci_word(text, i, "LATERAL")?)?;
                 let s = ws1(text, ci_word(text, s, "VIEW")?)?;
-                let e = first_of(
-                    text,
-                    s,
-                    &["EXPLODE", "INLINE", "PARSE_URL_TUPLE", "POSEXPLODE", "STACK"],
-                )?;
+                let e = first_of(text, s, &["EXPLODE", "INLINE", "PARSE_URL_TUPLE", "POSEXPLODE", "STACK"])?;
                 boundary(text, e).then_some(e)
             }
             // (AT|WITH')\s+TIME\s+ZONE\s+'[^']+'
@@ -740,9 +783,7 @@ impl Builtin {
                 let not = ci_word(text, i, "NOT").and_then(|n| ws1(text, n));
                 [not, Some(i)].into_iter().flatten().find_map(|s| {
                     let e = ci_word(text, s, "REGEXP")?;
-                    let long = ws1(text, e)
-                        .and_then(|b| ci_word(text, b, "BINARY"))
-                        .filter(|&x| boundary(text, x));
+                    let long = ws1(text, e).and_then(|b| ci_word(text, b, "BINARY")).filter(|&x| boundary(text, x));
                     long.or_else(|| boundary(text, e).then_some(e))
                 })
             }
@@ -761,16 +802,12 @@ impl Builtin {
                 Some(pos)
             }
             // [;:()\[\],\.]
-            Builtin::Punctuation => {
-                matches!(c, ';' | ':' | '(' | ')' | '[' | ']' | ',' | '.').then_some(i + 1)
-            }
+            Builtin::Punctuation => matches!(c, ';' | ':' | '(' | ')' | '[' | ']' | ',' | '.').then_some(i + 1),
             // (\->>?|#>>?|@>|<@|\?\|?|\?&|\-|#\-)
             Builtin::JsonOperator => {
                 let rest = &text.as_bytes()[i..];
                 let two = |a: u8, b: u8| rest.len() >= 2 && rest[0] == a && rest[1] == b;
-                if two(b'-', b'>') {
-                    Some(i + if rest.get(2) == Some(&b'>') { 3 } else { 2 })
-                } else if two(b'#', b'>') {
+                if two(b'-', b'>') || two(b'#', b'>') {
                     Some(i + if rest.get(2) == Some(&b'>') { 3 } else { 2 })
                 } else if two(b'@', b'>') || two(b'<', b'@') {
                     Some(i + 2)
@@ -786,10 +823,8 @@ impl Builtin {
             }
             // [<>=~!]+
             Builtin::Comparison => {
-                let n = text.as_bytes()[i..]
-                    .iter()
-                    .take_while(|b| matches!(b, b'<' | b'>' | b'=' | b'~' | b'!'))
-                    .count();
+                let n =
+                    text.as_bytes()[i..].iter().take_while(|b| matches!(b, b'<' | b'>' | b'=' | b'~' | b'!')).count();
                 (n > 0).then_some(i + n)
             }
             // [+/@#%^&|^-]+
@@ -968,6 +1003,11 @@ impl DelimitedSpans {
         spans
     }
 
+    #[inline]
+    fn has_openers(&self) -> bool {
+        !self.openers.is_empty()
+    }
+
     fn resolve(&self, pos: usize) -> Option<Option<(usize, TokenType)>> {
         let &(opener_end, tag, ttype) = self.openers.get(&pos)?;
         let (starts, ends) = &self.closers[tag];
@@ -990,6 +1030,28 @@ fn dollar_tag_end(text: &str, start: usize) -> Option<usize> {
 // ---------------------------------------------------------------------------
 // Lexer
 // ---------------------------------------------------------------------------
+
+/// FNV-1a: much faster than SipHash for the short keys of the keyword
+/// table. The keys are fixed SQL words, so hash flooding is not a concern.
+#[derive(Default)]
+pub struct Fnv1a(u64);
+
+impl Hasher for Fnv1a {
+    #[inline]
+    fn finish(&self) -> u64 {
+        self.0
+    }
+
+    #[inline]
+    fn write(&mut self, bytes: &[u8]) {
+        let mut h = if self.0 == 0 { 0xcbf2_9ce4_8422_2325 } else { self.0 };
+        for &b in bytes {
+            h ^= b as u64;
+            h = h.wrapping_mul(0x0100_0000_01b3);
+        }
+        self.0 = h;
+    }
+}
 
 /// A user-supplied rule: an anchored regex plus the token type it emits.
 #[derive(Clone, Debug)]
@@ -1020,7 +1082,7 @@ struct Scan {
 #[derive(Clone, Debug)]
 pub struct Lexer {
     rules: Vec<Rule>,
-    keywords: HashMap<String, TokenType>,
+    keywords: HashMap<String, TokenType, BuildHasherDefault<Fnv1a>>,
 }
 
 static DEFAULT_LEXER: LazyLock<Lexer> = LazyLock::new(Lexer::new);
@@ -1049,7 +1111,7 @@ impl Lexer {
 
     /// A lexer with no rules and no keywords (Python's `clear()`).
     pub fn empty() -> Lexer {
-        Lexer { rules: Vec::new(), keywords: HashMap::new() }
+        Lexer { rules: Vec::new(), keywords: HashMap::default() }
     }
 
     /// Replace the rule list.
@@ -1073,9 +1135,7 @@ impl Lexer {
 
     /// Build a custom rule.
     pub fn regex_rule(pattern: &str, action: Action) -> Result<Rule, regex::Error> {
-        let regex = regex::RegexBuilder::new(&format!("^(?:{pattern})"))
-            .case_insensitive(true)
-            .build()?;
+        let regex = regex::RegexBuilder::new(&format!("^(?:{pattern})")).case_insensitive(true).build()?;
         Ok(Rule::Custom(CustomRule { regex, action }))
     }
 
@@ -1122,13 +1182,18 @@ impl Lexer {
         let scan = Scan { last_single: text.rfind('\''), last_double: text.rfind('"') };
         let mut pos = 0;
         'outer: while pos < text.len() {
-            if let Some(Some((end, ttype))) = spans.resolve(pos) {
-                emit(ttype, &text[pos..end]);
-                pos = end;
-                continue;
+            if spans.has_openers() {
+                if let Some(Some((end, ttype))) = spans.resolve(pos) {
+                    emit(ttype, &text[pos..end]);
+                    pos = end;
+                    continue;
+                }
             }
+            let first = text.as_bytes()[pos];
+            let ascii = first < 0x80;
             for rule in &self.rules {
                 let (end, action) = match rule {
+                    Rule::Builtin(b) if ascii && !b.may_start(first) => continue,
                     Rule::Builtin(b) => match b.try_match(text, pos, &scan) {
                         Some(e) => (e, b.action()),
                         None => continue,

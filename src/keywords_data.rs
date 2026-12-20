@@ -138,9 +138,7 @@ pub static KEYWORDS_ORACLE: &[(&str, TokenType)] = &[
     ("UNLOCK", TokenType::Keyword),
 ];
 
-pub static KEYWORDS_MYSQL: &[(&str, TokenType)] = &[
-    ("ROW", TokenType::Keyword),
-];
+pub static KEYWORDS_MYSQL: &[(&str, TokenType)] = &[("ROW", TokenType::Keyword)];
 
 pub static KEYWORDS_PLPGSQL: &[(&str, TokenType)] = &[
     ("CONFLICT", TokenType::Keyword),
@@ -268,9 +266,7 @@ pub static KEYWORDS_HQL: &[(&str, TokenType)] = &[
     ("LEAVE", TokenType::Keyword),
 ];
 
-pub static KEYWORDS_MSACCESS: &[(&str, TokenType)] = &[
-    ("DISTINCTROW", TokenType::Keyword),
-];
+pub static KEYWORDS_MSACCESS: &[(&str, TokenType)] = &[("DISTINCTROW", TokenType::Keyword)];
 
 pub static KEYWORDS_SNOWFLAKE: &[(&str, TokenType)] = &[
     ("ACCOUNT", TokenType::Keyword),

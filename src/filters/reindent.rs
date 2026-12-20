@@ -2,24 +2,28 @@
 
 use std::sync::LazyLock;
 
-use regex::Regex;
-
 use crate::sql::{get_cases, Kind, NodeId, Statement, Tree};
 use crate::tokens::TokenType as T;
 use crate::utils::{py_len, py_splitlines};
 
-fn ci(p: &str) -> Regex {
-    regex::RegexBuilder::new(p).case_insensitive(true).build().expect("static regex")
-}
-
-static SPLIT_WORDS: LazyLock<Vec<Regex>> = LazyLock::new(|| {
-    [
-        "FROM", "STRAIGHT_JOIN$", "JOIN$", "AND", "OR", "GROUP BY", "ORDER BY", "UNION", "VALUES", "SET", "BETWEEN",
-        "EXCEPT", "HAVING", "LIMIT",
-    ]
-    .iter()
-    .map(|p| ci(p))
-    .collect()
+static SPLIT_WORDS: LazyLock<regex::RegexSet> = LazyLock::new(|| {
+    let words = [
+        "FROM",
+        "STRAIGHT_JOIN$",
+        "JOIN$",
+        "AND",
+        "OR",
+        "GROUP BY",
+        "ORDER BY",
+        "UNION",
+        "VALUES",
+        "SET",
+        "BETWEEN",
+        "EXCEPT",
+        "HAVING",
+        "LIMIT",
+    ];
+    regex::RegexSetBuilder::new(words).case_insensitive(true).build().expect("static regex")
 });
 
 /// Reindents statements: one clause per line, aligned column lists.
@@ -144,8 +148,7 @@ impl ReindentFilter {
     }
 
     fn next_token(&self, t: &Tree, list: NodeId, idx: Option<usize>) -> Option<(usize, NodeId)> {
-        let pats: Vec<&Regex> = SPLIT_WORDS.iter().collect();
-        let found = t.next_by(list, idx, |t, id| t.matches_regex(id, T::Keyword, &pats));
+        let found = t.next_by(list, idx, |t, id| t.matches_regex_set(id, T::Keyword, &SPLIT_WORDS));
         if let Some((tidx, tok)) = found {
             if t.normalized(tok) == "BETWEEN" {
                 let found = self.next_token(t, list, Some(tidx));
@@ -252,21 +255,25 @@ impl ReindentFilter {
     }
 
     fn process_identifierlist(&mut self, t: &mut Tree, list: NodeId) {
-        let mut identifiers: Vec<NodeId> = t
-            .kids(list)
-            .iter()
-            .copied()
-            .filter(|&c| !(t.is_ws(c) || t.matches(c, T::Punctuation, &[","])))
-            .collect();
+        let mut identifiers: Vec<NodeId> =
+            t.kids(list).iter().copied().filter(|&c| !(t.is_ws(c) || t.matches(c, T::Punctuation, &[","]))).collect();
         if identifiers.is_empty() {
             return self.process_default(t, list, true);
         }
         let num_offset: i64 = if self.indent_columns {
-            if self.chr == '\t' { 1 } else { self.width as i64 }
+            if self.chr == '\t' {
+                1
+            } else {
+                self.width as i64
+            }
         } else {
             let first_ident = identifiers.remove(0);
             let first = t.flatten(first_ident).next().unwrap_or(first_ident);
-            if self.chr == '\t' { 1 } else { self.get_offset(t, first) }
+            if self.chr == '\t' {
+                1
+            } else {
+                self.get_offset(t, first)
+            }
         };
 
         if !t.within(list, Kind::Function) && !t.within(list, Kind::Values) {

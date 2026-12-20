@@ -18,14 +18,12 @@ fn ci(p: &str) -> Regex {
 
 static JOIN_RE: LazyLock<Regex> = LazyLock::new(|| ci(JOIN_WORDS));
 static BY_RE: LazyLock<Regex> = LazyLock::new(|| ci(BY_WORDS));
-static SPLIT_WORDS: LazyLock<Vec<Regex>> = LazyLock::new(|| {
-    [
-        "FROM", JOIN_WORDS, "ON", BY_WORDS, "WHERE", "AND", "OR", "HAVING", "LIMIT", "UNION", "VALUES", "SET", "BETWEEN",
-        "EXCEPT",
-    ]
-    .iter()
-    .map(|p| ci(p))
-    .collect()
+static SPLIT_WORDS: LazyLock<regex::RegexSet> = LazyLock::new(|| {
+    let words = [
+        "FROM", JOIN_WORDS, "ON", BY_WORDS, "WHERE", "AND", "OR", "HAVING", "LIMIT", "UNION", "VALUES", "SET",
+        "BETWEEN", "EXCEPT",
+    ];
+    regex::RegexSetBuilder::new(words).case_insensitive(true).build().expect("static regex")
 });
 
 /// Aligned reindentation: `SELECT`, `FROM`, `WHERE`, ... right-aligned in
@@ -86,12 +84,8 @@ impl AlignedIndentFilter {
     }
 
     fn process_identifierlist(&mut self, t: &mut Tree, list: NodeId) {
-        let mut identifiers: Vec<NodeId> = t
-            .kids(list)
-            .iter()
-            .copied()
-            .filter(|&c| !(t.is_ws(c) || t.matches(c, T::Punctuation, &[","])))
-            .collect();
+        let mut identifiers: Vec<NodeId> =
+            t.kids(list).iter().copied().filter(|&c| !(t.is_ws(c) || t.matches(c, T::Punctuation, &[","]))).collect();
         if !identifiers.is_empty() {
             identifiers.remove(0);
         }
@@ -144,8 +138,7 @@ impl AlignedIndentFilter {
     }
 
     fn next_token(&self, t: &Tree, list: NodeId, idx: Option<usize>) -> Option<(usize, NodeId)> {
-        let pats: Vec<&Regex> = SPLIT_WORDS.iter().collect();
-        let found = t.next_by(list, idx, |t, id| t.matches_regex(id, T::Keyword, &pats));
+        let found = t.next_by(list, idx, |t, id| t.matches_regex_set(id, T::Keyword, &SPLIT_WORDS));
         if let Some((tidx, tok)) = found {
             if t.normalized(tok) == "BETWEEN" {
                 let found = self.next_token(t, list, Some(tidx));
@@ -163,11 +156,12 @@ impl AlignedIndentFilter {
     fn split_kwds(&mut self, t: &mut Tree, list: NodeId) {
         let mut cur = self.next_token(t, list, None);
         while let Some((mut tidx, token)) = cur {
-            let indent_str = if t.matches_regex(token, T::Keyword, &[&JOIN_RE]) || t.matches_regex(token, T::Keyword, &[&BY_RE]) {
-                py_split_ws(t.value(token)).next().unwrap_or("").to_string()
-            } else {
-                t.to_string(token)
-            };
+            let indent_str =
+                if t.matches_regex(token, T::Keyword, &[&JOIN_RE]) || t.matches_regex(token, T::Keyword, &[&BY_RE]) {
+                    py_split_ws(t.value(token)).next().unwrap_or("").to_string()
+                } else {
+                    t.to_string(token)
+                };
             let nl = self.nl_str(t, &indent_str);
             let idx = t.token_index(list, token);
             t.insert_before(list, idx, nl);

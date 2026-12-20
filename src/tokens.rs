@@ -104,12 +104,9 @@ impl TokenType {
             T::Generic => T::Token,
             T::Whitespace => T::Text,
             T::Newline => T::Whitespace,
-            T::KeywordDML
-            | T::KeywordDDL
-            | T::KeywordCTE
-            | T::KeywordDCL
-            | T::KeywordOrder
-            | T::KeywordTZCast => T::Keyword,
+            T::KeywordDML | T::KeywordDDL | T::KeywordCTE | T::KeywordDCL | T::KeywordOrder | T::KeywordTZCast => {
+                T::Keyword
+            }
             T::NameBuiltin | T::NamePlaceholder => T::Name,
             T::String | T::Number => T::Literal,
             T::StringSingle | T::StringSymbol => T::String,

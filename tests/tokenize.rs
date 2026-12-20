@@ -1,7 +1,7 @@
 //! Port of upstream tests/test_tokenize.py.
 
 use sqlparse::lexer::tokenize;
-use sqlparse::{Kind, Tree, TokenType as T};
+use sqlparse::{Kind, TokenType as T, Tree};
 
 #[test]
 fn test_tokenize_simple() {
@@ -262,6 +262,8 @@ fn test_near_like_and_ilike_parsed_appropriately() {
 
 #[test]
 fn test_parse_tzcast() {
+    // Upstream parametrizes this test with a single case.
+    #[allow(clippy::single_element_loop)]
     for s in ["AT TIME ZONE 'UTC'"] {
         let p = sqlparse::parse(s).unwrap();
         let toks = p[0].tokens();

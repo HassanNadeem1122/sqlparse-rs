@@ -28,11 +28,11 @@ pub mod filters;
 pub mod formatter;
 pub mod grouping;
 mod keywords_data;
-mod unicode_data;
 pub mod lexer;
-pub mod sql;
 mod splitter;
+pub mod sql;
 pub mod tokens;
+mod unicode_data;
 pub mod utils;
 
 pub use error::{Result, SqlParseError};
@@ -81,9 +81,7 @@ pub fn split(sql: &str) -> Vec<String> {
 pub fn split_with(lexer: &Lexer, sql: &str, strip_semicolon: bool) -> Vec<String> {
     let mut stack = FilterStack::new();
     if strip_semicolon {
-        stack
-            .stmtprocess
-            .push(filters::StmtFilter::StripTrailingSemicolon(filters::StripTrailingSemicolonFilter));
+        stack.stmtprocess.push(filters::StmtFilter::StripTrailingSemicolon(filters::StripTrailingSemicolonFilter));
     }
     let mut out = Vec::new();
     // No grouping, so this cannot fail.
