@@ -47,7 +47,7 @@ write('dos_wide.sql', 'SELECT ' + ', '.join(f'col{i}' for i in range(15000)) + '
 write('dos_tuples.sql', 'SELECT id FROM table1 WHERE (col1, col2) IN ('
       + ', '.join(f'({i}, {i * 2})' for i in range(1, 1001)) + ')')
 
-for n in (500, 1000, 4000):
+for n in (500, 4000):
     write(f'dump_{n}.sql', ''.join(insert(i) for i in range(n)))
 
 QUERIES = [

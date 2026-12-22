@@ -47,9 +47,8 @@ let opts = FormatOptions {
     keyword_case: Some(Case::Upper),
     ..Default::default()
 };
-let out = format("select id, name from users where active = 1 order by name", &opts)?;
+let out = format("select id, name from users where active = 1 order by name", &opts).unwrap();
 assert_eq!(out, "SELECT id,\n       name\nFROM users\nWHERE active = 1\nORDER BY name");
-# Ok::<(), sqlparse::SqlParseError>(())
 ```
 
 `FormatOptions` fields match Python's keyword arguments:
@@ -84,7 +83,7 @@ assert_eq!(out, "SELECT id,\n       name\nFROM users\nWHERE active = 1\nORDER BY
 ```rust
 use sqlparse::{Kind, TokenType};
 
-let stmts = sqlparse::parse("select u.name as n, count(*) from users u group by 1")?;
+let stmts = sqlparse::parse("select u.name as n, count(*) from users u group by 1").unwrap();
 let stmt = &stmts[0];
 assert_eq!(stmt.get_type(), "SELECT");
 
@@ -105,7 +104,6 @@ let keywords: Vec<_> = stmt
     .map(|t| t.normalized().to_string())
     .collect();
 assert_eq!(keywords, ["SELECT", "AS", "FROM", "GROUP BY"]);
-# Ok::<(), sqlparse::SqlParseError>(())
 ```
 
 To see the whole tree, print `stmt.pprint_tree()`. The format is the same as Python's `_pprint_tree()`:
@@ -151,8 +149,7 @@ lexer.add_keywords([("BACON", TokenType::NameBuiltin), ("SPAM", TokenType::Keywo
 // Insert a regex rule at the same index you would use in Python's SQL_REGEX.
 lexer.insert_regex(38, r"ZORDER\s+BY\b", TokenType::Keyword).unwrap();
 
-let stmts = sqlparse::parse_with(&lexer, "select * from foo zorder by bar")?;
-# Ok::<(), sqlparse::SqlParseError>(())
+let stmts = sqlparse::parse_with(&lexer, "select * from foo zorder by bar").unwrap();
 ```
 
 Regex rules are anchored at the current position and case-insensitive, like Python's. They use the `regex` crate, so lookbehind is not available.
@@ -196,8 +193,7 @@ stack.add_postprocess(OutputFilter::with_varname(OutputLanguage::Python, "q"));
 stack.run(Lexer::default_instance(), "select 1 -- one\n", |stmt| {
     println!("{stmt}");
     Ok(())
-})?;
-# Ok::<(), sqlparse::SqlParseError>(())
+}).unwrap();
 ```
 
 To edit trees yourself, `Statement::tree_mut()` gives you the arena. `Tree` has the Python `TokenList` editing methods under the same names: `group_tokens`, `insert_before`, `insert_after`, `token_index`, `token_next_by`, plus `children` / `children_mut`, `set_value` and `set_ttype`. They keep Python's quirks: `set_value` does not change `normalized`, `set_ttype` does not recompute `is_keyword`, and a group's cached `value` is not refreshed when its children change (`to_string()` always is).

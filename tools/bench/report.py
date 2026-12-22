@@ -1,17 +1,19 @@
 """Turn run_all.py output into Markdown tables.
 
-Usage: python tools/bench/report.py results.json > tables.md
-Prints: a full table (every input x operation), a short table for the
-README, and throughput lines. Speedup = Python time / Rust time.
+Usage: python tools/bench/report.py results.json
+Prints the full table, the short README table and a one-line summary.
+Speedups are medians of paired ratios, so they can differ slightly from
+the ratio of the two median times shown next to them.
 """
 import json
+import statistics
 import sys
 
-data = json.load(open(sys.argv[1], encoding='utf-8'))
-rows = data['results']
-t = {(r['impl'], r['input'], r['op']): r for r in rows}
-inputs = sorted({r['input'] for r in rows}, key=lambda n: next(r['chars'] for r in rows if r['input'] == n))
-ops = ['tokenize', 'split', 'parse', 'format', 'format_reindent']
+sys.stdout.reconfigure(encoding='utf-8')
+with open(sys.argv[1], encoding='utf-8') as fh:
+    data = json.load(fh)
+rows = sorted(data['results'], key=lambda r: r['chars'])
+OPS = ['tokenize', 'split', 'parse', 'format', 'format_reindent']
 
 
 def fmt_time(s):
@@ -19,54 +21,29 @@ def fmt_time(s):
         return f'{s:.2f} s'
     if s >= 1e-3:
         return f'{s * 1e3:.1f} ms'
-    return f'{s * 1e6:.0f} µs'
+    return f'{s * 1e6:.0f} \u00b5s'
 
 
-def speedup(inp, op):
-    return t[('python', inp, op)]['secs'] / t[('rust', inp, op)]['secs']
+print('| Input | Chars | Operation | Python | Rust | Speedup | Range |')
+print('|---|---:|---|---:|---:|---:|---:|')
+for r in rows:
+    if r['python_error'] != r['rust_error']:
+        sys.exit(f"results differ on {r['input']} {r['op']}: {r['python_error']} / {r['rust_error']}")
+    mark = ' *' if r['python_error'] else ''
+    print(f"| `{r['input']}` | {r['chars']:,} | {r['op']}{mark} | {fmt_time(r['python_secs'])} "
+          f"| {fmt_time(r['rust_secs'])} | {r['speedup']:.0f}x "
+          f"| {r['speedup_min']:.0f}-{r['speedup_max']:.0f}x |")
 
+print('\n| Input | ' + ' | '.join(OPS) + ' |')
+print('|---|' + '---:|' * len(OPS))
+cells = {(r['input'], r['op']): r for r in rows}
+for name in dict.fromkeys(r['input'] for r in rows):
+    if not name.startswith('dos_'):
+        print(f"| `{name}` ({cells[name, 'parse']['chars']:,} chars) | "
+              + ' | '.join(f"{cells[name, op]['speedup']:.0f}x" for op in OPS) + ' |')
 
-print('### Full results\n')
-print('| Input | Size | Operation | Python | Rust | Speedup | Note |')
-print('|---|---:|---|---:|---:|---:|---|')
-for inp in inputs:
-    for op in ops:
-        p, r = t[('python', inp, op)], t[('rust', inp, op)]
-        note = ''
-        if p.get('error') or r.get('error'):
-            pe, re_ = p.get('error'), r.get('error')
-            note = f'both reject: {pe}' if pe == re_ else f'python: {pe} / rust: {re_}'
-        print(f"| `{inp}` | {p['chars']:,} | {op} | {fmt_time(p['secs'])} | {fmt_time(r['secs'])} "
-              f"| {speedup(inp, op):.0f}x | {note} |")
-
-print('\n### Summary (README)\n')
-pick = [i for i in ['small.sql', 'procedure.sql', 'huge_select.sql', 'analytics.sql', 'dump_4000.sql'] if i in inputs]
-print('| Input | ' + ' | '.join(ops) + ' |')
-print('|---|' + '---:|' * len(ops))
-for inp in pick:
-    size = t[('python', inp, 'split')]['chars']
-    cells = [f'{speedup(inp, op):.0f}x' for op in ops]
-    print(f'| `{inp}` ({size:,} chars) | ' + ' | '.join(cells) + ' |')
-
-print('\n### Throughput on dump_4000.sql\n')
-inp = 'dump_4000.sql'
-if inp in inputs:
-    size = t[('python', inp, 'split')]['chars']
-    for op in ops:
-        p, r = t[('python', inp, op)]['secs'], t[('rust', inp, op)]['secs']
-        print(f'- {op}: Python {size / p / 1e3:,.0f} K chars/s, Rust {size / r / 1e6:,.1f} M chars/s')
-
-all_sp = [speedup(i, o) for i in inputs for o in ops]
-print(f'\nSpeedup range over all {len(all_sp)} cells: {min(all_sp):.0f}x to {max(all_sp):.0f}x; '
-      f'median {sorted(all_sp)[len(all_sp) // 2]:.0f}x')
-
-print('\n### Scaling (dump_N.sql, parse)\n')
-print('| Statements | Chars | Python | Rust | Python per 1k chars | Rust per 1k chars |')
-print('|---:|---:|---:|---:|---:|---:|')
-for inp in [i for i in inputs if i.startswith('dump_')]:
-    n = inp[5:-4]
-    p, r = t[('python', inp, 'parse')], t[('rust', inp, 'parse')]
-    c = p['chars']
-    print(f"| {n} | {c:,} | {fmt_time(p['secs'])} | {fmt_time(r['secs'])} "
-          f"| {fmt_time(p['secs'] / c * 1000)} | {fmt_time(r['secs'] / c * 1000)} |")
-print(f"\n_meta: {json.dumps(data['meta'])}, rounds: {data['rounds']}_")
+for label, group in (('ordinary inputs', [r for r in rows if not r['input'].startswith('dos_')]),
+                     ('adversarial inputs', [r for r in rows if r['input'].startswith('dos_')])):
+    sp = [r['speedup'] for r in group]
+    print(f'\n{label}: {min(sp):.0f}x to {max(sp):.0f}x, median {statistics.median(sp):.0f}x')
+print(f"\nmeta: {json.dumps(data['meta'])}")

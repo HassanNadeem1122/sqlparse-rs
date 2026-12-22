@@ -7,7 +7,7 @@
 //! * `_group` and `_group_matching` iterate over a *snapshot* of the child
 //!   list and map snapshot positions back with a running offset. Tokens
 //!   that were swallowed by a new group are still visited and can become
-//!   `prev_`; that is how `a.b.c` grows one Identifier instead of nesting.
+//!   `prev_`, which affects what the next step groups.
 //! * Type tests come in two flavours. A tuple of types in Python
 //!   (`t=(T.Name, T.String.Symbol)`) is an exact match; a single type
 //!   (`t=T.Name`) matches the whole subtree. Each call site below says

@@ -1,5 +1,5 @@
-//! Time the Rust port on the benchmark inputs; same method as
-//! tools/bench/bench.py (calibrated loops, best of `repeat` samples).
+//! Time the Rust port on the benchmark inputs (calibrated loops, best of
+//! `repeat` samples). tools/bench/run_all.py drives this and times Python.
 //!
 //! cargo run --release --example bench > rust.json
 
@@ -65,10 +65,9 @@ fn main() {
     let mut names: Vec<_> =
         std::fs::read_dir(dir).expect("run make_inputs.py first").flatten().map(|e| e.file_name()).collect();
     names.sort();
-    // Optional filter: only inputs whose name contains this substring.
     // Optional args: <input substring> <op name> <budget secs> <repeat>.
-    // The alternating driver (tools/bench/run_all.py) uses all four to take
-    // one short sample at a time.
+    // The paired driver (tools/bench/run_all.py) uses all four to take one
+    // sample at a time.
     let args: Vec<String> = std::env::args().collect();
     if let Some(f) = args.get(1) {
         names.retain(|n| n.to_string_lossy().contains(f.as_str()));
