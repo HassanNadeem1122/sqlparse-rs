@@ -20,7 +20,7 @@ cargo install --git https://github.com/HassanNadeem1122/sqlparse-rs
 sqlformat --help
 ```
 
-You need Rust 1.82 or newer.
+You need Rust 1.88 or newer.
 
 ## Split a script into statements
 

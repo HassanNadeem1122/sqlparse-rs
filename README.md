@@ -61,7 +61,7 @@ cargo install --git https://github.com/HassanNadeem1122/sqlparse-rs   # sqlforma
 sqlformat -r -k upper query.sql
 ```
 
-Needs Rust 1.82 or newer.
+Needs Rust 1.88 or newer.
 
 ## Docs
 

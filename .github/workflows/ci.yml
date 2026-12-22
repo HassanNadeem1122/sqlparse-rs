@@ -25,12 +25,12 @@ jobs:
       - run: cargo test
 
   msrv:
-    name: build on Rust 1.82 (MSRV)
+    name: build on Rust 1.88 (MSRV)
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - uses: dtolnay/rust-toolchain@1.82
-      - run: cargo build --lib --bins
+      - uses: dtolnay/rust-toolchain@1.88
+      - run: cargo build --locked --lib --bins
 
   differential:
     name: differential test vs Python sqlparse 0.6.1

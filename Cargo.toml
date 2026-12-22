@@ -2,7 +2,7 @@
 name = "sqlparse-rs"
 version = "0.1.0"
 edition = "2021"
-rust-version = "1.82"
+rust-version = "1.88"
 description = "A Rust port of python-sqlparse: SQL splitter, parser and formatter with byte-identical output"
 license = "BSD-3-Clause"
 readme = "README.md"
