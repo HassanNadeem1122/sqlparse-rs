@@ -21,6 +21,7 @@ Usage: python tools/bench/run_all.py <rust bench exe> [rounds] > results.json
 """
 import json
 import os
+import platform
 import statistics
 import subprocess
 import sys
@@ -99,6 +100,25 @@ def run_child(cmd):
     return json.loads(out)
 
 
+def command_output(cmd):
+    try:
+        return subprocess.run(cmd, capture_output=True, text=True, check=True).stdout.strip()
+    except (OSError, subprocess.CalledProcessError):
+        return None
+
+
+def machine():
+    """CPU, OS and (on Windows) whether the machine is on mains power."""
+    info = {'os': platform.platform(), 'cpu': platform.processor()}
+    if sys.platform == 'win32':
+        info['cpu'] = command_output(['powershell', '-NoProfile', '-Command',
+                                      '(Get-CimInstance Win32_Processor).Name']) or info['cpu']
+        status = command_output(['powershell', '-NoProfile', '-Command',
+                                 '(Get-CimInstance Win32_Battery).BatteryStatus'])
+        info['power'] = {'1': 'battery', '2': 'mains'}.get(status, 'unknown')
+    return info
+
+
 def main():
     rust = sys.argv[1]
     rounds = int(sys.argv[2]) if len(sys.argv) > 2 else 5
@@ -122,8 +142,13 @@ def main():
             'rust_secs': statistics.median(r['secs'] for _, r in samples),
             'speedup': statistics.median(ratios), 'speedup_min': ratios[0], 'speedup_max': ratios[-1],
             'python_error': py['error'], 'rust_error': rs['error'],
+            # Every pass, in order, so the medians above can be recomputed.
+            'python_samples': [p['secs'] for p, _ in samples],
+            'rust_samples': [r['secs'] for _, r in samples],
         })
-    meta = {'sqlparse': sqlparse.__version__, 'python': sys.version.split()[0], 'rounds': rounds}
+    meta = {'sqlparse': sqlparse.__version__, 'python': sys.version.split()[0], 'rounds': rounds,
+            'machine': machine(), 'rustc': command_output(['rustc', '--version']),
+            'commit': command_output(['git', '-C', HERE, 'rev-parse', '--short', 'HEAD'])}
     json.dump({'meta': meta, 'results': results}, sys.stdout, indent=1)
 
 

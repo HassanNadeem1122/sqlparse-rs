@@ -1,0 +1,4469 @@
+{
+ "python": "3.12",
+ "sqlparse": "0.6.1",
+ "cases": [
+  {
+   "group": "value_not_option",
+   "args": [
+    "--comma_first",
+    "-r",
+    "a.sql"
+   ],
+   "files": {
+    "a.sql": "73656c6563742031",
+    "b.sql": "73656c6563742032",
+    "c.sql": "73656c65637420612c622c632066726f6d207420776865726520783d3120616e6420793d32"
+   },
+   "stdin": null,
+   "code": 2,
+   "stdout": "",
+   "stderr": "usage: sqlformat [OPTIONS] FILE [FILE ...]\nsqlformat: error: argument --comma_first: expected one argument\n",
+   "after": {}
+  },
+  {
+   "group": "value_not_option",
+   "args": [
+    "-o",
+    "--in-place",
+    "a.sql"
+   ],
+   "files": {
+    "a.sql": "73656c6563742031",
+    "b.sql": "73656c6563742032",
+    "c.sql": "73656c65637420612c622c632066726f6d207420776865726520783d3120616e6420793d32"
+   },
+   "stdin": null,
+   "code": 2,
+   "stdout": "",
+   "stderr": "usage: sqlformat [OPTIONS] FILE [FILE ...]\nsqlformat: error: argument -o/--outfile: expected one argument\n",
+   "after": {
+    "--in-place": null,
+    "a.sql": "73656c6563742031"
+   }
+  },
+  {
+   "group": "value_not_option",
+   "args": [
+    "a.sql",
+    "-k"
+   ],
+   "files": {
+    "a.sql": "73656c6563742031",
+    "b.sql": "73656c6563742032",
+    "c.sql": "73656c65637420612c622c632066726f6d207420776865726520783d3120616e6420793d32"
+   },
+   "stdin": null,
+   "code": 2,
+   "stdout": "",
+   "stderr": "usage: sqlformat [OPTIONS] FILE [FILE ...]\nsqlformat: error: argument -k/--keywords: expected one argument\n",
+   "after": {}
+  },
+  {
+   "group": "value_not_option",
+   "args": [
+    "a.sql",
+    "-i",
+    "-k",
+    "upper"
+   ],
+   "files": {
+    "a.sql": "73656c6563742031",
+    "b.sql": "73656c6563742032",
+    "c.sql": "73656c65637420612c622c632066726f6d207420776865726520783d3120616e6420793d32"
+   },
+   "stdin": null,
+   "code": 2,
+   "stdout": "",
+   "stderr": "usage: sqlformat [OPTIONS] FILE [FILE ...]\nsqlformat: error: argument -i/--identifiers: expected one argument\n",
+   "after": {}
+  },
+  {
+   "group": "value_not_option",
+   "args": [
+    "a.sql",
+    "--encoding"
+   ],
+   "files": {
+    "a.sql": "73656c6563742031",
+    "b.sql": "73656c6563742032",
+    "c.sql": "73656c65637420612c622c632066726f6d207420776865726520783d3120616e6420793d32"
+   },
+   "stdin": null,
+   "code": 2,
+   "stdout": "",
+   "stderr": "usage: sqlformat [OPTIONS] FILE [FILE ...]\nsqlformat: error: argument --encoding: expected one argument\n",
+   "after": {}
+  },
+  {
+   "group": "value_not_option",
+   "args": [
+    "-o",
+    "--",
+    "a.sql"
+   ],
+   "files": {
+    "a.sql": "73656c6563742031",
+    "b.sql": "73656c6563742032",
+    "c.sql": "73656c65637420612c622c632066726f6d207420776865726520783d3120616e6420793d32"
+   },
+   "stdin": null,
+   "code": 2,
+   "stdout": "",
+   "stderr": "usage: sqlformat [OPTIONS] FILE [FILE ...]\nsqlformat: error: argument -o/--outfile: expected one argument\n",
+   "after": {}
+  },
+  {
+   "group": "value_not_option",
+   "args": [
+    "a.sql",
+    "--indent_width",
+    "--wrap_after",
+    "3"
+   ],
+   "files": {
+    "a.sql": "73656c6563742031",
+    "b.sql": "73656c6563742032",
+    "c.sql": "73656c65637420612c622c632066726f6d207420776865726520783d3120616e6420793d32"
+   },
+   "stdin": null,
+   "code": 2,
+   "stdout": "",
+   "stderr": "usage: sqlformat [OPTIONS] FILE [FILE ...]\nsqlformat: error: argument --indent_width: expected one argument\n",
+   "after": {}
+  },
+  {
+   "group": "value_not_option",
+   "args": [
+    "a.sql",
+    "--comma_first",
+    "-x"
+   ],
+   "files": {
+    "a.sql": "73656c6563742031",
+    "b.sql": "73656c6563742032",
+    "c.sql": "73656c65637420612c622c632066726f6d207420776865726520783d3120616e6420793d32"
+   },
+   "stdin": null,
+   "code": 2,
+   "stdout": "",
+   "stderr": "usage: sqlformat [OPTIONS] FILE [FILE ...]\nsqlformat: error: argument --comma_first: expected one argument\n",
+   "after": {}
+  },
+  {
+   "group": "value_not_option",
+   "args": [
+    "c.sql",
+    "-r",
+    "--comma_first",
+    "-1"
+   ],
+   "files": {
+    "a.sql": "73656c6563742031",
+    "b.sql": "73656c6563742032",
+    "c.sql": "73656c65637420612c622c632066726f6d207420776865726520783d3120616e6420793d32"
+   },
+   "stdin": null,
+   "code": 0,
+   "stdout": "select a\n     , b\n     , c\nfrom t\nwhere x=1\n  and y=2",
+   "stderr": "",
+   "after": {}
+  },
+  {
+   "group": "value_not_option",
+   "args": [
+    "c.sql",
+    "-r",
+    "--comma_first",
+    "-x y"
+   ],
+   "files": {
+    "a.sql": "73656c6563742031",
+    "b.sql": "73656c6563742032",
+    "c.sql": "73656c65637420612c622c632066726f6d207420776865726520783d3120616e6420793d32"
+   },
+   "stdin": null,
+   "code": 0,
+   "stdout": "select a\n     , b\n     , c\nfrom t\nwhere x=1\n  and y=2",
+   "stderr": "",
+   "after": {}
+  },
+  {
+   "group": "value_not_option",
+   "args": [
+    "c.sql",
+    "-r",
+    "--comma_first",
+    "-"
+   ],
+   "files": {
+    "a.sql": "73656c6563742031",
+    "b.sql": "73656c6563742032",
+    "c.sql": "73656c65637420612c622c632066726f6d207420776865726520783d3120616e6420793d32"
+   },
+   "stdin": null,
+   "code": 0,
+   "stdout": "select a\n     , b\n     , c\nfrom t\nwhere x=1\n  and y=2",
+   "stderr": "",
+   "after": {}
+  },
+  {
+   "group": "value_not_option",
+   "args": [
+    "a.sql",
+    "-o",
+    "-"
+   ],
+   "files": {
+    "a.sql": "73656c6563742031",
+    "b.sql": "73656c6563742032",
+    "c.sql": "73656c65637420612c622c632066726f6d207420776865726520783d3120616e6420793d32"
+   },
+   "stdin": null,
+   "code": 0,
+   "stdout": "",
+   "stderr": "",
+   "after": {
+    "-": "73656c6563742031"
+   }
+  },
+  {
+   "group": "value_not_option",
+   "args": [
+    "c.sql",
+    "-r",
+    "--indent_width",
+    "-3"
+   ],
+   "files": {
+    "a.sql": "73656c6563742031",
+    "b.sql": "73656c6563742032",
+    "c.sql": "73656c65637420612c622c632066726f6d207420776865726520783d3120616e6420793d32"
+   },
+   "stdin": null,
+   "code": 1,
+   "stdout": "",
+   "stderr": "[ERROR] Invalid options: indent_width requires a positive integer\n",
+   "after": {}
+  },
+  {
+   "group": "value_not_option",
+   "args": [
+    "c.sql",
+    "-r",
+    "--wrap_after",
+    "-.5"
+   ],
+   "files": {
+    "a.sql": "73656c6563742031",
+    "b.sql": "73656c6563742032",
+    "c.sql": "73656c65637420612c622c632066726f6d207420776865726520783d3120616e6420793d32"
+   },
+   "stdin": null,
+   "code": 2,
+   "stdout": "",
+   "stderr": "usage: sqlformat [OPTIONS] FILE [FILE ...]\nsqlformat: error: argument --wrap_after: invalid int value: '-.5'\n",
+   "after": {}
+  },
+  {
+   "group": "attached_value",
+   "args": [
+    "-o=out.sql",
+    "a.sql"
+   ],
+   "files": {
+    "a.sql": "73656c6563742031",
+    "b.sql": "73656c6563742032",
+    "c.sql": "73656c65637420612c622c632066726f6d207420776865726520783d3120616e6420793d32"
+   },
+   "stdin": null,
+   "code": 0,
+   "stdout": "",
+   "stderr": "",
+   "after": {
+    "out.sql": "73656c6563742031",
+    "=out.sql": null
+   }
+  },
+  {
+   "group": "attached_value",
+   "args": [
+    "-oout.sql",
+    "a.sql"
+   ],
+   "files": {
+    "a.sql": "73656c6563742031",
+    "b.sql": "73656c6563742032",
+    "c.sql": "73656c65637420612c622c632066726f6d207420776865726520783d3120616e6420793d32"
+   },
+   "stdin": null,
+   "code": 0,
+   "stdout": "",
+   "stderr": "",
+   "after": {
+    "out.sql": "73656c6563742031"
+   }
+  },
+  {
+   "group": "attached_value",
+   "args": [
+    "-k=upper",
+    "a.sql"
+   ],
+   "files": {
+    "a.sql": "73656c6563742031",
+    "b.sql": "73656c6563742032",
+    "c.sql": "73656c65637420612c622c632066726f6d207420776865726520783d3120616e6420793d32"
+   },
+   "stdin": null,
+   "code": 0,
+   "stdout": "SELECT 1",
+   "stderr": "",
+   "after": {}
+  },
+  {
+   "group": "attached_value",
+   "args": [
+    "-kupper",
+    "a.sql"
+   ],
+   "files": {
+    "a.sql": "73656c6563742031",
+    "b.sql": "73656c6563742032",
+    "c.sql": "73656c65637420612c622c632066726f6d207420776865726520783d3120616e6420793d32"
+   },
+   "stdin": null,
+   "code": 0,
+   "stdout": "SELECT 1",
+   "stderr": "",
+   "after": {}
+  },
+  {
+   "group": "attached_value",
+   "args": [
+    "a.sql",
+    "-rk=upper"
+   ],
+   "files": {
+    "a.sql": "73656c6563742031",
+    "b.sql": "73656c6563742032",
+    "c.sql": "73656c65637420612c622c632066726f6d207420776865726520783d3120616e6420793d32"
+   },
+   "stdin": null,
+   "code": 0,
+   "stdout": "SELECT 1",
+   "stderr": "",
+   "after": {}
+  },
+  {
+   "group": "attached_value",
+   "args": [
+    "a.sql",
+    "-rkupper"
+   ],
+   "files": {
+    "a.sql": "73656c6563742031",
+    "b.sql": "73656c6563742032",
+    "c.sql": "73656c65637420612c622c632066726f6d207420776865726520783d3120616e6420793d32"
+   },
+   "stdin": null,
+   "code": 0,
+   "stdout": "SELECT 1",
+   "stderr": "",
+   "after": {}
+  },
+  {
+   "group": "attached_value",
+   "args": [
+    "a.sql",
+    "-rk",
+    "upper"
+   ],
+   "files": {
+    "a.sql": "73656c6563742031",
+    "b.sql": "73656c6563742032",
+    "c.sql": "73656c65637420612c622c632066726f6d207420776865726520783d3120616e6420793d32"
+   },
+   "stdin": null,
+   "code": 0,
+   "stdout": "SELECT 1",
+   "stderr": "",
+   "after": {}
+  },
+  {
+   "group": "attached_value",
+   "args": [
+    "a.sql",
+    "-l=php"
+   ],
+   "files": {
+    "a.sql": "73656c6563742031",
+    "b.sql": "73656c6563742032",
+    "c.sql": "73656c65637420612c622c632066726f6d207420776865726520783d3120616e6420793d32"
+   },
+   "stdin": null,
+   "code": 0,
+   "stdout": "$sql = \"select 1\";",
+   "stderr": "",
+   "after": {}
+  },
+  {
+   "group": "attached_value",
+   "args": [
+    "a.sql",
+    "-lpython"
+   ],
+   "files": {
+    "a.sql": "73656c6563742031",
+    "b.sql": "73656c6563742032",
+    "c.sql": "73656c65637420612c622c632066726f6d207420776865726520783d3120616e6420793d32"
+   },
+   "stdin": null,
+   "code": 0,
+   "stdout": "sql = 'select 1'",
+   "stderr": "",
+   "after": {}
+  },
+  {
+   "group": "attached_value",
+   "args": [
+    "a.sql",
+    "-kk=upper"
+   ],
+   "files": {
+    "a.sql": "73656c6563742031",
+    "b.sql": "73656c6563742032",
+    "c.sql": "73656c65637420612c622c632066726f6d207420776865726520783d3120616e6420793d32"
+   },
+   "stdin": null,
+   "code": 2,
+   "stdout": "",
+   "stderr": "usage: sqlformat [OPTIONS] FILE [FILE ...]\nsqlformat: error: argument -k/--keywords: invalid choice: 'k=upper' (choose from upper, lower, capitalize)\n",
+   "after": {}
+  },
+  {
+   "group": "attached_value",
+   "args": [
+    "a.sql",
+    "-k=="
+   ],
+   "files": {
+    "a.sql": "73656c6563742031",
+    "b.sql": "73656c6563742032",
+    "c.sql": "73656c65637420612c622c632066726f6d207420776865726520783d3120616e6420793d32"
+   },
+   "stdin": null,
+   "code": 2,
+   "stdout": "",
+   "stderr": "usage: sqlformat [OPTIONS] FILE [FILE ...]\nsqlformat: error: argument -k/--keywords: invalid choice: '=' (choose from upper, lower, capitalize)\n",
+   "after": {}
+  },
+  {
+   "group": "attached_value",
+   "args": [
+    "a.sql",
+    "--keywords=upper",
+    "--identifiers",
+    "upper"
+   ],
+   "files": {
+    "a.sql": "73656c6563742031",
+    "b.sql": "73656c6563742032",
+    "c.sql": "73656c65637420612c622c632066726f6d207420776865726520783d3120616e6420793d32"
+   },
+   "stdin": null,
+   "code": 0,
+   "stdout": "SELECT 1",
+   "stderr": "",
+   "after": {}
+  },
+  {
+   "group": "attached_value",
+   "args": [
+    "c.sql",
+    "-ra"
+   ],
+   "files": {
+    "a.sql": "73656c6563742031",
+    "b.sql": "73656c6563742032",
+    "c.sql": "73656c65637420612c622c632066726f6d207420776865726520783d3120616e6420793d32"
+   },
+   "stdin": null,
+   "code": 0,
+   "stdout": "select a,\n\n       b,\n\n       c\n\n  from t\n\n where x=1\n\n   and y=2",
+   "stderr": "",
+   "after": {}
+  },
+  {
+   "group": "attached_value",
+   "args": [
+    "c.sql",
+    "-sr",
+    "-a"
+   ],
+   "files": {
+    "a.sql": "73656c6563742031",
+    "b.sql": "73656c6563742032",
+    "c.sql": "73656c65637420612c622c632066726f6d207420776865726520783d3120616e6420793d32"
+   },
+   "stdin": null,
+   "code": 0,
+   "stdout": "select a,\n\n       b,\n\n       c\n\n  from t\n\n where x = 1\n\n   and y = 2",
+   "stderr": "",
+   "after": {}
+  },
+  {
+   "group": "empty_outfile",
+   "args": [
+    "-o",
+    "",
+    "a.sql"
+   ],
+   "files": {
+    "a.sql": "73656c6563742031",
+    "b.sql": "73656c6563742032",
+    "c.sql": "73656c65637420612c622c632066726f6d207420776865726520783d3120616e6420793d32"
+   },
+   "stdin": null,
+   "code": 0,
+   "stdout": "select 1",
+   "stderr": "",
+   "after": {
+    "a.sql": "73656c6563742031"
+   }
+  },
+  {
+   "group": "empty_outfile",
+   "args": [
+    "--outfile=",
+    "a.sql"
+   ],
+   "files": {
+    "a.sql": "73656c6563742031",
+    "b.sql": "73656c6563742032",
+    "c.sql": "73656c65637420612c622c632066726f6d207420776865726520783d3120616e6420793d32"
+   },
+   "stdin": null,
+   "code": 0,
+   "stdout": "select 1",
+   "stderr": "",
+   "after": {}
+  },
+  {
+   "group": "empty_outfile",
+   "args": [
+    "-o=",
+    "a.sql"
+   ],
+   "files": {
+    "a.sql": "73656c6563742031",
+    "b.sql": "73656c6563742032",
+    "c.sql": "73656c65637420612c622c632066726f6d207420776865726520783d3120616e6420793d32"
+   },
+   "stdin": null,
+   "code": 0,
+   "stdout": "select 1",
+   "stderr": "",
+   "after": {}
+  },
+  {
+   "group": "empty_outfile",
+   "args": [
+    "a.sql",
+    "-o",
+    "x.sql",
+    "-o",
+    ""
+   ],
+   "files": {
+    "a.sql": "73656c6563742031",
+    "b.sql": "73656c6563742032",
+    "c.sql": "73656c65637420612c622c632066726f6d207420776865726520783d3120616e6420793d32"
+   },
+   "stdin": null,
+   "code": 0,
+   "stdout": "select 1",
+   "stderr": "",
+   "after": {
+    "x.sql": null
+   }
+  },
+  {
+   "group": "empty_outfile",
+   "args": [
+    "--outfile=",
+    "a.sql",
+    "b.sql"
+   ],
+   "files": {
+    "a.sql": "73656c6563742031",
+    "b.sql": "73656c6563742032",
+    "c.sql": "73656c65637420612c622c632066726f6d207420776865726520783d3120616e6420793d32"
+   },
+   "stdin": null,
+   "code": 1,
+   "stdout": "",
+   "stderr": "[ERROR] Multiple files require --in-place flag\n",
+   "after": {}
+  },
+  {
+   "group": "empty_outfile",
+   "args": [
+    "-o",
+    "",
+    "a.sql",
+    "b.sql"
+   ],
+   "files": {
+    "a.sql": "73656c6563742031",
+    "b.sql": "73656c6563742032",
+    "c.sql": "73656c65637420612c622c632066726f6d207420776865726520783d3120616e6420793d32"
+   },
+   "stdin": null,
+   "code": 1,
+   "stdout": "",
+   "stderr": "[ERROR] Multiple files require --in-place flag\n",
+   "after": {}
+  },
+  {
+   "group": "empty_outfile",
+   "args": [
+    "-o",
+    "",
+    "a.sql",
+    "b.sql",
+    "--in-place",
+    "-k",
+    "upper"
+   ],
+   "files": {
+    "a.sql": "73656c6563742031",
+    "b.sql": "73656c6563742032",
+    "c.sql": "73656c65637420612c622c632066726f6d207420776865726520783d3120616e6420793d32"
+   },
+   "stdin": null,
+   "code": 0,
+   "stdout": "",
+   "stderr": "",
+   "after": {
+    "a.sql": "53454c4543542031",
+    "b.sql": "53454c4543542032"
+   }
+  },
+  {
+   "group": "empty_outfile",
+   "args": [
+    "-o",
+    "x.sql",
+    "a.sql",
+    "b.sql"
+   ],
+   "files": {
+    "a.sql": "73656c6563742031",
+    "b.sql": "73656c6563742032",
+    "c.sql": "73656c65637420612c622c632066726f6d207420776865726520783d3120616e6420793d32"
+   },
+   "stdin": null,
+   "code": 1,
+   "stdout": "",
+   "stderr": "[ERROR] Cannot use -o/--outfile with multiple files\n",
+   "after": {
+    "x.sql": null
+   }
+  },
+  {
+   "group": "negative_number",
+   "args": [
+    "-1"
+   ],
+   "files": {
+    "a.sql": "73656c6563742031",
+    "-1": "73656c6563742033",
+    "-1.5": "73656c6563742034"
+   },
+   "stdin": null,
+   "code": 0,
+   "stdout": "select 3",
+   "stderr": "",
+   "after": {}
+  },
+  {
+   "group": "negative_number",
+   "args": [
+    "-1.5",
+    "-k",
+    "upper"
+   ],
+   "files": {
+    "a.sql": "73656c6563742031",
+    "-1": "73656c6563742033",
+    "-1.5": "73656c6563742034"
+   },
+   "stdin": null,
+   "code": 0,
+   "stdout": "SELECT 4",
+   "stderr": "",
+   "after": {}
+  },
+  {
+   "group": "negative_number",
+   "args": [
+    "a.sql",
+    "-1",
+    "--in-place",
+    "-k",
+    "upper"
+   ],
+   "files": {
+    "a.sql": "73656c6563742031",
+    "-1": "73656c6563742033",
+    "-1.5": "73656c6563742034"
+   },
+   "stdin": null,
+   "code": 0,
+   "stdout": "",
+   "stderr": "",
+   "after": {
+    "a.sql": "53454c4543542031",
+    "-1": "53454c4543542033"
+   }
+  },
+  {
+   "group": "negative_number",
+   "args": [
+    "a.sql",
+    "-1.5"
+   ],
+   "files": {
+    "a.sql": "73656c6563742031",
+    "-1": "73656c6563742033",
+    "-1.5": "73656c6563742034"
+   },
+   "stdin": null,
+   "code": 1,
+   "stdout": "",
+   "stderr": "[ERROR] Multiple files require --in-place flag\n",
+   "after": {}
+  },
+  {
+   "group": "negative_number",
+   "args": [
+    "-k",
+    "upper",
+    "-.5"
+   ],
+   "files": {
+    "-.5": "73656c6563742031"
+   },
+   "stdin": null,
+   "code": 0,
+   "stdout": "SELECT 1",
+   "stderr": "",
+   "after": {}
+  },
+  {
+   "group": "negative_number",
+   "args": [
+    "-\u0661"
+   ],
+   "files": {
+    "-\u0661": "73656c6563742031"
+   },
+   "stdin": null,
+   "code": 0,
+   "stdout": "select 1",
+   "stderr": "",
+   "after": {}
+  },
+  {
+   "group": "negative_number",
+   "args": [
+    "a.sql",
+    "-1e5"
+   ],
+   "files": {
+    "a.sql": "73656c6563742031",
+    "-1": "73656c6563742033",
+    "-1.5": "73656c6563742034"
+   },
+   "stdin": null,
+   "code": 2,
+   "stdout": "",
+   "stderr": "usage: sqlformat [OPTIONS] FILE [FILE ...]\nsqlformat: error: unrecognized arguments: -1e5\n",
+   "after": {}
+  },
+  {
+   "group": "negative_number",
+   "args": [
+    "a.sql",
+    "-1x"
+   ],
+   "files": {
+    "a.sql": "73656c6563742031",
+    "-1": "73656c6563742033",
+    "-1.5": "73656c6563742034"
+   },
+   "stdin": null,
+   "code": 2,
+   "stdout": "",
+   "stderr": "usage: sqlformat [OPTIONS] FILE [FILE ...]\nsqlformat: error: unrecognized arguments: -1x\n",
+   "after": {}
+  },
+  {
+   "group": "negative_number",
+   "args": [
+    "-1\n"
+   ],
+   "files": {
+    "a.sql": "73656c6563742031",
+    "b.sql": "73656c6563742032",
+    "c.sql": "73656c65637420612c622c632066726f6d207420776865726520783d3120616e6420793d32"
+   },
+   "stdin": null,
+   "code": 1,
+   "stdout": "",
+   "stderr_prefix": "[ERROR] Failed to read -1\n: ",
+   "after": {}
+  },
+  {
+   "group": "negative_number",
+   "args": [
+    "-x y"
+   ],
+   "files": {
+    "a.sql": "73656c6563742031",
+    "b.sql": "73656c6563742032",
+    "c.sql": "73656c65637420612c622c632066726f6d207420776865726520783d3120616e6420793d32"
+   },
+   "stdin": null,
+   "code": 1,
+   "stdout": "",
+   "stderr_prefix": "[ERROR] Failed to read -x y: ",
+   "after": {}
+  },
+  {
+   "group": "negative_number",
+   "args": [
+    "a.sql",
+    "-x y"
+   ],
+   "files": {
+    "a.sql": "73656c6563742031",
+    "b.sql": "73656c6563742032",
+    "c.sql": "73656c65637420612c622c632066726f6d207420776865726520783d3120616e6420793d32"
+   },
+   "stdin": null,
+   "code": 1,
+   "stdout": "",
+   "stderr": "[ERROR] Multiple files require --in-place flag\n",
+   "after": {}
+  },
+  {
+   "group": "negative_number",
+   "args": [
+    ""
+   ],
+   "files": {
+    "a.sql": "73656c6563742031",
+    "b.sql": "73656c6563742032",
+    "c.sql": "73656c65637420612c622c632066726f6d207420776865726520783d3120616e6420793d32"
+   },
+   "stdin": null,
+   "code": 1,
+   "stdout": "",
+   "stderr_prefix": "[ERROR] Failed to read : ",
+   "after": {}
+  },
+  {
+   "group": "explicit_argument",
+   "args": [
+    "-r=1",
+    "a.sql"
+   ],
+   "files": {
+    "a.sql": "73656c6563742031",
+    "b.sql": "73656c6563742032",
+    "c.sql": "73656c65637420612c622c632066726f6d207420776865726520783d3120616e6420793d32"
+   },
+   "stdin": null,
+   "code": 2,
+   "stdout": "",
+   "stderr": "usage: sqlformat [OPTIONS] FILE [FILE ...]\nsqlformat: error: argument -r/--reindent: ignored explicit argument '1'\n",
+   "after": {}
+  },
+  {
+   "group": "explicit_argument",
+   "args": [
+    "-r=",
+    "a.sql"
+   ],
+   "files": {
+    "a.sql": "73656c6563742031",
+    "b.sql": "73656c6563742032",
+    "c.sql": "73656c65637420612c622c632066726f6d207420776865726520783d3120616e6420793d32"
+   },
+   "stdin": null,
+   "code": 2,
+   "stdout": "",
+   "stderr": "usage: sqlformat [OPTIONS] FILE [FILE ...]\nsqlformat: error: argument -r/--reindent: ignored explicit argument ''\n",
+   "after": {}
+  },
+  {
+   "group": "explicit_argument",
+   "args": [
+    "a.sql",
+    "--reindent=1"
+   ],
+   "files": {
+    "a.sql": "73656c6563742031",
+    "b.sql": "73656c6563742032",
+    "c.sql": "73656c65637420612c622c632066726f6d207420776865726520783d3120616e6420793d32"
+   },
+   "stdin": null,
+   "code": 2,
+   "stdout": "",
+   "stderr": "usage: sqlformat [OPTIONS] FILE [FILE ...]\nsqlformat: error: argument -r/--reindent: ignored explicit argument '1'\n",
+   "after": {}
+  },
+  {
+   "group": "explicit_argument",
+   "args": [
+    "a.sql",
+    "--in-place=yes"
+   ],
+   "files": {
+    "a.sql": "73656c6563742031",
+    "b.sql": "73656c6563742032",
+    "c.sql": "73656c65637420612c622c632066726f6d207420776865726520783d3120616e6420793d32"
+   },
+   "stdin": null,
+   "code": 2,
+   "stdout": "",
+   "stderr": "usage: sqlformat [OPTIONS] FILE [FILE ...]\nsqlformat: error: argument --in-place: ignored explicit argument 'yes'\n",
+   "after": {
+    "a.sql": "73656c6563742031"
+   }
+  },
+  {
+   "group": "explicit_argument",
+   "args": [
+    "a.sql",
+    "-r-a"
+   ],
+   "files": {
+    "a.sql": "73656c6563742031",
+    "b.sql": "73656c6563742032",
+    "c.sql": "73656c65637420612c622c632066726f6d207420776865726520783d3120616e6420793d32"
+   },
+   "stdin": null,
+   "code": 2,
+   "stdout": "",
+   "stderr": "usage: sqlformat [OPTIONS] FILE [FILE ...]\nsqlformat: error: argument -r/--reindent: ignored explicit argument '-a'\n",
+   "after": {}
+  },
+  {
+   "group": "explicit_argument",
+   "args": [
+    "-ra=x",
+    "a.sql"
+   ],
+   "files": {
+    "a.sql": "73656c6563742031",
+    "b.sql": "73656c6563742032",
+    "c.sql": "73656c65637420612c622c632066726f6d207420776865726520783d3120616e6420793d32"
+   },
+   "stdin": null,
+   "code": 2,
+   "stdout": "",
+   "stderr": "usage: sqlformat [OPTIONS] FILE [FILE ...]\nsqlformat: error: argument -a/--reindent_aligned: ignored explicit argument 'x'\n",
+   "after": {}
+  },
+  {
+   "group": "explicit_argument",
+   "args": [
+    "a.sql",
+    "--help=1"
+   ],
+   "files": {
+    "a.sql": "73656c6563742031",
+    "b.sql": "73656c6563742032",
+    "c.sql": "73656c65637420612c622c632066726f6d207420776865726520783d3120616e6420793d32"
+   },
+   "stdin": null,
+   "code": 2,
+   "stdout": "",
+   "stderr": "usage: sqlformat [OPTIONS] FILE [FILE ...]\nsqlformat: error: argument -h/--help: ignored explicit argument '1'\n",
+   "after": {}
+  },
+  {
+   "group": "int_syntax",
+   "args": [
+    "c.sql",
+    "-r",
+    "--indent_columns",
+    "--indent_width",
+    " 4 "
+   ],
+   "files": {
+    "a.sql": "73656c6563742031",
+    "b.sql": "73656c6563742032",
+    "c.sql": "73656c65637420612c622c632066726f6d207420776865726520783d3120616e6420793d32"
+   },
+   "stdin": null,
+   "code": 0,
+   "stdout": "select\n    a,\n    b,\n    c\nfrom t\nwhere x=1\n    and y=2",
+   "stderr": "",
+   "after": {}
+  },
+  {
+   "group": "int_syntax",
+   "args": [
+    "c.sql",
+    "-r",
+    "--indent_columns",
+    "--indent_width",
+    "\t4\n"
+   ],
+   "files": {
+    "a.sql": "73656c6563742031",
+    "b.sql": "73656c6563742032",
+    "c.sql": "73656c65637420612c622c632066726f6d207420776865726520783d3120616e6420793d32"
+   },
+   "stdin": null,
+   "code": 0,
+   "stdout": "select\n    a,\n    b,\n    c\nfrom t\nwhere x=1\n    and y=2",
+   "stderr": "",
+   "after": {}
+  },
+  {
+   "group": "int_syntax",
+   "args": [
+    "c.sql",
+    "-r",
+    "--indent_columns",
+    "--indent_width",
+    "1_0"
+   ],
+   "files": {
+    "a.sql": "73656c6563742031",
+    "b.sql": "73656c6563742032",
+    "c.sql": "73656c65637420612c622c632066726f6d207420776865726520783d3120616e6420793d32"
+   },
+   "stdin": null,
+   "code": 0,
+   "stdout": "select\n          a,\n          b,\n          c\nfrom t\nwhere x=1\n          and y=2",
+   "stderr": "",
+   "after": {}
+  },
+  {
+   "group": "int_syntax",
+   "args": [
+    "c.sql",
+    "-r",
+    "--indent_columns",
+    "--indent_width",
+    "+3"
+   ],
+   "files": {
+    "a.sql": "73656c6563742031",
+    "b.sql": "73656c6563742032",
+    "c.sql": "73656c65637420612c622c632066726f6d207420776865726520783d3120616e6420793d32"
+   },
+   "stdin": null,
+   "code": 0,
+   "stdout": "select\n   a,\n   b,\n   c\nfrom t\nwhere x=1\n   and y=2",
+   "stderr": "",
+   "after": {}
+  },
+  {
+   "group": "int_syntax",
+   "args": [
+    "c.sql",
+    "-r",
+    "--indent_columns",
+    "--indent_width",
+    "0_0"
+   ],
+   "files": {
+    "a.sql": "73656c6563742031",
+    "b.sql": "73656c6563742032",
+    "c.sql": "73656c65637420612c622c632066726f6d207420776865726520783d3120616e6420793d32"
+   },
+   "stdin": null,
+   "code": 1,
+   "stdout": "",
+   "stderr": "[ERROR] Invalid options: indent_width requires a positive integer\n",
+   "after": {}
+  },
+  {
+   "group": "int_syntax",
+   "args": [
+    "c.sql",
+    "-r",
+    "--indent_columns",
+    "--indent_width",
+    "00"
+   ],
+   "files": {
+    "a.sql": "73656c6563742031",
+    "b.sql": "73656c6563742032",
+    "c.sql": "73656c65637420612c622c632066726f6d207420776865726520783d3120616e6420793d32"
+   },
+   "stdin": null,
+   "code": 1,
+   "stdout": "",
+   "stderr": "[ERROR] Invalid options: indent_width requires a positive integer\n",
+   "after": {}
+  },
+  {
+   "group": "int_syntax",
+   "args": [
+    "c.sql",
+    "-r",
+    "--indent_columns",
+    "--indent_width",
+    "\u0664"
+   ],
+   "files": {
+    "a.sql": "73656c6563742031",
+    "b.sql": "73656c6563742032",
+    "c.sql": "73656c65637420612c622c632066726f6d207420776865726520783d3120616e6420793d32"
+   },
+   "stdin": null,
+   "code": 0,
+   "stdout": "select\n    a,\n    b,\n    c\nfrom t\nwhere x=1\n    and y=2",
+   "stderr": "",
+   "after": {}
+  },
+  {
+   "group": "int_syntax",
+   "args": [
+    "c.sql",
+    "-r",
+    "--indent_columns",
+    "--indent_width",
+    "\uff14"
+   ],
+   "files": {
+    "a.sql": "73656c6563742031",
+    "b.sql": "73656c6563742032",
+    "c.sql": "73656c65637420612c622c632066726f6d207420776865726520783d3120616e6420793d32"
+   },
+   "stdin": null,
+   "code": 0,
+   "stdout": "select\n    a,\n    b,\n    c\nfrom t\nwhere x=1\n    and y=2",
+   "stderr": "",
+   "after": {}
+  },
+  {
+   "group": "int_syntax",
+   "args": [
+    "c.sql",
+    "-r",
+    "--indent_columns",
+    "--indent_width",
+    "\u00a04\u3000"
+   ],
+   "files": {
+    "a.sql": "73656c6563742031",
+    "b.sql": "73656c6563742032",
+    "c.sql": "73656c65637420612c622c632066726f6d207420776865726520783d3120616e6420793d32"
+   },
+   "stdin": null,
+   "code": 0,
+   "stdout": "select\n    a,\n    b,\n    c\nfrom t\nwhere x=1\n    and y=2",
+   "stderr": "",
+   "after": {}
+  },
+  {
+   "group": "int_syntax",
+   "args": [
+    "c.sql",
+    "-r",
+    "--indent_columns",
+    "--indent_width",
+    "-0"
+   ],
+   "files": {
+    "a.sql": "73656c6563742031",
+    "b.sql": "73656c6563742032",
+    "c.sql": "73656c65637420612c622c632066726f6d207420776865726520783d3120616e6420793d32"
+   },
+   "stdin": null,
+   "code": 1,
+   "stdout": "",
+   "stderr": "[ERROR] Invalid options: indent_width requires a positive integer\n",
+   "after": {}
+  },
+  {
+   "group": "int_syntax",
+   "args": [
+    "c.sql",
+    "-r",
+    "--indent_columns",
+    "--indent_width",
+    "4_"
+   ],
+   "files": {
+    "a.sql": "73656c6563742031",
+    "b.sql": "73656c6563742032",
+    "c.sql": "73656c65637420612c622c632066726f6d207420776865726520783d3120616e6420793d32"
+   },
+   "stdin": null,
+   "code": 2,
+   "stdout": "",
+   "stderr": "usage: sqlformat [OPTIONS] FILE [FILE ...]\nsqlformat: error: argument --indent_width: invalid int value: '4_'\n",
+   "after": {}
+  },
+  {
+   "group": "int_syntax",
+   "args": [
+    "c.sql",
+    "-r",
+    "--indent_columns",
+    "--indent_width",
+    "1__0"
+   ],
+   "files": {
+    "a.sql": "73656c6563742031",
+    "b.sql": "73656c6563742032",
+    "c.sql": "73656c65637420612c622c632066726f6d207420776865726520783d3120616e6420793d32"
+   },
+   "stdin": null,
+   "code": 2,
+   "stdout": "",
+   "stderr": "usage: sqlformat [OPTIONS] FILE [FILE ...]\nsqlformat: error: argument --indent_width: invalid int value: '1__0'\n",
+   "after": {}
+  },
+  {
+   "group": "int_syntax",
+   "args": [
+    "c.sql",
+    "-r",
+    "--indent_columns",
+    "--indent_width",
+    "_1"
+   ],
+   "files": {
+    "a.sql": "73656c6563742031",
+    "b.sql": "73656c6563742032",
+    "c.sql": "73656c65637420612c622c632066726f6d207420776865726520783d3120616e6420793d32"
+   },
+   "stdin": null,
+   "code": 2,
+   "stdout": "",
+   "stderr": "usage: sqlformat [OPTIONS] FILE [FILE ...]\nsqlformat: error: argument --indent_width: invalid int value: '_1'\n",
+   "after": {}
+  },
+  {
+   "group": "int_syntax",
+   "args": [
+    "c.sql",
+    "-r",
+    "--indent_columns",
+    "--indent_width",
+    "+-1"
+   ],
+   "files": {
+    "a.sql": "73656c6563742031",
+    "b.sql": "73656c6563742032",
+    "c.sql": "73656c65637420612c622c632066726f6d207420776865726520783d3120616e6420793d32"
+   },
+   "stdin": null,
+   "code": 2,
+   "stdout": "",
+   "stderr": "usage: sqlformat [OPTIONS] FILE [FILE ...]\nsqlformat: error: argument --indent_width: invalid int value: '+-1'\n",
+   "after": {}
+  },
+  {
+   "group": "int_syntax",
+   "args": [
+    "c.sql",
+    "-r",
+    "--indent_columns",
+    "--indent_width",
+    "+ 1"
+   ],
+   "files": {
+    "a.sql": "73656c6563742031",
+    "b.sql": "73656c6563742032",
+    "c.sql": "73656c65637420612c622c632066726f6d207420776865726520783d3120616e6420793d32"
+   },
+   "stdin": null,
+   "code": 2,
+   "stdout": "",
+   "stderr": "usage: sqlformat [OPTIONS] FILE [FILE ...]\nsqlformat: error: argument --indent_width: invalid int value: '+ 1'\n",
+   "after": {}
+  },
+  {
+   "group": "int_syntax",
+   "args": [
+    "c.sql",
+    "-r",
+    "--indent_columns",
+    "--indent_width",
+    "1 2"
+   ],
+   "files": {
+    "a.sql": "73656c6563742031",
+    "b.sql": "73656c6563742032",
+    "c.sql": "73656c65637420612c622c632066726f6d207420776865726520783d3120616e6420793d32"
+   },
+   "stdin": null,
+   "code": 2,
+   "stdout": "",
+   "stderr": "usage: sqlformat [OPTIONS] FILE [FILE ...]\nsqlformat: error: argument --indent_width: invalid int value: '1 2'\n",
+   "after": {}
+  },
+  {
+   "group": "int_syntax",
+   "args": [
+    "c.sql",
+    "-r",
+    "--indent_columns",
+    "--indent_width",
+    "0x10"
+   ],
+   "files": {
+    "a.sql": "73656c6563742031",
+    "b.sql": "73656c6563742032",
+    "c.sql": "73656c65637420612c622c632066726f6d207420776865726520783d3120616e6420793d32"
+   },
+   "stdin": null,
+   "code": 2,
+   "stdout": "",
+   "stderr": "usage: sqlformat [OPTIONS] FILE [FILE ...]\nsqlformat: error: argument --indent_width: invalid int value: '0x10'\n",
+   "after": {}
+  },
+  {
+   "group": "int_syntax",
+   "args": [
+    "c.sql",
+    "-r",
+    "--indent_columns",
+    "--indent_width",
+    "1.0"
+   ],
+   "files": {
+    "a.sql": "73656c6563742031",
+    "b.sql": "73656c6563742032",
+    "c.sql": "73656c65637420612c622c632066726f6d207420776865726520783d3120616e6420793d32"
+   },
+   "stdin": null,
+   "code": 2,
+   "stdout": "",
+   "stderr": "usage: sqlformat [OPTIONS] FILE [FILE ...]\nsqlformat: error: argument --indent_width: invalid int value: '1.0'\n",
+   "after": {}
+  },
+  {
+   "group": "int_syntax",
+   "args": [
+    "c.sql",
+    "-r",
+    "--indent_columns",
+    "--indent_width",
+    "1e3"
+   ],
+   "files": {
+    "a.sql": "73656c6563742031",
+    "b.sql": "73656c6563742032",
+    "c.sql": "73656c65637420612c622c632066726f6d207420776865726520783d3120616e6420793d32"
+   },
+   "stdin": null,
+   "code": 2,
+   "stdout": "",
+   "stderr": "usage: sqlformat [OPTIONS] FILE [FILE ...]\nsqlformat: error: argument --indent_width: invalid int value: '1e3'\n",
+   "after": {}
+  },
+  {
+   "group": "int_syntax",
+   "args": [
+    "c.sql",
+    "-r",
+    "--indent_columns",
+    "--indent_width",
+    ""
+   ],
+   "files": {
+    "a.sql": "73656c6563742031",
+    "b.sql": "73656c6563742032",
+    "c.sql": "73656c65637420612c622c632066726f6d207420776865726520783d3120616e6420793d32"
+   },
+   "stdin": null,
+   "code": 2,
+   "stdout": "",
+   "stderr": "usage: sqlformat [OPTIONS] FILE [FILE ...]\nsqlformat: error: argument --indent_width: invalid int value: ''\n",
+   "after": {}
+  },
+  {
+   "group": "int_syntax",
+   "args": [
+    "c.sql",
+    "-r",
+    "--indent_columns",
+    "--indent_width",
+    " "
+   ],
+   "files": {
+    "a.sql": "73656c6563742031",
+    "b.sql": "73656c6563742032",
+    "c.sql": "73656c65637420612c622c632066726f6d207420776865726520783d3120616e6420793d32"
+   },
+   "stdin": null,
+   "code": 2,
+   "stdout": "",
+   "stderr": "usage: sqlformat [OPTIONS] FILE [FILE ...]\nsqlformat: error: argument --indent_width: invalid int value: ' '\n",
+   "after": {}
+  },
+  {
+   "group": "int_syntax",
+   "args": [
+    "c.sql",
+    "-r",
+    "--indent_columns",
+    "--indent_width",
+    "\u00b2"
+   ],
+   "files": {
+    "a.sql": "73656c6563742031",
+    "b.sql": "73656c6563742032",
+    "c.sql": "73656c65637420612c622c632066726f6d207420776865726520783d3120616e6420793d32"
+   },
+   "stdin": null,
+   "code": 2,
+   "stdout": "",
+   "stderr": "usage: sqlformat [OPTIONS] FILE [FILE ...]\nsqlformat: error: argument --indent_width: invalid int value: '\u00b2'\n",
+   "after": {}
+  },
+  {
+   "group": "int_syntax",
+   "args": [
+    "c.sql",
+    "-r",
+    "--indent_columns",
+    "--indent_width",
+    "\u001c4"
+   ],
+   "files": {
+    "a.sql": "73656c6563742031",
+    "b.sql": "73656c6563742032",
+    "c.sql": "73656c65637420612c622c632066726f6d207420776865726520783d3120616e6420793d32"
+   },
+   "stdin": null,
+   "code": 2,
+   "stdout": "",
+   "stderr": "usage: sqlformat [OPTIONS] FILE [FILE ...]\nsqlformat: error: argument --indent_width: invalid int value: '\\x1c4'\n",
+   "after": {}
+  },
+  {
+   "group": "int_syntax",
+   "args": [
+    "c.sql",
+    "-r",
+    "--indent_columns",
+    "--indent_width",
+    "it's"
+   ],
+   "files": {
+    "a.sql": "73656c6563742031",
+    "b.sql": "73656c6563742032",
+    "c.sql": "73656c65637420612c622c632066726f6d207420776865726520783d3120616e6420793d32"
+   },
+   "stdin": null,
+   "code": 2,
+   "stdout": "",
+   "stderr": "usage: sqlformat [OPTIONS] FILE [FILE ...]\nsqlformat: error: argument --indent_width: invalid int value: \"it's\"\n",
+   "after": {}
+  },
+  {
+   "group": "int_syntax",
+   "args": [
+    "c.sql",
+    "-r",
+    "--indent_columns",
+    "--indent_width",
+    "a\tb"
+   ],
+   "files": {
+    "a.sql": "73656c6563742031",
+    "b.sql": "73656c6563742032",
+    "c.sql": "73656c65637420612c622c632066726f6d207420776865726520783d3120616e6420793d32"
+   },
+   "stdin": null,
+   "code": 2,
+   "stdout": "",
+   "stderr": "usage: sqlformat [OPTIONS] FILE [FILE ...]\nsqlformat: error: argument --indent_width: invalid int value: 'a\\tb'\n",
+   "after": {}
+  },
+  {
+   "group": "int_syntax",
+   "args": [
+    "c.sql",
+    "-r",
+    "--indent_columns",
+    "--indent_width",
+    "a\\b"
+   ],
+   "files": {
+    "a.sql": "73656c6563742031",
+    "b.sql": "73656c6563742032",
+    "c.sql": "73656c65637420612c622c632066726f6d207420776865726520783d3120616e6420793d32"
+   },
+   "stdin": null,
+   "code": 2,
+   "stdout": "",
+   "stderr": "usage: sqlformat [OPTIONS] FILE [FILE ...]\nsqlformat: error: argument --indent_width: invalid int value: 'a\\\\b'\n",
+   "after": {}
+  },
+  {
+   "group": "int_syntax",
+   "args": [
+    "c.sql",
+    "-r",
+    "--indent_columns",
+    "--indent_width",
+    "'\""
+   ],
+   "files": {
+    "a.sql": "73656c6563742031",
+    "b.sql": "73656c6563742032",
+    "c.sql": "73656c65637420612c622c632066726f6d207420776865726520783d3120616e6420793d32"
+   },
+   "stdin": null,
+   "code": 2,
+   "stdout": "",
+   "stderr": "usage: sqlformat [OPTIONS] FILE [FILE ...]\nsqlformat: error: argument --indent_width: invalid int value: '\\'\"'\n",
+   "after": {}
+  },
+  {
+   "group": "int_syntax",
+   "args": [
+    "c.sql",
+    "-r",
+    "--indent_columns",
+    "--indent_width",
+    "\u007f"
+   ],
+   "files": {
+    "a.sql": "73656c6563742031",
+    "b.sql": "73656c6563742032",
+    "c.sql": "73656c65637420612c622c632066726f6d207420776865726520783d3120616e6420793d32"
+   },
+   "stdin": null,
+   "code": 2,
+   "stdout": "",
+   "stderr": "usage: sqlformat [OPTIONS] FILE [FILE ...]\nsqlformat: error: argument --indent_width: invalid int value: '\\x7f'\n",
+   "after": {}
+  },
+  {
+   "group": "int_syntax",
+   "args": [
+    "c.sql",
+    "-r",
+    "--indent_columns",
+    "--indent_width",
+    "-1111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111"
+   ],
+   "files": {
+    "a.sql": "73656c6563742031",
+    "b.sql": "73656c6563742032",
+    "c.sql": "73656c65637420612c622c632066726f6d207420776865726520783d3120616e6420793d32"
+   },
+   "stdin": null,
+   "code": 1,
+   "stdout": "",
+   "stderr": "[ERROR] Invalid options: indent_width requires a positive integer\n",
+   "after": {}
+  },
+  {
+   "group": "int_syntax",
+   "args": [
+    "c.sql",
+    "-r",
+    "--indent_columns",
+    "--indent_width",
+    "-11111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111"
+   ],
+   "files": {
+    "a.sql": "73656c6563742031",
+    "b.sql": "73656c6563742032",
+    "c.sql": "73656c65637420612c622c632066726f6d207420776865726520783d3120616e6420793d32"
+   },
+   "stdin": null,
+   "code": 2,
+   "stdout": "",
+   "stderr": "usage: sqlformat [OPTIONS] FILE [FILE ...]\nsqlformat: error: argument --indent_width: invalid int value: '-11111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111'\n",
+   "after": {}
+  },
+  {
+   "group": "int_syntax",
+   "args": [
+    "c.sql",
+    "-r",
+    "--indent_columns",
+    "--indent_width",
+    "-9999999999999999999999999"
+   ],
+   "files": {
+    "a.sql": "73656c6563742031",
+    "b.sql": "73656c6563742032",
+    "c.sql": "73656c65637420612c622c632066726f6d207420776865726520783d3120616e6420793d32"
+   },
+   "stdin": null,
+   "code": 1,
+   "stdout": "",
+   "stderr": "[ERROR] Invalid options: indent_width requires a positive integer\n",
+   "after": {}
+  },
+  {
+   "group": "int_syntax",
+   "args": [
+    "c.sql",
+    "-r",
+    "--indent_columns",
+    "--indent_width",
+    "-9223372036854775809"
+   ],
+   "files": {
+    "a.sql": "73656c6563742031",
+    "b.sql": "73656c6563742032",
+    "c.sql": "73656c65637420612c622c632066726f6d207420776865726520783d3120616e6420793d32"
+   },
+   "stdin": null,
+   "code": 1,
+   "stdout": "",
+   "stderr": "[ERROR] Invalid options: indent_width requires a positive integer\n",
+   "after": {}
+  },
+  {
+   "group": "int_syntax",
+   "args": [
+    "c.sql",
+    "--indent_width",
+    "1111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111"
+   ],
+   "files": {
+    "a.sql": "73656c6563742031",
+    "b.sql": "73656c6563742032",
+    "c.sql": "73656c65637420612c622c632066726f6d207420776865726520783d3120616e6420793d32"
+   },
+   "stdin": null,
+   "code": 0,
+   "stdout": "select a,b,c from t where x=1 and y=2",
+   "stderr": "",
+   "after": {}
+  },
+  {
+   "group": "int_syntax",
+   "args": [
+    "c.sql",
+    "--indent_width",
+    "11111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111"
+   ],
+   "files": {
+    "a.sql": "73656c6563742031",
+    "b.sql": "73656c6563742032",
+    "c.sql": "73656c65637420612c622c632066726f6d207420776865726520783d3120616e6420793d32"
+   },
+   "stdin": null,
+   "code": 2,
+   "stdout": "",
+   "stderr": "usage: sqlformat [OPTIONS] FILE [FILE ...]\nsqlformat: error: argument --indent_width: invalid int value: '11111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111'\n",
+   "after": {}
+  },
+  {
+   "group": "int_syntax",
+   "args": [
+    "c.sql",
+    "--indent_width",
+    "1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1"
+   ],
+   "files": {
+    "a.sql": "73656c6563742031",
+    "b.sql": "73656c6563742032",
+    "c.sql": "73656c65637420612c622c632066726f6d207420776865726520783d3120616e6420793d32"
+   },
+   "stdin": null,
+   "code": 0,
+   "stdout": "select a,b,c from t where x=1 and y=2",
+   "stderr": "",
+   "after": {}
+  },
+  {
+   "group": "int_syntax",
+   "args": [
+    "c.sql",
+    "--indent_width",
+    "+11111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111"
+   ],
+   "files": {
+    "a.sql": "73656c6563742031",
+    "b.sql": "73656c6563742032",
+    "c.sql": "73656c65637420612c622c632066726f6d207420776865726520783d3120616e6420793d32"
+   },
+   "stdin": null,
+   "code": 2,
+   "stdout": "",
+   "stderr": "usage: sqlformat [OPTIONS] FILE [FILE ...]\nsqlformat: error: argument --indent_width: invalid int value: '+11111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111'\n",
+   "after": {}
+  },
+  {
+   "group": "int_syntax",
+   "args": [
+    "c.sql",
+    "-r",
+    "--wrap_after",
+    "99999999999999"
+   ],
+   "files": {
+    "a.sql": "73656c6563742031",
+    "b.sql": "73656c6563742032",
+    "c.sql": "73656c65637420612c622c632066726f6d207420776865726520783d3120616e6420793d32"
+   },
+   "stdin": null,
+   "code": 0,
+   "stdout": "select a,b,c\nfrom t\nwhere x=1\n  and y=2",
+   "stderr": "",
+   "after": {}
+  },
+  {
+   "group": "int_syntax",
+   "args": [
+    "c.sql",
+    "-r",
+    "--wrap_after",
+    "9223372036854775807"
+   ],
+   "files": {
+    "a.sql": "73656c6563742031",
+    "b.sql": "73656c6563742032",
+    "c.sql": "73656c65637420612c622c632066726f6d207420776865726520783d3120616e6420793d32"
+   },
+   "stdin": null,
+   "code": 0,
+   "stdout": "select a,b,c\nfrom t\nwhere x=1\n  and y=2",
+   "stderr": "",
+   "after": {}
+  },
+  {
+   "group": "int_syntax",
+   "args": [
+    "c.sql",
+    "-r",
+    "--wrap_after",
+    "9223372036854775808"
+   ],
+   "files": {
+    "a.sql": "73656c6563742031",
+    "b.sql": "73656c6563742032",
+    "c.sql": "73656c65637420612c622c632066726f6d207420776865726520783d3120616e6420793d32"
+   },
+   "stdin": null,
+   "code": 0,
+   "stdout": "select a,b,c\nfrom t\nwhere x=1\n  and y=2",
+   "stderr": "",
+   "after": {}
+  },
+  {
+   "group": "int_syntax",
+   "args": [
+    "c.sql",
+    "-r",
+    "--wrap_after",
+    "9999999999999999999999999999999999999999"
+   ],
+   "files": {
+    "a.sql": "73656c6563742031",
+    "b.sql": "73656c6563742032",
+    "c.sql": "73656c65637420612c622c632066726f6d207420776865726520783d3120616e6420793d32"
+   },
+   "stdin": null,
+   "code": 0,
+   "stdout": "select a,b,c\nfrom t\nwhere x=1\n  and y=2",
+   "stderr": "",
+   "after": {}
+  },
+  {
+   "group": "int_syntax",
+   "args": [
+    "c.sql",
+    "-r",
+    "--wrap_after",
+    "1_0"
+   ],
+   "files": {
+    "a.sql": "73656c6563742031",
+    "b.sql": "73656c6563742032",
+    "c.sql": "73656c65637420612c622c632066726f6d207420776865726520783d3120616e6420793d32"
+   },
+   "stdin": null,
+   "code": 0,
+   "stdout": "select a,b,\n       c\nfrom t\nwhere x=1\n  and y=2",
+   "stderr": "",
+   "after": {}
+  },
+  {
+   "group": "int_syntax",
+   "args": [
+    "c.sql",
+    "-r",
+    "--wrap_after",
+    " 12 "
+   ],
+   "files": {
+    "a.sql": "73656c6563742031",
+    "b.sql": "73656c6563742032",
+    "c.sql": "73656c65637420612c622c632066726f6d207420776865726520783d3120616e6420793d32"
+   },
+   "stdin": null,
+   "code": 0,
+   "stdout": "select a,b,c\nfrom t\nwhere x=1\n  and y=2",
+   "stderr": "",
+   "after": {}
+  },
+  {
+   "group": "int_syntax",
+   "args": [
+    "c.sql",
+    "-r",
+    "--wrap_after",
+    "-1"
+   ],
+   "files": {
+    "a.sql": "73656c6563742031",
+    "b.sql": "73656c6563742032",
+    "c.sql": "73656c65637420612c622c632066726f6d207420776865726520783d3120616e6420793d32"
+   },
+   "stdin": null,
+   "code": 1,
+   "stdout": "",
+   "stderr": "[ERROR] Invalid options: wrap_after requires a positive integer\n",
+   "after": {}
+  },
+  {
+   "group": "int_syntax",
+   "args": [
+    "c.sql",
+    "-r",
+    "--wrap_after",
+    "x"
+   ],
+   "files": {
+    "a.sql": "73656c6563742031",
+    "b.sql": "73656c6563742032",
+    "c.sql": "73656c65637420612c622c632066726f6d207420776865726520783d3120616e6420793d32"
+   },
+   "stdin": null,
+   "code": 2,
+   "stdout": "",
+   "stderr": "usage: sqlformat [OPTIONS] FILE [FILE ...]\nsqlformat: error: argument --wrap_after: invalid int value: 'x'\n",
+   "after": {}
+  },
+  {
+   "group": "int_syntax",
+   "args": [
+    "c.sql",
+    "--indent_width",
+    "9999999999999999999999999999999999999999"
+   ],
+   "files": {
+    "a.sql": "73656c6563742031",
+    "b.sql": "73656c6563742032",
+    "c.sql": "73656c65637420612c622c632066726f6d207420776865726520783d3120616e6420793d32"
+   },
+   "stdin": null,
+   "code": 0,
+   "stdout": "select a,b,c from t where x=1 and y=2",
+   "stderr": "",
+   "after": {}
+  },
+  {
+   "group": "int_syntax",
+   "args": [
+    "c.sql",
+    "-a",
+    "--indent_width",
+    "99999999999999",
+    "--wrap_after",
+    "99999999999999"
+   ],
+   "files": {
+    "a.sql": "73656c6563742031",
+    "b.sql": "73656c6563742032",
+    "c.sql": "73656c65637420612c622c632066726f6d207420776865726520783d3120616e6420793d32"
+   },
+   "stdin": null,
+   "code": 0,
+   "stdout": "select a,\n       b,\n       c\n  from t\n where x=1\n   and y=2",
+   "stderr": "",
+   "after": {}
+  },
+  {
+   "group": "int_syntax",
+   "args": [
+    "c.sql",
+    "-r",
+    "--indent_width",
+    "10000"
+   ],
+   "files": {
+    "a.sql": "73656c6563742031",
+    "b.sql": "73656c6563742032",
+    "c.sql": "73656c65637420612c622c632066726f6d207420776865726520783d3120616e6420793d32"
+   },
+   "stdin": null,
+   "code": 0,
+   "stdout": "select a,\n       b,\n       c\nfrom t\nwhere x=1\n                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                and y=2",
+   "stderr": "",
+   "after": {}
+  },
+  {
+   "group": "usage_errors",
+   "args": [],
+   "files": {
+    "a.sql": "73656c6563742031",
+    "b.sql": "73656c6563742032",
+    "c.sql": "73656c65637420612c622c632066726f6d207420776865726520783d3120616e6420793d32"
+   },
+   "stdin": null,
+   "code": 2,
+   "stdout": "",
+   "stderr": "usage: sqlformat [OPTIONS] FILE [FILE ...]\nsqlformat: error: the following arguments are required: filename\n",
+   "after": {}
+  },
+  {
+   "group": "usage_errors",
+   "args": [
+    "--bogus"
+   ],
+   "files": {
+    "a.sql": "73656c6563742031",
+    "b.sql": "73656c6563742032",
+    "c.sql": "73656c65637420612c622c632066726f6d207420776865726520783d3120616e6420793d32"
+   },
+   "stdin": null,
+   "code": 2,
+   "stdout": "",
+   "stderr": "usage: sqlformat [OPTIONS] FILE [FILE ...]\nsqlformat: error: the following arguments are required: filename\n",
+   "after": {}
+  },
+  {
+   "group": "usage_errors",
+   "args": [
+    "-r"
+   ],
+   "files": {
+    "a.sql": "73656c6563742031",
+    "b.sql": "73656c6563742032",
+    "c.sql": "73656c65637420612c622c632066726f6d207420776865726520783d3120616e6420793d32"
+   },
+   "stdin": null,
+   "code": 2,
+   "stdout": "",
+   "stderr": "usage: sqlformat [OPTIONS] FILE [FILE ...]\nsqlformat: error: the following arguments are required: filename\n",
+   "after": {}
+  },
+  {
+   "group": "usage_errors",
+   "args": [
+    "-o",
+    "x.sql"
+   ],
+   "files": {
+    "a.sql": "73656c6563742031",
+    "b.sql": "73656c6563742032",
+    "c.sql": "73656c65637420612c622c632066726f6d207420776865726520783d3120616e6420793d32"
+   },
+   "stdin": null,
+   "code": 2,
+   "stdout": "",
+   "stderr": "usage: sqlformat [OPTIONS] FILE [FILE ...]\nsqlformat: error: the following arguments are required: filename\n",
+   "after": {
+    "x.sql": null
+   }
+  },
+  {
+   "group": "usage_errors",
+   "args": [
+    "--bogus",
+    "-k",
+    "bad"
+   ],
+   "files": {
+    "a.sql": "73656c6563742031",
+    "b.sql": "73656c6563742032",
+    "c.sql": "73656c65637420612c622c632066726f6d207420776865726520783d3120616e6420793d32"
+   },
+   "stdin": null,
+   "code": 2,
+   "stdout": "",
+   "stderr": "usage: sqlformat [OPTIONS] FILE [FILE ...]\nsqlformat: error: argument -k/--keywords: invalid choice: 'bad' (choose from upper, lower, capitalize)\n",
+   "after": {}
+  },
+  {
+   "group": "usage_errors",
+   "args": [
+    "a.sql",
+    "--bogus",
+    "-y"
+   ],
+   "files": {
+    "a.sql": "73656c6563742031",
+    "b.sql": "73656c6563742032",
+    "c.sql": "73656c65637420612c622c632066726f6d207420776865726520783d3120616e6420793d32"
+   },
+   "stdin": null,
+   "code": 2,
+   "stdout": "",
+   "stderr": "usage: sqlformat [OPTIONS] FILE [FILE ...]\nsqlformat: error: unrecognized arguments: --bogus -y\n",
+   "after": {}
+  },
+  {
+   "group": "usage_errors",
+   "args": [
+    "a.sql",
+    "--bogus=1",
+    "b.sql",
+    "-y",
+    "z"
+   ],
+   "files": {
+    "a.sql": "73656c6563742031",
+    "b.sql": "73656c6563742032",
+    "c.sql": "73656c65637420612c622c632066726f6d207420776865726520783d3120616e6420793d32"
+   },
+   "stdin": null,
+   "code": 2,
+   "stdout": "",
+   "stderr": "usage: sqlformat [OPTIONS] FILE [FILE ...]\nsqlformat: error: unrecognized arguments: --bogus=1 b.sql -y z\n",
+   "after": {}
+  },
+  {
+   "group": "usage_errors",
+   "args": [
+    "-o"
+   ],
+   "files": {
+    "a.sql": "73656c6563742031",
+    "b.sql": "73656c6563742032",
+    "c.sql": "73656c65637420612c622c632066726f6d207420776865726520783d3120616e6420793d32"
+   },
+   "stdin": null,
+   "code": 2,
+   "stdout": "",
+   "stderr": "usage: sqlformat [OPTIONS] FILE [FILE ...]\nsqlformat: error: argument -o/--outfile: expected one argument\n",
+   "after": {}
+  },
+  {
+   "group": "usage_errors",
+   "args": [
+    "a.sql",
+    "-k",
+    "bad"
+   ],
+   "files": {
+    "a.sql": "73656c6563742031",
+    "b.sql": "73656c6563742032",
+    "c.sql": "73656c65637420612c622c632066726f6d207420776865726520783d3120616e6420793d32"
+   },
+   "stdin": null,
+   "code": 2,
+   "stdout": "",
+   "stderr": "usage: sqlformat [OPTIONS] FILE [FILE ...]\nsqlformat: error: argument -k/--keywords: invalid choice: 'bad' (choose from upper, lower, capitalize)\n",
+   "after": {}
+  },
+  {
+   "group": "usage_errors",
+   "args": [
+    "a.sql",
+    "--keywords=UPPER"
+   ],
+   "files": {
+    "a.sql": "73656c6563742031",
+    "b.sql": "73656c6563742032",
+    "c.sql": "73656c65637420612c622c632066726f6d207420776865726520783d3120616e6420793d32"
+   },
+   "stdin": null,
+   "code": 2,
+   "stdout": "",
+   "stderr": "usage: sqlformat [OPTIONS] FILE [FILE ...]\nsqlformat: error: argument -k/--keywords: invalid choice: 'UPPER' (choose from upper, lower, capitalize)\n",
+   "after": {}
+  },
+  {
+   "group": "usage_errors",
+   "args": [
+    "a.sql",
+    "-i",
+    ""
+   ],
+   "files": {
+    "a.sql": "73656c6563742031",
+    "b.sql": "73656c6563742032",
+    "c.sql": "73656c65637420612c622c632066726f6d207420776865726520783d3120616e6420793d32"
+   },
+   "stdin": null,
+   "code": 2,
+   "stdout": "",
+   "stderr": "usage: sqlformat [OPTIONS] FILE [FILE ...]\nsqlformat: error: argument -i/--identifiers: invalid choice: '' (choose from upper, lower, capitalize)\n",
+   "after": {}
+  },
+  {
+   "group": "usage_errors",
+   "args": [
+    "a.sql",
+    "-l",
+    "Spanish"
+   ],
+   "files": {
+    "a.sql": "73656c6563742031",
+    "b.sql": "73656c6563742032",
+    "c.sql": "73656c65637420612c622c632066726f6d207420776865726520783d3120616e6420793d32"
+   },
+   "stdin": null,
+   "code": 2,
+   "stdout": "",
+   "stderr": "usage: sqlformat [OPTIONS] FILE [FILE ...]\nsqlformat: error: argument -l/--language: invalid choice: 'Spanish' (choose from python, php)\n",
+   "after": {}
+  },
+  {
+   "group": "usage_errors",
+   "args": [
+    "a.sql",
+    "-l",
+    "it's"
+   ],
+   "files": {
+    "a.sql": "73656c6563742031",
+    "b.sql": "73656c6563742032",
+    "c.sql": "73656c65637420612c622c632066726f6d207420776865726520783d3120616e6420793d32"
+   },
+   "stdin": null,
+   "code": 2,
+   "stdout": "",
+   "stderr": "usage: sqlformat [OPTIONS] FILE [FILE ...]\nsqlformat: error: argument -l/--language: invalid choice: \"it's\" (choose from python, php)\n",
+   "after": {}
+  },
+  {
+   "group": "usage_errors",
+   "args": [
+    "a.sql",
+    "-r",
+    "b.sql",
+    "--in-place"
+   ],
+   "files": {
+    "a.sql": "73656c6563742031",
+    "b.sql": "73656c6563742032",
+    "c.sql": "73656c65637420612c622c632066726f6d207420776865726520783d3120616e6420793d32"
+   },
+   "stdin": null,
+   "code": 2,
+   "stdout": "",
+   "stderr": "usage: sqlformat [OPTIONS] FILE [FILE ...]\nsqlformat: error: unrecognized arguments: b.sql\n",
+   "after": {
+    "a.sql": "73656c6563742031",
+    "b.sql": "73656c6563742032"
+   }
+  },
+  {
+   "group": "usage_errors",
+   "args": [
+    "-r",
+    "a.sql",
+    "b.sql",
+    "--in-place",
+    "-k",
+    "upper"
+   ],
+   "files": {
+    "a.sql": "73656c6563742031",
+    "b.sql": "73656c6563742032",
+    "c.sql": "73656c65637420612c622c632066726f6d207420776865726520783d3120616e6420793d32"
+   },
+   "stdin": null,
+   "code": 0,
+   "stdout": "",
+   "stderr": "",
+   "after": {
+    "a.sql": "53454c4543542031",
+    "b.sql": "53454c4543542032"
+   }
+  },
+  {
+   "group": "usage_errors",
+   "args": [
+    "a.sql",
+    "-r",
+    "--",
+    "b.sql"
+   ],
+   "files": {
+    "a.sql": "73656c6563742031",
+    "b.sql": "73656c6563742032",
+    "c.sql": "73656c65637420612c622c632066726f6d207420776865726520783d3120616e6420793d32"
+   },
+   "stdin": null,
+   "code": 2,
+   "stdout": "",
+   "stderr": "usage: sqlformat [OPTIONS] FILE [FILE ...]\nsqlformat: error: unrecognized arguments: -- b.sql\n",
+   "after": {}
+  },
+  {
+   "group": "usage_errors",
+   "args": [
+    "a.sql",
+    "--",
+    "b.sql"
+   ],
+   "files": {
+    "a.sql": "73656c6563742031",
+    "b.sql": "73656c6563742032",
+    "c.sql": "73656c65637420612c622c632066726f6d207420776865726520783d3120616e6420793d32"
+   },
+   "stdin": null,
+   "code": 1,
+   "stdout": "",
+   "stderr": "[ERROR] Multiple files require --in-place flag\n",
+   "after": {}
+  },
+  {
+   "group": "usage_errors",
+   "args": [
+    "a.sql",
+    "--",
+    "-r",
+    "--in-place"
+   ],
+   "files": {
+    "a.sql": "73656c6563742031",
+    "b.sql": "73656c6563742032",
+    "c.sql": "73656c65637420612c622c632066726f6d207420776865726520783d3120616e6420793d32"
+   },
+   "stdin": null,
+   "code": 1,
+   "stdout": "",
+   "stderr": "[ERROR] Multiple files require --in-place flag\n",
+   "after": {
+    "a.sql": "73656c6563742031"
+   }
+  },
+  {
+   "group": "usage_errors",
+   "args": [
+    "--",
+    "a.sql"
+   ],
+   "files": {
+    "a.sql": "73656c6563742031",
+    "b.sql": "73656c6563742032",
+    "c.sql": "73656c65637420612c622c632066726f6d207420776865726520783d3120616e6420793d32"
+   },
+   "stdin": null,
+   "code": 0,
+   "stdout": "select 1",
+   "stderr": "",
+   "after": {}
+  },
+  {
+   "group": "usage_errors",
+   "args": [
+    "-r",
+    "--",
+    "c.sql"
+   ],
+   "files": {
+    "a.sql": "73656c6563742031",
+    "b.sql": "73656c6563742032",
+    "c.sql": "73656c65637420612c622c632066726f6d207420776865726520783d3120616e6420793d32"
+   },
+   "stdin": null,
+   "code": 0,
+   "stdout": "select a,\n       b,\n       c\nfrom t\nwhere x=1\n  and y=2",
+   "stderr": "",
+   "after": {}
+  },
+  {
+   "group": "usage_errors",
+   "args": [
+    "--",
+    "--",
+    "a.sql"
+   ],
+   "files": {
+    "a.sql": "73656c6563742031",
+    "b.sql": "73656c6563742032",
+    "c.sql": "73656c65637420612c622c632066726f6d207420776865726520783d3120616e6420793d32"
+   },
+   "stdin": null,
+   "code": 1,
+   "stdout": "",
+   "stderr_prefix": "[ERROR] Multiple files require --in-place flag",
+   "after": {}
+  },
+  {
+   "group": "usage_errors",
+   "args": [
+    "a.sql",
+    "--in"
+   ],
+   "files": {
+    "a.sql": "73656c6563742031",
+    "b.sql": "73656c6563742032",
+    "c.sql": "73656c65637420612c622c632066726f6d207420776865726520783d3120616e6420793d32"
+   },
+   "stdin": null,
+   "code": 2,
+   "stdout": "",
+   "stderr": "usage: sqlformat [OPTIONS] FILE [FILE ...]\nsqlformat: error: ambiguous option: --in could match --in-place, --indent_width, --indent_after_first, --indent_columns\n",
+   "after": {}
+  },
+  {
+   "group": "usage_errors",
+   "args": [
+    "a.sql",
+    "--indent"
+   ],
+   "files": {
+    "a.sql": "73656c6563742031",
+    "b.sql": "73656c6563742032",
+    "c.sql": "73656c65637420612c622c632066726f6d207420776865726520783d3120616e6420793d32"
+   },
+   "stdin": null,
+   "code": 2,
+   "stdout": "",
+   "stderr": "usage: sqlformat [OPTIONS] FILE [FILE ...]\nsqlformat: error: ambiguous option: --indent could match --indent_width, --indent_after_first, --indent_columns\n",
+   "after": {}
+  },
+  {
+   "group": "usage_errors",
+   "args": [
+    "a.sql",
+    "--re"
+   ],
+   "files": {
+    "a.sql": "73656c6563742031",
+    "b.sql": "73656c6563742032",
+    "c.sql": "73656c65637420612c622c632066726f6d207420776865726520783d3120616e6420793d32"
+   },
+   "stdin": null,
+   "code": 2,
+   "stdout": "",
+   "stderr": "usage: sqlformat [OPTIONS] FILE [FILE ...]\nsqlformat: error: ambiguous option: --re could match --reindent, --reindent_aligned\n",
+   "after": {}
+  },
+  {
+   "group": "usage_errors",
+   "args": [
+    "a.sql",
+    "--re=1"
+   ],
+   "files": {
+    "a.sql": "73656c6563742031",
+    "b.sql": "73656c6563742032",
+    "c.sql": "73656c65637420612c622c632066726f6d207420776865726520783d3120616e6420793d32"
+   },
+   "stdin": null,
+   "code": 2,
+   "stdout": "",
+   "stderr": "usage: sqlformat [OPTIONS] FILE [FILE ...]\nsqlformat: error: ambiguous option: --re=1 could match --reindent, --reindent_aligned\n",
+   "after": {}
+  },
+  {
+   "group": "usage_errors",
+   "args": [
+    "c.sql",
+    "--reind",
+    "--indent_w",
+    "3"
+   ],
+   "files": {
+    "a.sql": "73656c6563742031",
+    "b.sql": "73656c6563742032",
+    "c.sql": "73656c65637420612c622c632066726f6d207420776865726520783d3120616e6420793d32"
+   },
+   "stdin": null,
+   "code": 2,
+   "stdout": "",
+   "stderr": "usage: sqlformat [OPTIONS] FILE [FILE ...]\nsqlformat: error: ambiguous option: --reind could match --reindent, --reindent_aligned\n",
+   "after": {}
+  },
+  {
+   "group": "usage_errors",
+   "args": [
+    "a.sql",
+    "--key",
+    "upper"
+   ],
+   "files": {
+    "a.sql": "73656c6563742031",
+    "b.sql": "73656c6563742032",
+    "c.sql": "73656c65637420612c622c632066726f6d207420776865726520783d3120616e6420793d32"
+   },
+   "stdin": null,
+   "code": 0,
+   "stdout": "SELECT 1",
+   "stderr": "",
+   "after": {}
+  },
+  {
+   "group": "usage_errors",
+   "args": [
+    "a.sql",
+    "--enc=utf-8",
+    "--out=x.sql"
+   ],
+   "files": {
+    "a.sql": "73656c6563742031",
+    "b.sql": "73656c6563742032",
+    "c.sql": "73656c65637420612c622c632066726f6d207420776865726520783d3120616e6420793d32"
+   },
+   "stdin": null,
+   "code": 0,
+   "stdout": "",
+   "stderr": "",
+   "after": {
+    "x.sql": "73656c6563742031"
+   }
+  },
+  {
+   "group": "usage_errors",
+   "args": [
+    "a.sql",
+    "-rx"
+   ],
+   "files": {
+    "a.sql": "73656c6563742031",
+    "b.sql": "73656c6563742032",
+    "c.sql": "73656c65637420612c622c632066726f6d207420776865726520783d3120616e6420793d32"
+   },
+   "stdin": null,
+   "code": 2,
+   "stdout": "",
+   "stderr": "usage: sqlformat [OPTIONS] FILE [FILE ...]\nsqlformat: error: unrecognized arguments: -x\n",
+   "after": {}
+  },
+  {
+   "group": "usage_errors",
+   "args": [
+    "a.sql",
+    "-x"
+   ],
+   "files": {
+    "a.sql": "73656c6563742031",
+    "b.sql": "73656c6563742032",
+    "c.sql": "73656c65637420612c622c632066726f6d207420776865726520783d3120616e6420793d32"
+   },
+   "stdin": null,
+   "code": 2,
+   "stdout": "",
+   "stderr": "usage: sqlformat [OPTIONS] FILE [FILE ...]\nsqlformat: error: unrecognized arguments: -x\n",
+   "after": {}
+  },
+  {
+   "group": "usage_errors",
+   "args": [
+    "a.sql",
+    "-xr"
+   ],
+   "files": {
+    "a.sql": "73656c6563742031",
+    "b.sql": "73656c6563742032",
+    "c.sql": "73656c65637420612c622c632066726f6d207420776865726520783d3120616e6420793d32"
+   },
+   "stdin": null,
+   "code": 2,
+   "stdout": "",
+   "stderr": "usage: sqlformat [OPTIONS] FILE [FILE ...]\nsqlformat: error: unrecognized arguments: -xr\n",
+   "after": {}
+  },
+  {
+   "group": "usage_errors",
+   "args": [
+    "a.sql",
+    "-=foo"
+   ],
+   "files": {
+    "a.sql": "73656c6563742031",
+    "b.sql": "73656c6563742032",
+    "c.sql": "73656c65637420612c622c632066726f6d207420776865726520783d3120616e6420793d32"
+   },
+   "stdin": null,
+   "code": 2,
+   "stdout": "",
+   "stderr": "usage: sqlformat [OPTIONS] FILE [FILE ...]\nsqlformat: error: ambiguous option: -=foo could match -h, --help, -o, --outfile, --in-place, --version, -k, --keywords, -i, --identifiers, -l, --language, --strip-comments, -r, --reindent, --indent_width, --indent_after_first, --indent_columns, -a, --reindent_aligned, -s, --use_space_around_operators, --wrap_after, --comma_first, --compact, --encoding\n",
+   "after": {}
+  },
+  {
+   "group": "usage_errors",
+   "args": [
+    "a.sql",
+    "--=foo"
+   ],
+   "files": {
+    "a.sql": "73656c6563742031",
+    "b.sql": "73656c6563742032",
+    "c.sql": "73656c65637420612c622c632066726f6d207420776865726520783d3120616e6420793d32"
+   },
+   "stdin": null,
+   "code": 2,
+   "stdout": "",
+   "stderr": "usage: sqlformat [OPTIONS] FILE [FILE ...]\nsqlformat: error: ambiguous option: --=foo could match --help, --outfile, --in-place, --version, --keywords, --identifiers, --language, --strip-comments, --reindent, --indent_width, --indent_after_first, --indent_columns, --reindent_aligned, --use_space_around_operators, --wrap_after, --comma_first, --compact, --encoding\n",
+   "after": {}
+  },
+  {
+   "group": "usage_errors",
+   "args": [
+    "a.sql",
+    "---"
+   ],
+   "files": {
+    "a.sql": "73656c6563742031",
+    "b.sql": "73656c6563742032",
+    "c.sql": "73656c65637420612c622c632066726f6d207420776865726520783d3120616e6420793d32"
+   },
+   "stdin": null,
+   "code": 2,
+   "stdout": "",
+   "stderr": "usage: sqlformat [OPTIONS] FILE [FILE ...]\nsqlformat: error: unrecognized arguments: ---\n",
+   "after": {}
+  },
+  {
+   "group": "usage_errors",
+   "args": [
+    "a.sql",
+    "-\u00e9"
+   ],
+   "files": {
+    "a.sql": "73656c6563742031",
+    "b.sql": "73656c6563742032",
+    "c.sql": "73656c65637420612c622c632066726f6d207420776865726520783d3120616e6420793d32"
+   },
+   "stdin": null,
+   "code": 2,
+   "stdout": "",
+   "stderr": "usage: sqlformat [OPTIONS] FILE [FILE ...]\nsqlformat: error: unrecognized arguments: -\u00e9\n",
+   "after": {}
+  },
+  {
+   "group": "usage_errors",
+   "args": [
+    "a.sql",
+    "-k",
+    "bad",
+    "--help"
+   ],
+   "files": {
+    "a.sql": "73656c6563742031",
+    "b.sql": "73656c6563742032",
+    "c.sql": "73656c65637420612c622c632066726f6d207420776865726520783d3120616e6420793d32"
+   },
+   "stdin": null,
+   "code": 2,
+   "stdout": "",
+   "stderr": "usage: sqlformat [OPTIONS] FILE [FILE ...]\nsqlformat: error: argument -k/--keywords: invalid choice: 'bad' (choose from upper, lower, capitalize)\n",
+   "after": {}
+  },
+  {
+   "group": "usage_errors",
+   "args": [
+    "a.sql",
+    "--bogus",
+    "-k",
+    "bad"
+   ],
+   "files": {
+    "a.sql": "73656c6563742031",
+    "b.sql": "73656c6563742032",
+    "c.sql": "73656c65637420612c622c632066726f6d207420776865726520783d3120616e6420793d32"
+   },
+   "stdin": null,
+   "code": 2,
+   "stdout": "",
+   "stderr": "usage: sqlformat [OPTIONS] FILE [FILE ...]\nsqlformat: error: argument -k/--keywords: invalid choice: 'bad' (choose from upper, lower, capitalize)\n",
+   "after": {}
+  },
+  {
+   "group": "usage_errors",
+   "args": [
+    "a.sql",
+    "b.sql"
+   ],
+   "files": {
+    "a.sql": "73656c6563742031",
+    "b.sql": "73656c6563742032",
+    "c.sql": "73656c65637420612c622c632066726f6d207420776865726520783d3120616e6420793d32"
+   },
+   "stdin": null,
+   "code": 1,
+   "stdout": "",
+   "stderr": "[ERROR] Multiple files require --in-place flag\n",
+   "after": {}
+  },
+  {
+   "group": "usage_errors",
+   "args": [
+    "-",
+    "--in-place"
+   ],
+   "files": {
+    "a.sql": "73656c6563742031",
+    "b.sql": "73656c6563742032",
+    "c.sql": "73656c65637420612c622c632066726f6d207420776865726520783d3120616e6420793d32"
+   },
+   "stdin": null,
+   "code": 1,
+   "stdout": "",
+   "stderr": "[ERROR] Cannot use --in-place with stdin\n",
+   "after": {}
+  },
+  {
+   "group": "usage_errors",
+   "args": [
+    "-",
+    "-",
+    "--in-place"
+   ],
+   "files": {
+    "a.sql": "73656c6563742031",
+    "b.sql": "73656c6563742032",
+    "c.sql": "73656c65637420612c622c632066726f6d207420776865726520783d3120616e6420793d32"
+   },
+   "stdin": null,
+   "code": 1,
+   "stdout": "",
+   "stderr": "[ERROR] Cannot use --in-place with stdin\n[ERROR] Cannot use --in-place with stdin\n",
+   "after": {}
+  },
+  {
+   "group": "help",
+   "args": [
+    "--help"
+   ],
+   "files": {
+    "a.sql": "73656c6563742031",
+    "b.sql": "73656c6563742032",
+    "c.sql": "73656c65637420612c622c632066726f6d207420776865726520783d3120616e6420793d32"
+   },
+   "stdin": null,
+   "code": 0,
+   "stdout": "usage: sqlformat [OPTIONS] FILE [FILE ...]\n\nFormat FILE according to OPTIONS. Use \"-\" as FILE to read from stdin.\n\npositional arguments:\n  filename              file(s) to format (use \"-\" for stdin)\n\noptions:\n  -h, --help            show this help message and exit\n  -o FILE, --outfile FILE\n                        write output to FILE (defaults to stdout)\n  --in-place            format files in-place (overwrite existing files)\n  --version             show program's version number and exit\n\nFormatting Options:\n  -k CHOICE, --keywords CHOICE\n                        change case of keywords, CHOICE is one of \"upper\",\n                        \"lower\", \"capitalize\"\n  -i CHOICE, --identifiers CHOICE\n                        change case of identifiers, CHOICE is one of \"upper\",\n                        \"lower\", \"capitalize\"\n  -l LANG, --language LANG\n                        output a snippet in programming language LANG, choices\n                        are \"python\", \"php\"\n  --strip-comments      remove comments\n  -r, --reindent        reindent statements\n  --indent_width INDENT_WIDTH\n                        indentation width (defaults to 2 spaces)\n  --indent_after_first  indent after first line of statement (e.g. SELECT)\n  --indent_columns      indent all columns by indent_width instead of keyword\n                        length\n  -a, --reindent_aligned\n                        reindent statements to aligned format\n  -s, --use_space_around_operators\n                        place spaces around mathematical operators\n  --wrap_after WRAP_AFTER\n                        Column after which lists should be wrapped\n  --comma_first COMMA_FIRST\n                        Insert linebreak before comma (default False)\n  --compact COMPACT     Try to produce more compact output (default False)\n  --encoding ENCODING   Specify the input encoding (default utf-8)\n",
+   "stderr": "",
+   "after": {}
+  },
+  {
+   "group": "help",
+   "args": [
+    "-h"
+   ],
+   "files": {
+    "a.sql": "73656c6563742031",
+    "b.sql": "73656c6563742032",
+    "c.sql": "73656c65637420612c622c632066726f6d207420776865726520783d3120616e6420793d32"
+   },
+   "stdin": null,
+   "code": 0,
+   "stdout": "usage: sqlformat [OPTIONS] FILE [FILE ...]\n\nFormat FILE according to OPTIONS. Use \"-\" as FILE to read from stdin.\n\npositional arguments:\n  filename              file(s) to format (use \"-\" for stdin)\n\noptions:\n  -h, --help            show this help message and exit\n  -o FILE, --outfile FILE\n                        write output to FILE (defaults to stdout)\n  --in-place            format files in-place (overwrite existing files)\n  --version             show program's version number and exit\n\nFormatting Options:\n  -k CHOICE, --keywords CHOICE\n                        change case of keywords, CHOICE is one of \"upper\",\n                        \"lower\", \"capitalize\"\n  -i CHOICE, --identifiers CHOICE\n                        change case of identifiers, CHOICE is one of \"upper\",\n                        \"lower\", \"capitalize\"\n  -l LANG, --language LANG\n                        output a snippet in programming language LANG, choices\n                        are \"python\", \"php\"\n  --strip-comments      remove comments\n  -r, --reindent        reindent statements\n  --indent_width INDENT_WIDTH\n                        indentation width (defaults to 2 spaces)\n  --indent_after_first  indent after first line of statement (e.g. SELECT)\n  --indent_columns      indent all columns by indent_width instead of keyword\n                        length\n  -a, --reindent_aligned\n                        reindent statements to aligned format\n  -s, --use_space_around_operators\n                        place spaces around mathematical operators\n  --wrap_after WRAP_AFTER\n                        Column after which lists should be wrapped\n  --comma_first COMMA_FIRST\n                        Insert linebreak before comma (default False)\n  --compact COMPACT     Try to produce more compact output (default False)\n  --encoding ENCODING   Specify the input encoding (default utf-8)\n",
+   "stderr": "",
+   "after": {}
+  },
+  {
+   "group": "help",
+   "args": [
+    "c.sql",
+    "-rh"
+   ],
+   "files": {
+    "a.sql": "73656c6563742031",
+    "b.sql": "73656c6563742032",
+    "c.sql": "73656c65637420612c622c632066726f6d207420776865726520783d3120616e6420793d32"
+   },
+   "stdin": null,
+   "code": 0,
+   "stdout": "usage: sqlformat [OPTIONS] FILE [FILE ...]\n\nFormat FILE according to OPTIONS. Use \"-\" as FILE to read from stdin.\n\npositional arguments:\n  filename              file(s) to format (use \"-\" for stdin)\n\noptions:\n  -h, --help            show this help message and exit\n  -o FILE, --outfile FILE\n                        write output to FILE (defaults to stdout)\n  --in-place            format files in-place (overwrite existing files)\n  --version             show program's version number and exit\n\nFormatting Options:\n  -k CHOICE, --keywords CHOICE\n                        change case of keywords, CHOICE is one of \"upper\",\n                        \"lower\", \"capitalize\"\n  -i CHOICE, --identifiers CHOICE\n                        change case of identifiers, CHOICE is one of \"upper\",\n                        \"lower\", \"capitalize\"\n  -l LANG, --language LANG\n                        output a snippet in programming language LANG, choices\n                        are \"python\", \"php\"\n  --strip-comments      remove comments\n  -r, --reindent        reindent statements\n  --indent_width INDENT_WIDTH\n                        indentation width (defaults to 2 spaces)\n  --indent_after_first  indent after first line of statement (e.g. SELECT)\n  --indent_columns      indent all columns by indent_width instead of keyword\n                        length\n  -a, --reindent_aligned\n                        reindent statements to aligned format\n  -s, --use_space_around_operators\n                        place spaces around mathematical operators\n  --wrap_after WRAP_AFTER\n                        Column after which lists should be wrapped\n  --comma_first COMMA_FIRST\n                        Insert linebreak before comma (default False)\n  --compact COMPACT     Try to produce more compact output (default False)\n  --encoding ENCODING   Specify the input encoding (default utf-8)\n",
+   "stderr": "",
+   "after": {}
+  },
+  {
+   "group": "help",
+   "args": [
+    "--bogus",
+    "-h",
+    "-k",
+    "bad"
+   ],
+   "files": {
+    "a.sql": "73656c6563742031",
+    "b.sql": "73656c6563742032",
+    "c.sql": "73656c65637420612c622c632066726f6d207420776865726520783d3120616e6420793d32"
+   },
+   "stdin": null,
+   "code": 0,
+   "stdout": "usage: sqlformat [OPTIONS] FILE [FILE ...]\n\nFormat FILE according to OPTIONS. Use \"-\" as FILE to read from stdin.\n\npositional arguments:\n  filename              file(s) to format (use \"-\" for stdin)\n\noptions:\n  -h, --help            show this help message and exit\n  -o FILE, --outfile FILE\n                        write output to FILE (defaults to stdout)\n  --in-place            format files in-place (overwrite existing files)\n  --version             show program's version number and exit\n\nFormatting Options:\n  -k CHOICE, --keywords CHOICE\n                        change case of keywords, CHOICE is one of \"upper\",\n                        \"lower\", \"capitalize\"\n  -i CHOICE, --identifiers CHOICE\n                        change case of identifiers, CHOICE is one of \"upper\",\n                        \"lower\", \"capitalize\"\n  -l LANG, --language LANG\n                        output a snippet in programming language LANG, choices\n                        are \"python\", \"php\"\n  --strip-comments      remove comments\n  -r, --reindent        reindent statements\n  --indent_width INDENT_WIDTH\n                        indentation width (defaults to 2 spaces)\n  --indent_after_first  indent after first line of statement (e.g. SELECT)\n  --indent_columns      indent all columns by indent_width instead of keyword\n                        length\n  -a, --reindent_aligned\n                        reindent statements to aligned format\n  -s, --use_space_around_operators\n                        place spaces around mathematical operators\n  --wrap_after WRAP_AFTER\n                        Column after which lists should be wrapped\n  --comma_first COMMA_FIRST\n                        Insert linebreak before comma (default False)\n  --compact COMPACT     Try to produce more compact output (default False)\n  --encoding ENCODING   Specify the input encoding (default utf-8)\n",
+   "stderr": "",
+   "after": {}
+  },
+  {
+   "group": "help",
+   "args": [
+    "a.sql",
+    "--he"
+   ],
+   "files": {
+    "a.sql": "73656c6563742031",
+    "b.sql": "73656c6563742032",
+    "c.sql": "73656c65637420612c622c632066726f6d207420776865726520783d3120616e6420793d32"
+   },
+   "stdin": null,
+   "code": 0,
+   "stdout": "usage: sqlformat [OPTIONS] FILE [FILE ...]\n\nFormat FILE according to OPTIONS. Use \"-\" as FILE to read from stdin.\n\npositional arguments:\n  filename              file(s) to format (use \"-\" for stdin)\n\noptions:\n  -h, --help            show this help message and exit\n  -o FILE, --outfile FILE\n                        write output to FILE (defaults to stdout)\n  --in-place            format files in-place (overwrite existing files)\n  --version             show program's version number and exit\n\nFormatting Options:\n  -k CHOICE, --keywords CHOICE\n                        change case of keywords, CHOICE is one of \"upper\",\n                        \"lower\", \"capitalize\"\n  -i CHOICE, --identifiers CHOICE\n                        change case of identifiers, CHOICE is one of \"upper\",\n                        \"lower\", \"capitalize\"\n  -l LANG, --language LANG\n                        output a snippet in programming language LANG, choices\n                        are \"python\", \"php\"\n  --strip-comments      remove comments\n  -r, --reindent        reindent statements\n  --indent_width INDENT_WIDTH\n                        indentation width (defaults to 2 spaces)\n  --indent_after_first  indent after first line of statement (e.g. SELECT)\n  --indent_columns      indent all columns by indent_width instead of keyword\n                        length\n  -a, --reindent_aligned\n                        reindent statements to aligned format\n  -s, --use_space_around_operators\n                        place spaces around mathematical operators\n  --wrap_after WRAP_AFTER\n                        Column after which lists should be wrapped\n  --comma_first COMMA_FIRST\n                        Insert linebreak before comma (default False)\n  --compact COMPACT     Try to produce more compact output (default False)\n  --encoding ENCODING   Specify the input encoding (default utf-8)\n",
+   "stderr": "",
+   "after": {}
+  },
+  {
+   "group": "utf16",
+   "args": [
+    "le.sql",
+    "--encoding",
+    "utf-16",
+    "-k",
+    "upper"
+   ],
+   "files": {
+    "le.sql": "fffe730065006c0065006300740020003100",
+    "be.sql": "feff00730065006c00650063007400200031",
+    "u32.sql": "fffe000073000000650000006c0000006500000063000000740000002000000031000000",
+    "u32be.sql": "0000feff00000073000000650000006c0000006500000063000000740000002000000031",
+    "empty.sql": "",
+    "bom.sql": "fffe",
+    "a.sql": "73656c6563742031",
+    "astral.sql": "fffe730065006c00650063007400200027003dd800de2700"
+   },
+   "stdin": null,
+   "code": 0,
+   "stdout": "SELECT 1",
+   "stderr": "",
+   "after": {}
+  },
+  {
+   "group": "utf16",
+   "args": [
+    "be.sql",
+    "--encoding",
+    "utf-16",
+    "-k",
+    "upper"
+   ],
+   "files": {
+    "le.sql": "fffe730065006c0065006300740020003100",
+    "be.sql": "feff00730065006c00650063007400200031",
+    "u32.sql": "fffe000073000000650000006c0000006500000063000000740000002000000031000000",
+    "u32be.sql": "0000feff00000073000000650000006c0000006500000063000000740000002000000031",
+    "empty.sql": "",
+    "bom.sql": "fffe",
+    "a.sql": "73656c6563742031",
+    "astral.sql": "fffe730065006c00650063007400200027003dd800de2700"
+   },
+   "stdin": null,
+   "code": 0,
+   "stdout": "SELECT 1",
+   "stderr": "",
+   "after": {}
+  },
+  {
+   "group": "utf16",
+   "args": [
+    "le.sql",
+    "--encoding",
+    "UTF16",
+    "-k",
+    "upper"
+   ],
+   "files": {
+    "le.sql": "fffe730065006c0065006300740020003100",
+    "be.sql": "feff00730065006c00650063007400200031",
+    "u32.sql": "fffe000073000000650000006c0000006500000063000000740000002000000031000000",
+    "u32be.sql": "0000feff00000073000000650000006c0000006500000063000000740000002000000031",
+    "empty.sql": "",
+    "bom.sql": "fffe",
+    "a.sql": "73656c6563742031",
+    "astral.sql": "fffe730065006c00650063007400200027003dd800de2700"
+   },
+   "stdin": null,
+   "code": 0,
+   "stdout": "SELECT 1",
+   "stderr": "",
+   "after": {}
+  },
+  {
+   "group": "utf16",
+   "args": [
+    "le.sql",
+    "--encoding",
+    "u16",
+    "-k",
+    "upper"
+   ],
+   "files": {
+    "le.sql": "fffe730065006c0065006300740020003100",
+    "be.sql": "feff00730065006c00650063007400200031",
+    "u32.sql": "fffe000073000000650000006c0000006500000063000000740000002000000031000000",
+    "u32be.sql": "0000feff00000073000000650000006c0000006500000063000000740000002000000031",
+    "empty.sql": "",
+    "bom.sql": "fffe",
+    "a.sql": "73656c6563742031",
+    "astral.sql": "fffe730065006c00650063007400200027003dd800de2700"
+   },
+   "stdin": null,
+   "code": 0,
+   "stdout": "SELECT 1",
+   "stderr": "",
+   "after": {}
+  },
+  {
+   "group": "utf16",
+   "args": [
+    "empty.sql",
+    "--encoding",
+    "utf-16",
+    "-k",
+    "upper"
+   ],
+   "files": {
+    "le.sql": "fffe730065006c0065006300740020003100",
+    "be.sql": "feff00730065006c00650063007400200031",
+    "u32.sql": "fffe000073000000650000006c0000006500000063000000740000002000000031000000",
+    "u32be.sql": "0000feff00000073000000650000006c0000006500000063000000740000002000000031",
+    "empty.sql": "",
+    "bom.sql": "fffe",
+    "a.sql": "73656c6563742031",
+    "astral.sql": "fffe730065006c00650063007400200027003dd800de2700"
+   },
+   "stdin": null,
+   "code": 0,
+   "stdout": "",
+   "stderr": "",
+   "after": {}
+  },
+  {
+   "group": "utf16",
+   "args": [
+    "bom.sql",
+    "--encoding",
+    "utf-16",
+    "-k",
+    "upper"
+   ],
+   "files": {
+    "le.sql": "fffe730065006c0065006300740020003100",
+    "be.sql": "feff00730065006c00650063007400200031",
+    "u32.sql": "fffe000073000000650000006c0000006500000063000000740000002000000031000000",
+    "u32be.sql": "0000feff00000073000000650000006c0000006500000063000000740000002000000031",
+    "empty.sql": "",
+    "bom.sql": "fffe",
+    "a.sql": "73656c6563742031",
+    "astral.sql": "fffe730065006c00650063007400200027003dd800de2700"
+   },
+   "stdin": null,
+   "code": 0,
+   "stdout": "",
+   "stderr": "",
+   "after": {}
+  },
+  {
+   "group": "utf16",
+   "args": [
+    "astral.sql",
+    "--encoding",
+    "utf-16",
+    "-k",
+    "upper"
+   ],
+   "files": {
+    "le.sql": "fffe730065006c0065006300740020003100",
+    "be.sql": "feff00730065006c00650063007400200031",
+    "u32.sql": "fffe000073000000650000006c0000006500000063000000740000002000000031000000",
+    "u32be.sql": "0000feff00000073000000650000006c0000006500000063000000740000002000000031",
+    "empty.sql": "",
+    "bom.sql": "fffe",
+    "a.sql": "73656c6563742031",
+    "astral.sql": "fffe730065006c00650063007400200027003dd800de2700"
+   },
+   "stdin": null,
+   "code": 0,
+   "stdout": "SELECT '\ud83d\ude00'",
+   "stderr": "",
+   "after": {}
+  },
+  {
+   "group": "utf16",
+   "args": [
+    "le.sql",
+    "--encoding",
+    "utf-16-le",
+    "-k",
+    "upper"
+   ],
+   "files": {
+    "le.sql": "fffe730065006c0065006300740020003100",
+    "be.sql": "feff00730065006c00650063007400200031",
+    "u32.sql": "fffe000073000000650000006c0000006500000063000000740000002000000031000000",
+    "u32be.sql": "0000feff00000073000000650000006c0000006500000063000000740000002000000031",
+    "empty.sql": "",
+    "bom.sql": "fffe",
+    "a.sql": "73656c6563742031",
+    "astral.sql": "fffe730065006c00650063007400200027003dd800de2700"
+   },
+   "stdin": null,
+   "code": 0,
+   "stdout": "\ufeffSELECT 1",
+   "stderr": "",
+   "after": {}
+  },
+  {
+   "group": "utf16",
+   "args": [
+    "le.sql",
+    "--encoding",
+    "utf_16_le",
+    "-k",
+    "upper"
+   ],
+   "files": {
+    "le.sql": "fffe730065006c0065006300740020003100",
+    "be.sql": "feff00730065006c00650063007400200031",
+    "u32.sql": "fffe000073000000650000006c0000006500000063000000740000002000000031000000",
+    "u32be.sql": "0000feff00000073000000650000006c0000006500000063000000740000002000000031",
+    "empty.sql": "",
+    "bom.sql": "fffe",
+    "a.sql": "73656c6563742031",
+    "astral.sql": "fffe730065006c00650063007400200027003dd800de2700"
+   },
+   "stdin": null,
+   "code": 0,
+   "stdout": "\ufeffSELECT 1",
+   "stderr": "",
+   "after": {}
+  },
+  {
+   "group": "utf16",
+   "args": [
+    "le.sql",
+    "--encoding",
+    "UTF 16 LE",
+    "-k",
+    "upper"
+   ],
+   "files": {
+    "le.sql": "fffe730065006c0065006300740020003100",
+    "be.sql": "feff00730065006c00650063007400200031",
+    "u32.sql": "fffe000073000000650000006c0000006500000063000000740000002000000031000000",
+    "u32be.sql": "0000feff00000073000000650000006c0000006500000063000000740000002000000031",
+    "empty.sql": "",
+    "bom.sql": "fffe",
+    "a.sql": "73656c6563742031",
+    "astral.sql": "fffe730065006c00650063007400200027003dd800de2700"
+   },
+   "stdin": null,
+   "code": 0,
+   "stdout": "\ufeffSELECT 1",
+   "stderr": "",
+   "after": {}
+  },
+  {
+   "group": "utf16",
+   "args": [
+    "le.sql",
+    "--encoding",
+    "utf-16le",
+    "-k",
+    "upper"
+   ],
+   "files": {
+    "le.sql": "fffe730065006c0065006300740020003100",
+    "be.sql": "feff00730065006c00650063007400200031",
+    "u32.sql": "fffe000073000000650000006c0000006500000063000000740000002000000031000000",
+    "u32be.sql": "0000feff00000073000000650000006c0000006500000063000000740000002000000031",
+    "empty.sql": "",
+    "bom.sql": "fffe",
+    "a.sql": "73656c6563742031",
+    "astral.sql": "fffe730065006c00650063007400200027003dd800de2700"
+   },
+   "stdin": null,
+   "code": 0,
+   "stdout": "\ufeffSELECT 1",
+   "stderr": "",
+   "after": {}
+  },
+  {
+   "group": "utf16",
+   "args": [
+    "be.sql",
+    "--encoding",
+    "utf-16-be",
+    "-k",
+    "upper"
+   ],
+   "files": {
+    "le.sql": "fffe730065006c0065006300740020003100",
+    "be.sql": "feff00730065006c00650063007400200031",
+    "u32.sql": "fffe000073000000650000006c0000006500000063000000740000002000000031000000",
+    "u32be.sql": "0000feff00000073000000650000006c0000006500000063000000740000002000000031",
+    "empty.sql": "",
+    "bom.sql": "fffe",
+    "a.sql": "73656c6563742031",
+    "astral.sql": "fffe730065006c00650063007400200027003dd800de2700"
+   },
+   "stdin": null,
+   "code": 0,
+   "stdout": "\ufeffSELECT 1",
+   "stderr": "",
+   "after": {}
+  },
+  {
+   "group": "utf16",
+   "args": [
+    "be.sql",
+    "--encoding",
+    "UTF-16BE",
+    "-k",
+    "upper"
+   ],
+   "files": {
+    "le.sql": "fffe730065006c0065006300740020003100",
+    "be.sql": "feff00730065006c00650063007400200031",
+    "u32.sql": "fffe000073000000650000006c0000006500000063000000740000002000000031000000",
+    "u32be.sql": "0000feff00000073000000650000006c0000006500000063000000740000002000000031",
+    "empty.sql": "",
+    "bom.sql": "fffe",
+    "a.sql": "73656c6563742031",
+    "astral.sql": "fffe730065006c00650063007400200027003dd800de2700"
+   },
+   "stdin": null,
+   "code": 0,
+   "stdout": "\ufeffSELECT 1",
+   "stderr": "",
+   "after": {}
+  },
+  {
+   "group": "utf16",
+   "args": [
+    "u32.sql",
+    "--encoding",
+    "utf-32",
+    "-k",
+    "upper"
+   ],
+   "files": {
+    "le.sql": "fffe730065006c0065006300740020003100",
+    "be.sql": "feff00730065006c00650063007400200031",
+    "u32.sql": "fffe000073000000650000006c0000006500000063000000740000002000000031000000",
+    "u32be.sql": "0000feff00000073000000650000006c0000006500000063000000740000002000000031",
+    "empty.sql": "",
+    "bom.sql": "fffe",
+    "a.sql": "73656c6563742031",
+    "astral.sql": "fffe730065006c00650063007400200027003dd800de2700"
+   },
+   "stdin": null,
+   "code": 0,
+   "stdout": "SELECT 1",
+   "stderr": "",
+   "after": {}
+  },
+  {
+   "group": "utf16",
+   "args": [
+    "u32be.sql",
+    "--encoding",
+    "utf-32",
+    "-k",
+    "upper"
+   ],
+   "files": {
+    "le.sql": "fffe730065006c0065006300740020003100",
+    "be.sql": "feff00730065006c00650063007400200031",
+    "u32.sql": "fffe000073000000650000006c0000006500000063000000740000002000000031000000",
+    "u32be.sql": "0000feff00000073000000650000006c0000006500000063000000740000002000000031",
+    "empty.sql": "",
+    "bom.sql": "fffe",
+    "a.sql": "73656c6563742031",
+    "astral.sql": "fffe730065006c00650063007400200027003dd800de2700"
+   },
+   "stdin": null,
+   "code": 0,
+   "stdout": "SELECT 1",
+   "stderr": "",
+   "after": {}
+  },
+  {
+   "group": "utf16",
+   "args": [
+    "u32.sql",
+    "--encoding",
+    "utf-32-le",
+    "-k",
+    "upper"
+   ],
+   "files": {
+    "le.sql": "fffe730065006c0065006300740020003100",
+    "be.sql": "feff00730065006c00650063007400200031",
+    "u32.sql": "fffe000073000000650000006c0000006500000063000000740000002000000031000000",
+    "u32be.sql": "0000feff00000073000000650000006c0000006500000063000000740000002000000031",
+    "empty.sql": "",
+    "bom.sql": "fffe",
+    "a.sql": "73656c6563742031",
+    "astral.sql": "fffe730065006c00650063007400200027003dd800de2700"
+   },
+   "stdin": null,
+   "code": 0,
+   "stdout": "\ufeffSELECT 1",
+   "stderr": "",
+   "after": {}
+  },
+  {
+   "group": "utf16",
+   "args": [
+    "u32be.sql",
+    "--encoding",
+    "utf_32_be",
+    "-k",
+    "upper"
+   ],
+   "files": {
+    "le.sql": "fffe730065006c0065006300740020003100",
+    "be.sql": "feff00730065006c00650063007400200031",
+    "u32.sql": "fffe000073000000650000006c0000006500000063000000740000002000000031000000",
+    "u32be.sql": "0000feff00000073000000650000006c0000006500000063000000740000002000000031",
+    "empty.sql": "",
+    "bom.sql": "fffe",
+    "a.sql": "73656c6563742031",
+    "astral.sql": "fffe730065006c00650063007400200027003dd800de2700"
+   },
+   "stdin": null,
+   "code": 0,
+   "stdout": "\ufeffSELECT 1",
+   "stderr": "",
+   "after": {}
+  },
+  {
+   "group": "utf16",
+   "args": [
+    "empty.sql",
+    "--encoding",
+    "utf-32",
+    "-k",
+    "upper"
+   ],
+   "files": {
+    "le.sql": "fffe730065006c0065006300740020003100",
+    "be.sql": "feff00730065006c00650063007400200031",
+    "u32.sql": "fffe000073000000650000006c0000006500000063000000740000002000000031000000",
+    "u32be.sql": "0000feff00000073000000650000006c0000006500000063000000740000002000000031",
+    "empty.sql": "",
+    "bom.sql": "fffe",
+    "a.sql": "73656c6563742031",
+    "astral.sql": "fffe730065006c00650063007400200027003dd800de2700"
+   },
+   "stdin": null,
+   "code": 0,
+   "stdout": "",
+   "stderr": "",
+   "after": {}
+  },
+  {
+   "group": "utf16",
+   "args": [
+    "le.sql",
+    "--encoding",
+    "utf-16",
+    "-k",
+    "upper",
+    "-o",
+    "out.sql"
+   ],
+   "files": {
+    "le.sql": "fffe730065006c0065006300740020003100",
+    "be.sql": "feff00730065006c00650063007400200031",
+    "u32.sql": "fffe000073000000650000006c0000006500000063000000740000002000000031000000",
+    "u32be.sql": "0000feff00000073000000650000006c0000006500000063000000740000002000000031",
+    "empty.sql": "",
+    "bom.sql": "fffe",
+    "a.sql": "73656c6563742031",
+    "astral.sql": "fffe730065006c00650063007400200027003dd800de2700"
+   },
+   "stdin": null,
+   "code": 0,
+   "stdout": "",
+   "stderr": "",
+   "after": {
+    "out.sql": "fffe530045004c0045004300540020003100"
+   }
+  },
+  {
+   "group": "utf16",
+   "args": [
+    "empty.sql",
+    "--encoding",
+    "utf-16",
+    "--in-place"
+   ],
+   "files": {
+    "le.sql": "fffe730065006c0065006300740020003100",
+    "be.sql": "feff00730065006c00650063007400200031",
+    "u32.sql": "fffe000073000000650000006c0000006500000063000000740000002000000031000000",
+    "u32be.sql": "0000feff00000073000000650000006c0000006500000063000000740000002000000031",
+    "empty.sql": "",
+    "bom.sql": "fffe",
+    "a.sql": "73656c6563742031",
+    "astral.sql": "fffe730065006c00650063007400200027003dd800de2700"
+   },
+   "stdin": null,
+   "code": 0,
+   "stdout": "",
+   "stderr": "",
+   "after": {
+    "empty.sql": "fffe"
+   }
+  },
+  {
+   "group": "utf16",
+   "args": [
+    "le.sql",
+    "--encoding",
+    "utf-16-le",
+    "-k",
+    "upper",
+    "-o",
+    "out.sql"
+   ],
+   "files": {
+    "le.sql": "fffe730065006c0065006300740020003100",
+    "be.sql": "feff00730065006c00650063007400200031",
+    "u32.sql": "fffe000073000000650000006c0000006500000063000000740000002000000031000000",
+    "u32be.sql": "0000feff00000073000000650000006c0000006500000063000000740000002000000031",
+    "empty.sql": "",
+    "bom.sql": "fffe",
+    "a.sql": "73656c6563742031",
+    "astral.sql": "fffe730065006c00650063007400200027003dd800de2700"
+   },
+   "stdin": null,
+   "code": 0,
+   "stdout": "",
+   "stderr": "",
+   "after": {
+    "out.sql": "fffe530045004c0045004300540020003100"
+   }
+  },
+  {
+   "group": "utf16",
+   "args": [
+    "empty.sql",
+    "--encoding",
+    "utf-16-le",
+    "--in-place"
+   ],
+   "files": {
+    "le.sql": "fffe730065006c0065006300740020003100",
+    "be.sql": "feff00730065006c00650063007400200031",
+    "u32.sql": "fffe000073000000650000006c0000006500000063000000740000002000000031000000",
+    "u32be.sql": "0000feff00000073000000650000006c0000006500000063000000740000002000000031",
+    "empty.sql": "",
+    "bom.sql": "fffe",
+    "a.sql": "73656c6563742031",
+    "astral.sql": "fffe730065006c00650063007400200027003dd800de2700"
+   },
+   "stdin": null,
+   "code": 0,
+   "stdout": "",
+   "stderr": "",
+   "after": {
+    "empty.sql": ""
+   }
+  },
+  {
+   "group": "utf16",
+   "args": [
+    "be.sql",
+    "--encoding",
+    "utf-16-be",
+    "-k",
+    "upper",
+    "-o",
+    "out.sql"
+   ],
+   "files": {
+    "le.sql": "fffe730065006c0065006300740020003100",
+    "be.sql": "feff00730065006c00650063007400200031",
+    "u32.sql": "fffe000073000000650000006c0000006500000063000000740000002000000031000000",
+    "u32be.sql": "0000feff00000073000000650000006c0000006500000063000000740000002000000031",
+    "empty.sql": "",
+    "bom.sql": "fffe",
+    "a.sql": "73656c6563742031",
+    "astral.sql": "fffe730065006c00650063007400200027003dd800de2700"
+   },
+   "stdin": null,
+   "code": 0,
+   "stdout": "",
+   "stderr": "",
+   "after": {
+    "out.sql": "feff00530045004c00450043005400200031"
+   }
+  },
+  {
+   "group": "utf16",
+   "args": [
+    "empty.sql",
+    "--encoding",
+    "utf-16-be",
+    "--in-place"
+   ],
+   "files": {
+    "le.sql": "fffe730065006c0065006300740020003100",
+    "be.sql": "feff00730065006c00650063007400200031",
+    "u32.sql": "fffe000073000000650000006c0000006500000063000000740000002000000031000000",
+    "u32be.sql": "0000feff00000073000000650000006c0000006500000063000000740000002000000031",
+    "empty.sql": "",
+    "bom.sql": "fffe",
+    "a.sql": "73656c6563742031",
+    "astral.sql": "fffe730065006c00650063007400200027003dd800de2700"
+   },
+   "stdin": null,
+   "code": 0,
+   "stdout": "",
+   "stderr": "",
+   "after": {
+    "empty.sql": ""
+   }
+  },
+  {
+   "group": "utf16",
+   "args": [
+    "u32.sql",
+    "--encoding",
+    "utf-32",
+    "-k",
+    "upper",
+    "-o",
+    "out.sql"
+   ],
+   "files": {
+    "le.sql": "fffe730065006c0065006300740020003100",
+    "be.sql": "feff00730065006c00650063007400200031",
+    "u32.sql": "fffe000073000000650000006c0000006500000063000000740000002000000031000000",
+    "u32be.sql": "0000feff00000073000000650000006c0000006500000063000000740000002000000031",
+    "empty.sql": "",
+    "bom.sql": "fffe",
+    "a.sql": "73656c6563742031",
+    "astral.sql": "fffe730065006c00650063007400200027003dd800de2700"
+   },
+   "stdin": null,
+   "code": 0,
+   "stdout": "",
+   "stderr": "",
+   "after": {
+    "out.sql": "fffe000053000000450000004c0000004500000043000000540000002000000031000000"
+   }
+  },
+  {
+   "group": "utf16",
+   "args": [
+    "empty.sql",
+    "--encoding",
+    "utf-32",
+    "--in-place"
+   ],
+   "files": {
+    "le.sql": "fffe730065006c0065006300740020003100",
+    "be.sql": "feff00730065006c00650063007400200031",
+    "u32.sql": "fffe000073000000650000006c0000006500000063000000740000002000000031000000",
+    "u32be.sql": "0000feff00000073000000650000006c0000006500000063000000740000002000000031",
+    "empty.sql": "",
+    "bom.sql": "fffe",
+    "a.sql": "73656c6563742031",
+    "astral.sql": "fffe730065006c00650063007400200027003dd800de2700"
+   },
+   "stdin": null,
+   "code": 0,
+   "stdout": "",
+   "stderr": "",
+   "after": {
+    "empty.sql": "fffe0000"
+   }
+  },
+  {
+   "group": "utf16",
+   "args": [
+    "u32.sql",
+    "--encoding",
+    "utf-32-le",
+    "-k",
+    "upper",
+    "-o",
+    "out.sql"
+   ],
+   "files": {
+    "le.sql": "fffe730065006c0065006300740020003100",
+    "be.sql": "feff00730065006c00650063007400200031",
+    "u32.sql": "fffe000073000000650000006c0000006500000063000000740000002000000031000000",
+    "u32be.sql": "0000feff00000073000000650000006c0000006500000063000000740000002000000031",
+    "empty.sql": "",
+    "bom.sql": "fffe",
+    "a.sql": "73656c6563742031",
+    "astral.sql": "fffe730065006c00650063007400200027003dd800de2700"
+   },
+   "stdin": null,
+   "code": 0,
+   "stdout": "",
+   "stderr": "",
+   "after": {
+    "out.sql": "fffe000053000000450000004c0000004500000043000000540000002000000031000000"
+   }
+  },
+  {
+   "group": "utf16",
+   "args": [
+    "empty.sql",
+    "--encoding",
+    "utf-32-le",
+    "--in-place"
+   ],
+   "files": {
+    "le.sql": "fffe730065006c0065006300740020003100",
+    "be.sql": "feff00730065006c00650063007400200031",
+    "u32.sql": "fffe000073000000650000006c0000006500000063000000740000002000000031000000",
+    "u32be.sql": "0000feff00000073000000650000006c0000006500000063000000740000002000000031",
+    "empty.sql": "",
+    "bom.sql": "fffe",
+    "a.sql": "73656c6563742031",
+    "astral.sql": "fffe730065006c00650063007400200027003dd800de2700"
+   },
+   "stdin": null,
+   "code": 0,
+   "stdout": "",
+   "stderr": "",
+   "after": {
+    "empty.sql": ""
+   }
+  },
+  {
+   "group": "utf16",
+   "args": [
+    "u32be.sql",
+    "--encoding",
+    "utf-32-be",
+    "-k",
+    "upper",
+    "-o",
+    "out.sql"
+   ],
+   "files": {
+    "le.sql": "fffe730065006c0065006300740020003100",
+    "be.sql": "feff00730065006c00650063007400200031",
+    "u32.sql": "fffe000073000000650000006c0000006500000063000000740000002000000031000000",
+    "u32be.sql": "0000feff00000073000000650000006c0000006500000063000000740000002000000031",
+    "empty.sql": "",
+    "bom.sql": "fffe",
+    "a.sql": "73656c6563742031",
+    "astral.sql": "fffe730065006c00650063007400200027003dd800de2700"
+   },
+   "stdin": null,
+   "code": 0,
+   "stdout": "",
+   "stderr": "",
+   "after": {
+    "out.sql": "0000feff00000053000000450000004c0000004500000043000000540000002000000031"
+   }
+  },
+  {
+   "group": "utf16",
+   "args": [
+    "empty.sql",
+    "--encoding",
+    "utf-32-be",
+    "--in-place"
+   ],
+   "files": {
+    "le.sql": "fffe730065006c0065006300740020003100",
+    "be.sql": "feff00730065006c00650063007400200031",
+    "u32.sql": "fffe000073000000650000006c0000006500000063000000740000002000000031000000",
+    "u32be.sql": "0000feff00000073000000650000006c0000006500000063000000740000002000000031",
+    "empty.sql": "",
+    "bom.sql": "fffe",
+    "a.sql": "73656c6563742031",
+    "astral.sql": "fffe730065006c00650063007400200027003dd800de2700"
+   },
+   "stdin": null,
+   "code": 0,
+   "stdout": "",
+   "stderr": "",
+   "after": {
+    "empty.sql": ""
+   }
+  },
+  {
+   "group": "utf16",
+   "args": [
+    "a.sql",
+    "--encoding",
+    "utf-8-sig",
+    "-k",
+    "upper",
+    "-o",
+    "out.sql"
+   ],
+   "files": {
+    "le.sql": "fffe730065006c0065006300740020003100",
+    "be.sql": "feff00730065006c00650063007400200031",
+    "u32.sql": "fffe000073000000650000006c0000006500000063000000740000002000000031000000",
+    "u32be.sql": "0000feff00000073000000650000006c0000006500000063000000740000002000000031",
+    "empty.sql": "",
+    "bom.sql": "fffe",
+    "a.sql": "73656c6563742031",
+    "astral.sql": "fffe730065006c00650063007400200027003dd800de2700"
+   },
+   "stdin": null,
+   "code": 0,
+   "stdout": "",
+   "stderr": "",
+   "after": {
+    "out.sql": "efbbbf53454c4543542031"
+   }
+  },
+  {
+   "group": "utf16",
+   "args": [
+    "empty.sql",
+    "--encoding",
+    "utf-8-sig",
+    "--in-place"
+   ],
+   "files": {
+    "le.sql": "fffe730065006c0065006300740020003100",
+    "be.sql": "feff00730065006c00650063007400200031",
+    "u32.sql": "fffe000073000000650000006c0000006500000063000000740000002000000031000000",
+    "u32be.sql": "0000feff00000073000000650000006c0000006500000063000000740000002000000031",
+    "empty.sql": "",
+    "bom.sql": "fffe",
+    "a.sql": "73656c6563742031",
+    "astral.sql": "fffe730065006c00650063007400200027003dd800de2700"
+   },
+   "stdin": null,
+   "code": 0,
+   "stdout": "",
+   "stderr": "",
+   "after": {
+    "empty.sql": "efbbbf"
+   }
+  },
+  {
+   "group": "utf16",
+   "args": [
+    "a.sql",
+    "--encoding",
+    "utf-8",
+    "-k",
+    "upper",
+    "-o",
+    "out.sql"
+   ],
+   "files": {
+    "le.sql": "fffe730065006c0065006300740020003100",
+    "be.sql": "feff00730065006c00650063007400200031",
+    "u32.sql": "fffe000073000000650000006c0000006500000063000000740000002000000031000000",
+    "u32be.sql": "0000feff00000073000000650000006c0000006500000063000000740000002000000031",
+    "empty.sql": "",
+    "bom.sql": "fffe",
+    "a.sql": "73656c6563742031",
+    "astral.sql": "fffe730065006c00650063007400200027003dd800de2700"
+   },
+   "stdin": null,
+   "code": 0,
+   "stdout": "",
+   "stderr": "",
+   "after": {
+    "out.sql": "53454c4543542031"
+   }
+  },
+  {
+   "group": "utf16",
+   "args": [
+    "empty.sql",
+    "--encoding",
+    "utf-8",
+    "--in-place"
+   ],
+   "files": {
+    "le.sql": "fffe730065006c0065006300740020003100",
+    "be.sql": "feff00730065006c00650063007400200031",
+    "u32.sql": "fffe000073000000650000006c0000006500000063000000740000002000000031000000",
+    "u32be.sql": "0000feff00000073000000650000006c0000006500000063000000740000002000000031",
+    "empty.sql": "",
+    "bom.sql": "fffe",
+    "a.sql": "73656c6563742031",
+    "astral.sql": "fffe730065006c00650063007400200027003dd800de2700"
+   },
+   "stdin": null,
+   "code": 0,
+   "stdout": "",
+   "stderr": "",
+   "after": {
+    "empty.sql": ""
+   }
+  },
+  {
+   "group": "utf16",
+   "args": [
+    "astral.sql",
+    "--encoding",
+    "utf-16",
+    "--in-place",
+    "-k",
+    "upper"
+   ],
+   "files": {
+    "le.sql": "fffe730065006c0065006300740020003100",
+    "be.sql": "feff00730065006c00650063007400200031",
+    "u32.sql": "fffe000073000000650000006c0000006500000063000000740000002000000031000000",
+    "u32be.sql": "0000feff00000073000000650000006c0000006500000063000000740000002000000031",
+    "empty.sql": "",
+    "bom.sql": "fffe",
+    "a.sql": "73656c6563742031",
+    "astral.sql": "fffe730065006c00650063007400200027003dd800de2700"
+   },
+   "stdin": null,
+   "code": 0,
+   "stdout": "",
+   "stderr": "",
+   "after": {
+    "astral.sql": "fffe530045004c00450043005400200027003dd800de2700"
+   }
+  },
+  {
+   "group": "utf16",
+   "args": [
+    "-",
+    "--encoding",
+    "utf-16"
+   ],
+   "files": {},
+   "stdin": "fffe730065006c0065006300740020003100",
+   "code": 0,
+   "stdout": "select 1",
+   "stderr": "",
+   "after": {}
+  },
+  {
+   "group": "codec_names",
+   "args": [
+    "l.sql",
+    "--encoding",
+    "latin-1"
+   ],
+   "files": {
+    "l.sql": "73656c6563742027e9fda427"
+   },
+   "stdin": null,
+   "code": 0,
+   "stdout": "select '\u00e9\u00fd\u00a4'",
+   "stderr": "",
+   "after": {}
+  },
+  {
+   "group": "codec_names",
+   "args": [
+    "l.sql",
+    "--encoding",
+    "Latin1"
+   ],
+   "files": {
+    "l.sql": "73656c6563742027e9fda427"
+   },
+   "stdin": null,
+   "code": 0,
+   "stdout": "select '\u00e9\u00fd\u00a4'",
+   "stderr": "",
+   "after": {}
+  },
+  {
+   "group": "codec_names",
+   "args": [
+    "l.sql",
+    "--encoding",
+    "L1"
+   ],
+   "files": {
+    "l.sql": "73656c6563742027e9fda427"
+   },
+   "stdin": null,
+   "code": 0,
+   "stdout": "select '\u00e9\u00fd\u00a4'",
+   "stderr": "",
+   "after": {}
+  },
+  {
+   "group": "codec_names",
+   "args": [
+    "l.sql",
+    "--encoding",
+    "iso8859"
+   ],
+   "files": {
+    "l.sql": "73656c6563742027e9fda427"
+   },
+   "stdin": null,
+   "code": 0,
+   "stdout": "select '\u00e9\u00fd\u00a4'",
+   "stderr": "",
+   "after": {}
+  },
+  {
+   "group": "codec_names",
+   "args": [
+    "l.sql",
+    "--encoding",
+    "8859"
+   ],
+   "files": {
+    "l.sql": "73656c6563742027e9fda427"
+   },
+   "stdin": null,
+   "code": 0,
+   "stdout": "select '\u00e9\u00fd\u00a4'",
+   "stderr": "",
+   "after": {}
+  },
+  {
+   "group": "codec_names",
+   "args": [
+    "l.sql",
+    "--encoding",
+    "ISO_8859-1:1987"
+   ],
+   "files": {
+    "l.sql": "73656c6563742027e9fda427"
+   },
+   "stdin": null,
+   "code": 0,
+   "stdout": "select '\u00e9\u00fd\u00a4'",
+   "stderr": "",
+   "after": {}
+  },
+  {
+   "group": "codec_names",
+   "args": [
+    "l.sql",
+    "--encoding",
+    "iso_8859.1"
+   ],
+   "files": {
+    "l.sql": "73656c6563742027e9fda427"
+   },
+   "stdin": null,
+   "code": 0,
+   "stdout": "select '\u00e9\u00fd\u00a4'",
+   "stderr": "",
+   "after": {}
+  },
+  {
+   "group": "codec_names",
+   "args": [
+    "l.sql",
+    "--encoding",
+    "cp819"
+   ],
+   "files": {
+    "l.sql": "73656c6563742027e9fda427"
+   },
+   "stdin": null,
+   "code": 0,
+   "stdout": "select '\u00e9\u00fd\u00a4'",
+   "stderr": "",
+   "after": {}
+  },
+  {
+   "group": "codec_names",
+   "args": [
+    "l.sql",
+    "--encoding",
+    "1252"
+   ],
+   "files": {
+    "l.sql": "73656c6563742027e9fda427"
+   },
+   "stdin": null,
+   "code": 0,
+   "stdout": "select '\u00e9\u00fd\u00a4'",
+   "stderr": "",
+   "after": {}
+  },
+  {
+   "group": "codec_names",
+   "args": [
+    "l.sql",
+    "--encoding",
+    "windows-1252"
+   ],
+   "files": {
+    "l.sql": "73656c6563742027e9fda427"
+   },
+   "stdin": null,
+   "code": 0,
+   "stdout": "select '\u00e9\u00fd\u00a4'",
+   "stderr": "",
+   "after": {}
+  },
+  {
+   "group": "codec_names",
+   "args": [
+    "l.sql",
+    "--encoding",
+    "Windows_1252"
+   ],
+   "files": {
+    "l.sql": "73656c6563742027e9fda427"
+   },
+   "stdin": null,
+   "code": 0,
+   "stdout": "select '\u00e9\u00fd\u00a4'",
+   "stderr": "",
+   "after": {}
+  },
+  {
+   "group": "codec_names",
+   "args": [
+    "l.sql",
+    "--encoding",
+    " cp1252 "
+   ],
+   "files": {
+    "l.sql": "73656c6563742027e9fda427"
+   },
+   "stdin": null,
+   "code": 0,
+   "stdout": "select '\u00e9\u00fd\u00a4'",
+   "stderr": "",
+   "after": {}
+  },
+  {
+   "group": "codec_names",
+   "args": [
+    "l.sql",
+    "--encoding",
+    "latin5"
+   ],
+   "files": {
+    "l.sql": "73656c6563742027e9fda427"
+   },
+   "stdin": null,
+   "code": 0,
+   "stdout": "select '\u00e9\u0131\u00a4'",
+   "stderr": "",
+   "after": {}
+  },
+  {
+   "group": "codec_names",
+   "args": [
+    "l.sql",
+    "--encoding",
+    "iso-8859-9"
+   ],
+   "files": {
+    "l.sql": "73656c6563742027e9fda427"
+   },
+   "stdin": null,
+   "code": 0,
+   "stdout": "select '\u00e9\u0131\u00a4'",
+   "stderr": "",
+   "after": {}
+  },
+  {
+   "group": "codec_names",
+   "args": [
+    "l.sql",
+    "--encoding",
+    "ISO8859_15"
+   ],
+   "files": {
+    "l.sql": "73656c6563742027e9fda427"
+   },
+   "stdin": null,
+   "code": 0,
+   "stdout": "select '\u00e9\u00fd\u20ac'",
+   "stderr": "",
+   "after": {}
+  },
+  {
+   "group": "codec_names",
+   "args": [
+    "l.sql",
+    "--encoding",
+    "latin9"
+   ],
+   "files": {
+    "l.sql": "73656c6563742027e9fda427"
+   },
+   "stdin": null,
+   "code": 0,
+   "stdout": "select '\u00e9\u00fd\u20ac'",
+   "stderr": "",
+   "after": {}
+  },
+  {
+   "group": "codec_names",
+   "args": [
+    "l.sql",
+    "--encoding",
+    "cp437"
+   ],
+   "files": {
+    "l.sql": "73656c6563742027e9fda427"
+   },
+   "stdin": null,
+   "code": 0,
+   "stdout": "select '\u0398\u00b2\u00f1'",
+   "stderr": "",
+   "after": {}
+  },
+  {
+   "group": "codec_names",
+   "args": [
+    "l.sql",
+    "--encoding",
+    "IBM437"
+   ],
+   "files": {
+    "l.sql": "73656c6563742027e9fda427"
+   },
+   "stdin": null,
+   "code": 0,
+   "stdout": "select '\u0398\u00b2\u00f1'",
+   "stderr": "",
+   "after": {}
+  },
+  {
+   "group": "codec_names",
+   "args": [
+    "l.sql",
+    "--encoding",
+    "437"
+   ],
+   "files": {
+    "l.sql": "73656c6563742027e9fda427"
+   },
+   "stdin": null,
+   "code": 0,
+   "stdout": "select '\u0398\u00b2\u00f1'",
+   "stderr": "",
+   "after": {}
+  },
+  {
+   "group": "codec_names",
+   "args": [
+    "l.sql",
+    "--encoding",
+    "cp850"
+   ],
+   "files": {
+    "l.sql": "73656c6563742027e9fda427"
+   },
+   "stdin": null,
+   "code": 0,
+   "stdout": "select '\u00da\u00b2\u00f1'",
+   "stderr": "",
+   "after": {}
+  },
+  {
+   "group": "codec_names",
+   "args": [
+    "l.sql",
+    "--encoding",
+    "koi8-r"
+   ],
+   "files": {
+    "l.sql": "73656c6563742027e9fda427"
+   },
+   "stdin": null,
+   "code": 0,
+   "stdout": "select '\u0418\u0429\u2553'",
+   "stderr": "",
+   "after": {}
+  },
+  {
+   "group": "codec_names",
+   "args": [
+    "l.sql",
+    "--encoding",
+    "KOI8_U"
+   ],
+   "files": {
+    "l.sql": "73656c6563742027e9fda427"
+   },
+   "stdin": null,
+   "code": 0,
+   "stdout": "select '\u0418\u0429\u0454'",
+   "stderr": "",
+   "after": {}
+  },
+  {
+   "group": "codec_names",
+   "args": [
+    "l.sql",
+    "--encoding",
+    "macintosh"
+   ],
+   "files": {
+    "l.sql": "73656c6563742027e9fda427"
+   },
+   "stdin": null,
+   "code": 0,
+   "stdout": "select '\u00c8\u02dd\u00a7'",
+   "stderr": "",
+   "after": {}
+  },
+  {
+   "group": "codec_names",
+   "args": [
+    "l.sql",
+    "--encoding",
+    "mac-roman"
+   ],
+   "files": {
+    "l.sql": "73656c6563742027e9fda427"
+   },
+   "stdin": null,
+   "code": 0,
+   "stdout": "select '\u00c8\u02dd\u00a7'",
+   "stderr": "",
+   "after": {}
+  },
+  {
+   "group": "codec_names",
+   "args": [
+    "l.sql",
+    "--encoding",
+    "cp866"
+   ],
+   "files": {
+    "l.sql": "73656c6563742027e9fda427"
+   },
+   "stdin": null,
+   "code": 0,
+   "stdout": "select '\u0449\u00a4\u0434'",
+   "stderr": "",
+   "after": {}
+  },
+  {
+   "group": "codec_names",
+   "args": [
+    "l.sql",
+    "--encoding",
+    "utf\u00e98"
+   ],
+   "files": {
+    "l.sql": "73656c6563742031"
+   },
+   "stdin": null,
+   "code": 0,
+   "stdout": "select 1",
+   "stderr": "",
+   "after": {}
+  },
+  {
+   "group": "codec_names",
+   "args": [
+    "a.sql",
+    "--encoding",
+    "cp437",
+    "-k",
+    "upper",
+    "-o",
+    "out.sql"
+   ],
+   "files": {
+    "a.sql": "73656c6563742031"
+   },
+   "stdin": null,
+   "code": 0,
+   "stdout": "",
+   "stderr": "",
+   "after": {
+    "out.sql": "53454c4543542031"
+   }
+  },
+  {
+   "group": "codec_names",
+   "args": [
+    "a.sql",
+    "--encoding",
+    "cp1252",
+    "-k",
+    "upper",
+    "-o",
+    "out.sql"
+   ],
+   "files": {
+    "a.sql": "73656c6563742031"
+   },
+   "stdin": null,
+   "code": 0,
+   "stdout": "",
+   "stderr": "",
+   "after": {
+    "out.sql": "53454c4543542031"
+   }
+  },
+  {
+   "group": "codec_names",
+   "args": [
+    "a.sql",
+    "--encoding",
+    "iso8859-15",
+    "-k",
+    "upper",
+    "-o",
+    "out.sql"
+   ],
+   "files": {
+    "a.sql": "73656c6563742031"
+   },
+   "stdin": null,
+   "code": 0,
+   "stdout": "",
+   "stderr": "",
+   "after": {
+    "out.sql": "53454c4543542031"
+   }
+  },
+  {
+   "group": "codec_names",
+   "args": [
+    "a.sql",
+    "--encoding",
+    "koi8-r",
+    "-k",
+    "upper",
+    "-o",
+    "out.sql"
+   ],
+   "files": {
+    "a.sql": "73656c6563742031"
+   },
+   "stdin": null,
+   "code": 0,
+   "stdout": "",
+   "stderr": "",
+   "after": {
+    "out.sql": "53454c4543542031"
+   }
+  },
+  {
+   "group": "codec_names",
+   "args": [
+    "a.sql",
+    "--encoding",
+    "mac_arabic",
+    "-k",
+    "upper",
+    "-o",
+    "out.sql"
+   ],
+   "files": {
+    "a.sql": "73656c6563742031"
+   },
+   "stdin": null,
+   "code": 0,
+   "stdout": "",
+   "stderr": "",
+   "after": {
+    "out.sql": "53454c454354a031"
+   }
+  },
+  {
+   "group": "codec_names",
+   "args": [
+    "a.sql",
+    "--encoding",
+    "mac-roman",
+    "-k",
+    "upper",
+    "-o",
+    "out.sql"
+   ],
+   "files": {
+    "a.sql": "73656c6563742031"
+   },
+   "stdin": null,
+   "code": 0,
+   "stdout": "",
+   "stderr": "",
+   "after": {
+    "out.sql": "53454c4543542031"
+   }
+  },
+  {
+   "group": "codec_names",
+   "args": [
+    "a.sql",
+    "--encoding",
+    "latin-1",
+    "-k",
+    "upper",
+    "-o",
+    "out.sql"
+   ],
+   "files": {
+    "a.sql": "73656c6563742031"
+   },
+   "stdin": null,
+   "code": 0,
+   "stdout": "",
+   "stderr": "",
+   "after": {
+    "out.sql": "53454c4543542031"
+   }
+  },
+  {
+   "group": "codec_names",
+   "args": [
+    "a.sql",
+    "--encoding",
+    "ascii",
+    "-k",
+    "upper",
+    "-o",
+    "out.sql"
+   ],
+   "files": {
+    "a.sql": "73656c6563742031"
+   },
+   "stdin": null,
+   "code": 0,
+   "stdout": "",
+   "stderr": "",
+   "after": {
+    "out.sql": "53454c4543542031"
+   }
+  },
+  {
+   "group": "codec_names",
+   "args": [
+    "l.sql",
+    "--encoding",
+    "cp437",
+    "--in-place",
+    "-k",
+    "upper"
+   ],
+   "files": {
+    "l.sql": "73656c6563742027e9fda427"
+   },
+   "stdin": null,
+   "code": 0,
+   "stdout": "",
+   "stderr": "",
+   "after": {
+    "l.sql": "53454c4543542027e9fda427"
+   }
+  },
+  {
+   "group": "codec_names",
+   "args": [
+    "-",
+    "--encoding",
+    "cp1252"
+   ],
+   "files": {},
+   "stdin": "73656c6563742027809f27",
+   "code": 0,
+   "stdout": "select '\u20ac\u0178'",
+   "stderr": "",
+   "after": {}
+  },
+  {
+   "group": "plain",
+   "args": [
+    "c.sql"
+   ],
+   "files": {
+    "a.sql": "73656c6563742031",
+    "b.sql": "73656c6563742032",
+    "c.sql": "73656c65637420612c622c632066726f6d207420776865726520783d3120616e6420793d32"
+   },
+   "stdin": null,
+   "code": 0,
+   "stdout": "select a,b,c from t where x=1 and y=2",
+   "stderr": "",
+   "after": {}
+  },
+  {
+   "group": "plain",
+   "args": [
+    "c.sql",
+    "-r",
+    "-k",
+    "upper",
+    "-i",
+    "upper",
+    "-s",
+    "--strip-comments"
+   ],
+   "files": {
+    "a.sql": "73656c6563742031",
+    "b.sql": "73656c6563742032",
+    "c.sql": "73656c65637420612c622c632066726f6d207420776865726520783d3120616e6420793d32"
+   },
+   "stdin": null,
+   "code": 0,
+   "stdout": "SELECT A,\n       B,\n       C\nFROM T\nWHERE X = 1\n  AND Y = 2",
+   "stderr": "",
+   "after": {}
+  },
+  {
+   "group": "plain",
+   "args": [
+    "c.sql",
+    "-r",
+    "--indent_width",
+    "4",
+    "--wrap_after",
+    "5",
+    "--comma_first",
+    "x",
+    "--compact",
+    "x"
+   ],
+   "files": {
+    "a.sql": "73656c6563742031",
+    "b.sql": "73656c6563742032",
+    "c.sql": "73656c65637420612c622c632066726f6d207420776865726520783d3120616e6420793d32"
+   },
+   "stdin": null,
+   "code": 0,
+   "stdout": "select a\n     , b\n     , c\nfrom t\nwhere x=1\n    and y=2",
+   "stderr": "",
+   "after": {}
+  },
+  {
+   "group": "plain",
+   "args": [
+    "c.sql",
+    "-r",
+    "--comma_first",
+    "",
+    "--compact="
+   ],
+   "files": {
+    "a.sql": "73656c6563742031",
+    "b.sql": "73656c6563742032",
+    "c.sql": "73656c65637420612c622c632066726f6d207420776865726520783d3120616e6420793d32"
+   },
+   "stdin": null,
+   "code": 0,
+   "stdout": "select a,\n       b,\n       c\nfrom t\nwhere x=1\n  and y=2",
+   "stderr": "",
+   "after": {}
+  },
+  {
+   "group": "plain",
+   "args": [
+    "c.sql",
+    "-l",
+    "php",
+    "-r"
+   ],
+   "files": {
+    "a.sql": "73656c6563742031",
+    "b.sql": "73656c6563742032",
+    "c.sql": "73656c65637420612c622c632066726f6d207420776865726520783d3120616e6420793d32"
+   },
+   "stdin": null,
+   "code": 0,
+   "stdout": "$sql  = \"select a,b,c \";\n$sql .= \"from t where x=1 and y=2\";",
+   "stderr": "",
+   "after": {}
+  },
+  {
+   "group": "plain",
+   "args": [
+    "-"
+   ],
+   "files": {},
+   "stdin": "73656c65637420612c622c632066726f6d207420776865726520783d3120616e6420793d32",
+   "code": 0,
+   "stdout": "select a,b,c from t where x=1 and y=2",
+   "stderr": "",
+   "after": {}
+  },
+  {
+   "group": "plain",
+   "args": [
+    "-",
+    "-r",
+    "-o",
+    "out.sql"
+   ],
+   "files": {},
+   "stdin": "73656c65637420612c622c632066726f6d207420776865726520783d3120616e6420793d32",
+   "code": 0,
+   "stdout": "",
+   "stderr": "",
+   "after": {
+    "out.sql": "73656c65637420612c0a20202020202020622c0a20202020202020630a66726f6d20740a776865726520783d310a2020616e6420793d32"
+   }
+  },
+  {
+   "group": "plain",
+   "args": [
+    "missing.sql"
+   ],
+   "files": {
+    "a.sql": "73656c6563742031",
+    "b.sql": "73656c6563742032",
+    "c.sql": "73656c65637420612c622c632066726f6d207420776865726520783d3120616e6420793d32"
+   },
+   "stdin": null,
+   "code": 1,
+   "stdout": "",
+   "stderr_prefix": "[ERROR] Failed to read missing.sql: ",
+   "after": {}
+  },
+  {
+   "group": "plain",
+   "args": [
+    "a.sql",
+    "-o",
+    "no/such/dir.sql"
+   ],
+   "files": {
+    "a.sql": "73656c6563742031",
+    "b.sql": "73656c6563742032",
+    "c.sql": "73656c65637420612c622c632066726f6d207420776865726520783d3120616e6420793d32"
+   },
+   "stdin": null,
+   "code": 1,
+   "stdout": "",
+   "stderr_prefix": "[ERROR] Failed to open no/such/dir.sql: ",
+   "after": {}
+  },
+  {
+   "group": "plain",
+   "args": [
+    "missing.sql",
+    "a.sql",
+    "--in-place",
+    "-k",
+    "upper"
+   ],
+   "files": {
+    "a.sql": "73656c6563742031",
+    "b.sql": "73656c6563742032",
+    "c.sql": "73656c65637420612c622c632066726f6d207420776865726520783d3120616e6420793d32"
+   },
+   "stdin": null,
+   "code": 1,
+   "stdout": "",
+   "stderr_prefix": "[ERROR] Failed to read missing.sql: ",
+   "after": {
+    "a.sql": "53454c4543542031"
+   }
+  }
+ ]
+}

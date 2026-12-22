@@ -8,7 +8,9 @@ use crate::utils::{py_len, py_splitlines, py_strip};
 /// Target language for [`OutputFilter`].
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum OutputLanguage {
+    /// Python: `sql = '...'`, in parentheses when the SQL spans several lines.
     Python,
+    /// PHP: `$sql = "...";`, continued with `$sql .= "...";` for each further line.
     Php,
 }
 
@@ -21,10 +23,12 @@ pub struct OutputFilter {
 }
 
 impl OutputFilter {
+    /// Create a filter that assigns to the variable `sql` (`$sql` in PHP).
     pub fn new(lang: OutputLanguage) -> OutputFilter {
         OutputFilter::with_varname(lang, "sql")
     }
 
+    /// Create a filter that assigns to `varname`; PHP gets a `$` in front.
     pub fn with_varname(lang: OutputLanguage, varname: &str) -> OutputFilter {
         let prefix = if lang == OutputLanguage::Php { "$" } else { "" };
         OutputFilter { lang, varname: format!("{prefix}{varname}"), count: 0 }
@@ -36,7 +40,7 @@ impl OutputFilter {
         let text = stmt.to_string();
         let has_nl = py_splitlines(py_strip(&text)).len() > 1;
         let root = stmt.root;
-        let stream: Vec<NodeId> = stmt.tree.kids(root).to_vec();
+        let stream: Vec<NodeId> = stmt.tree.children(root).to_vec();
         let new = match self.lang {
             OutputLanguage::Python => self.python(stmt, &stream, &varname, has_nl),
             OutputLanguage::Php => self.php(stmt, &stream, &varname, has_nl),
@@ -46,7 +50,7 @@ impl OutputFilter {
             ids.push(stmt.tree.new_token(tt, v));
         }
         // `stmt.tokens = generator`: new leaves, parent not set.
-        *stmt.tree.kids_mut(root) = ids;
+        *stmt.tree.children_mut(root) = ids;
     }
 
     fn python(&self, stmt: &mut Statement, stream: &[NodeId], varname: &str, has_nl: bool) -> Vec<(T, String)> {

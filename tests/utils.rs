@@ -1,7 +1,7 @@
 //! Port of upstream tests/test_utils.py.
 
-use sqlparse::sql::remove_quotes;
-use sqlparse::utils::split_unquoted_newlines;
+use sqlparse_rs::sql::remove_quotes;
+use sqlparse_rs::utils::split_unquoted_newlines;
 
 #[test]
 fn test_remove_quotes() {

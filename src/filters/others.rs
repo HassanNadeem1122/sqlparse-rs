@@ -76,7 +76,7 @@ fn strip_comments(t: &mut Tree, list: NodeId) {
     while let Some((tidx, token)) = cur {
         let mut tidx = tidx as isize;
         let is_hint = t.tt_any(token, &hints)
-            || (t.is_instance(token, Kind::Comment) && t.kids(token).first().is_some_and(|&f| t.tt_any(f, &hints)));
+            || (t.is_instance(token, Kind::Comment) && t.children(token).first().is_some_and(|&f| t.tt_any(f, &hints)));
         if is_hint {
             cur = t.next_by(list, next_from(tidx), is_comment);
             continue;
@@ -94,15 +94,15 @@ fn strip_comments(t: &mut Tree, list: NodeId) {
                 if !paren_open(t, p) {
                     let ins = insert_token_for(t, token);
                     // `tlist.tokens.insert`: no parent is set.
-                    t.kids_mut(list).insert(i, ins);
+                    t.children_mut(list).insert(i, ins);
                 }
             }
-            let pos = t.kids(list).iter().position(|&c| c == token).expect("comment in list");
-            t.kids_mut(list).remove(pos);
+            let pos = t.children(list).iter().position(|&c| c == token).expect("comment in list");
+            t.children_mut(list).remove(pos);
             tidx -= 1;
         } else {
             let ins = insert_token_for(t, token);
-            t.kids_mut(list)[i] = ins;
+            t.children_mut(list)[i] = ins;
         }
         cur = t.next_by(list, next_from(tidx), is_comment);
     }
@@ -133,9 +133,9 @@ fn stripws_rec(t: &mut Tree, list: NodeId, depth: usize) {
         _ => stripws_default(t, list),
     }
     if depth == 0 {
-        if let Some(&last) = t.kids(list).last() {
+        if let Some(&last) = t.children(list).last() {
             if t.is_ws(last) {
-                t.kids_mut(list).pop();
+                t.children_mut(list).pop();
             }
         }
     }
@@ -144,7 +144,7 @@ fn stripws_rec(t: &mut Tree, list: NodeId, depth: usize) {
 fn stripws_default(t: &mut Tree, list: NodeId) {
     let mut last_was_ws = false;
     let mut is_first_char = true;
-    let kids = t.kids(list).to_vec();
+    let kids = t.children(list).to_vec();
     for tok in kids {
         let ws = t.is_ws(tok);
         if ws {
@@ -159,11 +159,11 @@ fn stripws_default(t: &mut Tree, list: NodeId) {
 fn stripws_identifierlist(t: &mut Tree, list: NodeId) {
     // Remove whitespace right before a comma (issue140).
     let mut last_nl: Option<NodeId> = None;
-    for tok in t.kids(list).to_vec() {
+    for tok in t.children(list).to_vec() {
         if let Some(nl) = last_nl {
             if t.tt_is(tok, T::Punctuation) && t.value(tok) == "," {
-                let pos = t.kids(list).iter().position(|&c| c == nl).expect("in list");
-                t.kids_mut(list).remove(pos);
+                let pos = t.children(list).iter().position(|&c| c == nl).expect("in list");
+                t.children_mut(list).remove(pos);
             }
         }
         last_nl = t.is_ws(tok).then_some(tok);
@@ -172,7 +172,7 @@ fn stripws_identifierlist(t: &mut Tree, list: NodeId) {
 }
 
 fn stripws_parenthesis(t: &mut Tree, list: NodeId) {
-    let kids = t.kids(list);
+    let kids = t.children(list);
     let well_formed = kids.len() >= 2
         && t.matches(kids[0], T::Punctuation, &["("])
         && t.matches(kids[kids.len() - 1], T::Punctuation, &[")"]);
@@ -180,12 +180,12 @@ fn stripws_parenthesis(t: &mut Tree, list: NodeId) {
         return stripws_default(t, list);
     }
     while t.is_ws(t.child(list, 1)) {
-        t.kids_mut(list).remove(1);
+        t.children_mut(list).remove(1);
     }
     loop {
         let n = t.len(list);
         if n >= 2 && t.is_ws(t.child(list, n - 2)) {
-            t.kids_mut(list).remove(n - 2);
+            t.children_mut(list).remove(n - 2);
         } else {
             break;
         }
@@ -194,8 +194,8 @@ fn stripws_parenthesis(t: &mut Tree, list: NodeId) {
     let inner = t.child(list, n - 2);
     if t.is_group(inner) {
         // Safe to remove the last whitespace of the inner group.
-        while t.kids(inner).last().is_some_and(|&l| t.is_ws(l)) {
-            t.kids_mut(inner).pop();
+        while t.children(inner).last().is_some_and(|&l| t.is_ws(l)) {
+            t.children_mut(inner).pop();
         }
     }
     stripws_default(t, list);
@@ -253,9 +253,9 @@ impl StripTrailingSemicolonFilter {
     pub(crate) fn process(&mut self, stmt: &mut Statement) {
         let root = stmt.root;
         let t = &mut stmt.tree;
-        while let Some(&last) = t.kids(root).last() {
+        while let Some(&last) = t.children(root).last() {
             if t.is_ws(last) || t.value(last) == ";" {
-                t.kids_mut(root).pop();
+                t.children_mut(root).pop();
             } else {
                 break;
             }

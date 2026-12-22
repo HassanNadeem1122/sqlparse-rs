@@ -9,8 +9,8 @@
 
 use std::time::Instant;
 
-use sqlparse::grouping::Limits;
-use sqlparse::{FormatOptions, Lexer};
+use sqlparse_rs::grouping::Limits;
+use sqlparse_rs::{FormatOptions, Lexer};
 
 const REPS: usize = 5;
 
@@ -37,13 +37,13 @@ fn main() {
     lexer.set_limits(Limits { max_tokens: None, ..Limits::default() });
     for n in [500, 1000, 2000, 4000] {
         let sql = input(n);
-        time("parse", n, || sqlparse::parse_with(&lexer, &sql).is_ok());
+        time("parse", n, || sqlparse_rs::parse_with(&lexer, &sql).is_ok());
         for (label, o) in [
             ("strip_whitespace", FormatOptions { strip_whitespace: true, ..Default::default() }),
             ("reindent", FormatOptions { reindent: true, ..Default::default() }),
             ("reindent_aligned", FormatOptions { reindent_aligned: true, ..Default::default() }),
         ] {
-            time(label, n, || sqlparse::format_with(&lexer, &sql, &o).is_ok());
+            time(label, n, || sqlparse_rs::format_with(&lexer, &sql, &o).is_ok());
         }
     }
 }

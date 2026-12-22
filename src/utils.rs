@@ -5,6 +5,7 @@
 //! of the formatter depends on these, so they are spelled out here.
 
 use crate::lexer::is_space;
+use crate::unicode_data::TITLECASE;
 
 /// Python `str.isspace()` for one char.
 #[inline]
@@ -83,28 +84,28 @@ pub fn py_prefix(s: &str, n: usize) -> &str {
     }
 }
 
-/// Python `str.capitalize()`: first char upper (title) case, rest lower.
+/// Python `str.capitalize()`: the first character in titlecase, the rest
+/// in lowercase.
+///
+/// Titlecase is not uppercase: "ß" becomes "Ss", not "SS". The lowercase
+/// rest is context-sensitive too: a final "Σ" becomes "ς".
 pub fn py_capitalize(s: &str) -> String {
-    let mut cs = s.chars();
-    match cs.next() {
-        None => String::new(),
-        Some(f) => {
-            let mut out: String = title_case(f);
-            out.extend(cs.flat_map(char::to_lowercase));
-            out
-        }
+    let Some(first) = s.chars().next() else { return String::new() };
+    if s.is_ascii() {
+        let mut out = s.to_ascii_lowercase();
+        out[..1].make_ascii_uppercase();
+        return out;
     }
-}
-
-fn title_case(c: char) -> String {
-    // Titlecase differs from uppercase only for a handful of digraphs.
-    match c {
-        'Ǆ' | 'ǅ' | 'ǆ' => "ǅ".into(),
-        'Ǉ' | 'ǈ' | 'ǉ' => "ǈ".into(),
-        'Ǌ' | 'ǋ' | 'ǌ' => "ǋ".into(),
-        'Ǳ' | 'ǲ' | 'ǳ' => "ǲ".into(),
-        _ => c.to_uppercase().collect(),
-    }
+    let mut out = match TITLECASE.binary_search_by_key(&first, |e| e.0) {
+        Ok(i) => TITLECASE[i].1.to_string(),
+        Err(_) => first.to_uppercase().collect(),
+    };
+    // Lowercase the whole string so the final-sigma rule sees the first
+    // character as context, then drop that character's own lowercase form.
+    let lowered = s.to_lowercase();
+    let skip: usize = first.to_lowercase().map(char::len_utf8).sum();
+    out.push_str(&lowered[skip..]);
+    out
 }
 
 /// Python `str.lower()`.
@@ -242,7 +243,24 @@ mod tests {
 
     #[test]
     fn capitalize() {
-        assert_eq!(py_capitalize("sELECT"), "Select");
-        assert_eq!(py_capitalize(""), "");
+        // Expected values from Python 3.12 `str.capitalize()`.
+        let cases = [
+            ("sELECT", "Select"),
+            ("", ""),
+            ("\u{df}", "Ss"),
+            ("\u{df}AB", "Ssab"),
+            ("\u{39f}\u{394}\u{39f}\u{3a3}", "\u{39f}\u{3b4}\u{3bf}\u{3c2}"),
+            ("\u{1c6}X", "\u{1c5}x"),
+            ("\u{fb01}SH", "Fish"),
+            ("\u{10d0}\u{10d1}", "\u{10d0}\u{10d1}"),
+            ("\u{130}X", "\u{130}x"),
+            ("\u{3c3}\u{3a3}", "\u{3a3}\u{3c2}"),
+            ("\u{391}\u{3a3} \u{391}\u{3a3}", "\u{391}\u{3c2} \u{3b1}\u{3c2}"),
+            ("\u{149}A", "\u{2bc}Na"),
+            ("\u{1f80}\u{3a3}", "\u{1f88}\u{3c2}"),
+        ];
+        for (input, expected) in cases {
+            assert_eq!(py_capitalize(input), expected, "{input:?}");
+        }
     }
 }

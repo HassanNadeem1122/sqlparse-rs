@@ -1,10 +1,10 @@
 //! Port of python-sqlparse `tests/test_parse.py`.
 
-use sqlparse::lexer::{Builtin, Rule};
-use sqlparse::{keywords, Kind, Lexer, Statement, TokenType};
+use sqlparse_rs::lexer::{Builtin, Rule};
+use sqlparse_rs::{keywords, Kind, Lexer, Statement, TokenType};
 
 fn parse1(s: &str) -> Statement {
-    sqlparse::parse(s).unwrap().into_iter().next().unwrap()
+    sqlparse_rs::parse(s).unwrap().into_iter().next().unwrap()
 }
 
 /// `[(t.ttype, t.value) for t in stmt if t.ttype not in T.Whitespace]`
@@ -19,7 +19,7 @@ fn non_ws(st: &Statement) -> Vec<(Option<TokenType>, String)> {
 #[test]
 fn test_parse_tokenize() {
     let s = "select * from foo;";
-    let stmts = sqlparse::parse(s).unwrap();
+    let stmts = sqlparse_rs::parse(s).unwrap();
     assert_eq!(stmts.len(), 1);
     assert_eq!(stmts[0].to_string(), s);
 }
@@ -28,7 +28,7 @@ fn test_parse_tokenize() {
 fn test_parse_multistatement() {
     let sql1 = "select * from foo;";
     let sql2 = "select * from bar;";
-    let stmts = sqlparse::parse(&format!("{sql1}{sql2}")).unwrap();
+    let stmts = sqlparse_rs::parse(&format!("{sql1}{sql2}")).unwrap();
     assert_eq!(stmts.len(), 2);
     assert_eq!(stmts[0].to_string(), sql1);
     assert_eq!(stmts[1].to_string(), sql2);
@@ -101,7 +101,7 @@ fn test_parse_placeholder() {
 
 #[test]
 fn test_parse_modulo_not_placeholder() {
-    let tokens = sqlparse::tokenize("x %3");
+    let tokens = sqlparse_rs::tokenize("x %3");
     assert_eq!(tokens[2].0, TokenType::Operator);
 }
 
@@ -212,7 +212,7 @@ fn test_psql_quotation_marks() {
     // issue83
 
     // regression: make sure plain $$ work
-    let t = sqlparse::split(
+    let t = sqlparse_rs::split(
         "
     CREATE OR REPLACE FUNCTION testfunc1(integer) RETURNS integer AS $$
           ....
@@ -224,7 +224,7 @@ fn test_psql_quotation_marks() {
     assert_eq!(t.len(), 2);
 
     // make sure $SOMETHING$ works too
-    let t = sqlparse::split(
+    let t = sqlparse_rs::split(
         "
     CREATE OR REPLACE FUNCTION testfunc1(integer) RETURNS integer AS $PROC_1$
           ....
@@ -236,11 +236,11 @@ fn test_psql_quotation_marks() {
     assert_eq!(t.len(), 2);
 
     // operators are valid infront of dollar quoted strings
-    let t = sqlparse::split("UPDATE SET foo =$$bar;SELECT bar$$");
+    let t = sqlparse_rs::split("UPDATE SET foo =$$bar;SELECT bar$$");
     assert_eq!(t.len(), 1);
 
     // identifiers must be separated by whitespace
-    let t = sqlparse::split("UPDATE SET foo TO$$bar;SELECT bar$$");
+    let t = sqlparse_rs::split("UPDATE SET foo TO$$bar;SELECT bar$$");
     assert_eq!(t.len(), 2);
 }
 
@@ -535,7 +535,7 @@ fn test_non_ascii() {
     let test_non_ascii = "insert into test (id, name) values (1, 'тест');";
 
     let s = test_non_ascii;
-    let stmts = sqlparse::parse(s).unwrap();
+    let stmts = sqlparse_rs::parse(s).unwrap();
     assert_eq!(stmts.len(), 1);
     let statement = &stmts[0];
     assert_eq!(statement.to_string(), s);
@@ -547,7 +547,7 @@ fn test_non_ascii() {
     // &str, so decode the bytes first.
     let bytes = test_non_ascii.as_bytes().to_vec();
     let decoded = String::from_utf8(bytes).unwrap();
-    let stmts = sqlparse::parse(&decoded).unwrap();
+    let stmts = sqlparse_rs::parse(&decoded).unwrap();
     assert_eq!(stmts.len(), 1);
     let statement = &stmts[0];
     assert_eq!(statement.to_string(), test_non_ascii);
@@ -557,7 +557,7 @@ fn test_non_ascii() {
 #[test]
 fn test_get_real_name() {
     // issue 369
-    let stmts = sqlparse::parse("update a t set t.b=1").unwrap();
+    let stmts = sqlparse_rs::parse("update a t set t.b=1").unwrap();
     assert_eq!(stmts.len(), 1);
     assert_eq!(stmts[0].tokens()[2].get_real_name().as_deref(), Some("a"));
     assert_eq!(stmts[0].tokens()[2].get_alias().as_deref(), Some("t"));
@@ -587,13 +587,13 @@ fn test_get_real_name_multi_part_dotted() {
 #[test]
 fn test_from_subquery() {
     // issue 446
-    let stmts = sqlparse::parse("from(select 1)").unwrap();
+    let stmts = sqlparse_rs::parse("from(select 1)").unwrap();
     assert_eq!(stmts.len(), 1);
     assert_eq!(stmts[0].tokens().len(), 2);
     assert_eq!(stmts[0].tokens()[0].value(), "from");
     assert_eq!(stmts[0].tokens()[0].ttype(), Some(TokenType::Keyword));
 
-    let stmts = sqlparse::parse("from (select 1)").unwrap();
+    let stmts = sqlparse_rs::parse("from (select 1)").unwrap();
     assert_eq!(stmts.len(), 1);
     assert_eq!(stmts[0].tokens().len(), 3);
     assert_eq!(stmts[0].tokens()[0].value(), "from");
@@ -639,7 +639,7 @@ fn test_configurable_keywords() {
     // here a private custom lexer is used instead.
     let mut lx = Lexer::new();
     lx.add_keywords([("BACON", TokenType::NameBuiltin), ("SPAM", TokenType::Keyword), ("EGGS", TokenType::Keyword)]);
-    let st = sqlparse::parse_with(&lx, sql).unwrap().into_iter().next().unwrap();
+    let st = sqlparse_rs::parse_with(&lx, sql).unwrap().into_iter().next().unwrap();
 
     assert_eq!(
         non_ws(&st),
@@ -658,7 +658,7 @@ fn test_configurable_keywords() {
 
 #[test]
 fn test_regexp() {
-    let stmts = sqlparse::parse("column REGEXP '.+static.+'").unwrap();
+    let stmts = sqlparse_rs::parse("column REGEXP '.+static.+'").unwrap();
     assert_eq!(stmts.len(), 1);
     let t = stmts[0].tokens();
     assert_eq!(t[0].ttype(), Some(TokenType::Keyword));
@@ -673,7 +673,7 @@ fn test_regexp() {
 
 #[test]
 fn test_regexp_binary() {
-    let stmts = sqlparse::parse("column REGEXP BINARY '.+static.+'").unwrap();
+    let stmts = sqlparse_rs::parse("column REGEXP BINARY '.+static.+'").unwrap();
     assert_eq!(stmts.len(), 1);
     let t = stmts[0].tokens();
     assert_eq!(t[0].ttype(), Some(TokenType::Keyword));
@@ -701,7 +701,7 @@ fn test_configurable_regex() {
     lex.add_keywords(keywords::KEYWORDS_MSACCESS.iter().copied());
     lex.add_keywords(keywords::KEYWORDS.iter().copied());
 
-    let st = sqlparse::parse_with(&lex, "select * from foo zorder by bar;").unwrap().into_iter().next().unwrap();
+    let st = sqlparse_rs::parse_with(&lex, "select * from foo zorder by bar;").unwrap().into_iter().next().unwrap();
 
     assert_eq!(non_ws(&st)[4], (Some(TokenType::Keyword), "zorder by".to_string()));
 }
@@ -714,7 +714,7 @@ fn test_json_operators() {
         // "?", "?|", "?&",
         "||", "-", "#-",
     ] {
-        let p = sqlparse::parse(sql).unwrap();
+        let p = sqlparse_rs::parse(sql).unwrap();
         assert_eq!(p.len(), 1, "case {sql:?}");
         assert_eq!(p[0].tokens().len(), 1, "case {sql:?}");
         assert_eq!(p[0].tokens()[0].ttype(), Some(TokenType::Operator), "case {sql:?}");

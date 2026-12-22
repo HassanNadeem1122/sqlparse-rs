@@ -36,27 +36,49 @@ impl NodeId {
 pub enum Kind {
     /// A leaf (`sql.Token`).
     Token,
-    /// A plain group (`sql.TokenList`), produced by comment alignment.
+    /// A plain group (`sql.TokenList`). The aligned-indent filter builds one
+    /// around a statement; every other group also counts as a `TokenList`
+    /// for [`Node::is_instance`].
     TokenList,
+    /// One SQL statement, the root of a tree (Python `sql.Statement`).
     Statement,
+    /// A name, possibly dotted, aliased or typecast: `a.b AS c`, `x::int` (Python `sql.Identifier`).
     Identifier,
+    /// A comma-separated list: `a, b, c` (Python `sql.IdentifierList`).
     IdentifierList,
+    /// A typed literal: `DATE '2001-09-28'`, `INTERVAL '2 hours'` (Python `sql.TypedLiteral`).
     TypedLiteral,
+    /// `( ... )`, both parentheses included (Python `sql.Parenthesis`).
     Parenthesis,
+    /// `[ ... ]`, both brackets included (Python `sql.SquareBrackets`).
     SquareBrackets,
+    /// An assignment: `var := val;` (Python `sql.Assignment`).
     Assignment,
+    /// An `IF ... END IF` block (Python `sql.If`).
     If,
+    /// A `FOR ... END LOOP` or `FOREACH ... END LOOP` block (Python `sql.For`).
     For,
+    /// A comparison: `a = 1`, `name LIKE 'x%'` (Python `sql.Comparison`).
     Comparison,
+    /// A run of comment and line-break tokens that starts at a comment (Python `sql.Comment`).
     Comment,
+    /// A `WHERE` clause, up to the next clause keyword such as `GROUP BY` or `LIMIT` (Python `sql.Where`).
     Where,
+    /// An `OVER` clause: `OVER (PARTITION BY a)`, `OVER w` (Python `sql.Over`).
     Over,
+    /// A `HAVING` clause (Python `sql.Having`); the grouping engine never creates it.
     Having,
+    /// A `CASE ... END` expression (Python `sql.Case`).
     Case,
+    /// A function call such as `count(*)`, with its `OVER` clause if present (Python `sql.Function`).
     Function,
+    /// A `BEGIN ... END` block (Python `sql.Begin`).
     Begin,
+    /// An operator with its operands: `a + b` (Python `sql.Operation`).
     Operation,
+    /// A `VALUES` clause with its tuples: `VALUES (1, 2), (3, 4)` (Python `sql.Values`).
     Values,
+    /// A group of CLI commands (Python `sql.Command`); the grouping engine never creates it.
     Command,
 }
 
@@ -201,16 +223,6 @@ impl Tree {
     }
 
     #[inline]
-    pub(crate) fn kids(&self, id: NodeId) -> &[NodeId] {
-        &self.nodes[id.ix()].children
-    }
-
-    #[inline]
-    pub(crate) fn kids_mut(&mut self, id: NodeId) -> &mut Vec<NodeId> {
-        &mut self.nodes[id.ix()].children
-    }
-
-    #[inline]
     pub(crate) fn child(&self, id: NodeId, idx: usize) -> NodeId {
         self.nodes[id.ix()].children[idx]
     }
@@ -310,12 +322,6 @@ impl Tree {
         }
     }
 
-    /// `Token.match(ttype, None)` -- type only.
-    #[inline]
-    pub(crate) fn matches_type(&self, id: NodeId, t: TokenType) -> bool {
-        self.ttype(id) == Some(t)
-    }
-
     /// `Token.match(ttype, patterns, regex=True)`: any pattern found in
     /// `normalized` (case-insensitive for keywords).
     pub(crate) fn matches_regex(&self, id: NodeId, t: TokenType, patterns: &[&regex::Regex]) -> bool {
@@ -352,7 +358,9 @@ impl Tree {
     /// Insert `token` at `idx` in `parent`'s children and set its parent.
     pub(crate) fn insert_at(&mut self, parent: NodeId, idx: usize, token: NodeId) {
         self.n_mut(token).parent = Some(parent);
-        self.kids_mut(parent).insert(idx, token);
+        // Like Python's list.insert, an index past the end appends.
+        let idx = idx.min(self.len(parent));
+        self.children_mut(parent).insert(idx, token);
     }
 
     /// Position of `child` among `parent`'s children (identity lookup).
@@ -362,28 +370,24 @@ impl Tree {
     /// If `child` is not a direct child of `parent` (Python raises
     /// `ValueError`).
     pub fn token_index(&self, parent: NodeId, child: NodeId) -> usize {
-        self.token_index_from(parent, child, 0)
-    }
-
-    pub(crate) fn token_index_from(&self, parent: NodeId, child: NodeId, start: usize) -> usize {
-        start + self.kids(parent)[start..].iter().position(|&c| c == child).expect("token is not a child of this list")
+        self.children(parent).iter().position(|&c| c == child).expect("token is not a child of this list")
     }
 
     // -- TokenList navigation -------------------------------------------
 
-    /// `_token_matching(funcs, start, end, reverse)`.
+    /// `_token_matching(funcs, start, reverse)`.
     pub(crate) fn token_matching_by(
         &self,
         list: NodeId,
         start: usize,
-        end: Option<usize>,
         reverse: bool,
         mut f: impl FnMut(&Tree, NodeId) -> bool,
     ) -> Option<(usize, NodeId)> {
-        let kids = self.kids(list);
+        let kids = self.children(list);
         if reverse {
-            // range(start - 2, -1, -1)
-            let mut i = start as isize - 2;
+            // range(start - 2, -1, -1), starting no further right than the
+            // last child (Python raises IndexError past the end).
+            let mut i = (start as isize - 2).min(kids.len() as isize - 1);
             while i >= 0 {
                 let id = kids[i as usize];
                 if f(self, id) {
@@ -393,8 +397,7 @@ impl Tree {
             }
             None
         } else {
-            let end = end.unwrap_or(kids.len()).min(kids.len());
-            (start..end).map(|i| (i, kids[i])).find(|&(_, id)| f(self, id))
+            (start..kids.len()).map(|i| (i, kids[i])).find(|&(_, id)| f(self, id))
         }
     }
 
@@ -418,7 +421,7 @@ impl Tree {
         f: impl FnMut(&Tree, NodeId) -> bool,
     ) -> Option<(usize, NodeId)> {
         let start = idx.map_or(0, |i| i + 1);
-        self.token_matching_by(list, start, None, false, f)
+        self.token_matching_by(list, start, false, f)
     }
 
     fn skip_matcher(skip_ws: bool, skip_cm: bool) -> impl Fn(&Tree, NodeId) -> bool {
@@ -436,7 +439,7 @@ impl Tree {
         skip_cm: bool,
     ) -> Option<(usize, NodeId)> {
         let idx = idx?;
-        self.token_matching_by(list, idx + 1, None, false, Tree::skip_matcher(skip_ws, skip_cm))
+        self.token_matching_by(list, idx + 1, false, Tree::skip_matcher(skip_ws, skip_cm))
     }
 
     /// `token_prev(idx, skip_ws, skip_cm)`.
@@ -448,12 +451,12 @@ impl Tree {
         skip_cm: bool,
     ) -> Option<(usize, NodeId)> {
         let idx = idx?;
-        self.token_matching_by(list, idx + 1, None, true, Tree::skip_matcher(skip_ws, skip_cm))
+        self.token_matching_by(list, idx + 1, true, Tree::skip_matcher(skip_ws, skip_cm))
     }
 
     /// `token_first(skip_ws, skip_cm)`.
     pub fn token_first(&self, list: NodeId, skip_ws: bool, skip_cm: bool) -> Option<NodeId> {
-        self.token_matching_by(list, 0, None, false, Tree::skip_matcher(skip_ws, skip_cm)).map(|x| x.1)
+        self.token_matching_by(list, 0, false, Tree::skip_matcher(skip_ws, skip_cm)).map(|x| x.1)
     }
 
     /// `token_not_matching(funcs, idx)`: index and id of the first child at
@@ -465,17 +468,21 @@ impl Tree {
         idx: usize,
         mut f: impl FnMut(&Tree, NodeId) -> bool,
     ) -> Option<(usize, NodeId)> {
-        self.token_matching_by(list, idx, None, false, |t, id| !f(t, id))
+        self.token_matching_by(list, idx, false, |t, id| !f(t, id))
     }
 
     /// `token_matching(funcs, idx)`: the first child at or after `idx` that
     /// satisfies `f`. Unlike [`Tree::token_next_by`], the search includes
     /// `idx` itself; like Python, only the token is returned.
     pub fn token_matching(&self, list: NodeId, idx: usize, f: impl FnMut(&Tree, NodeId) -> bool) -> Option<NodeId> {
-        self.token_matching_by(list, idx, None, false, f).map(|x| x.1)
+        self.token_matching_by(list, idx, false, f).map(|x| x.1)
     }
 
     /// `group_tokens(grp_cls, start, end, include_end, extend)`.
+    ///
+    /// # Panics
+    ///
+    /// If `start` is not a valid child index of `list`.
     pub fn group_tokens(
         &mut self,
         list: NodeId,
@@ -488,7 +495,7 @@ impl Tree {
         let first = self.child(list, start);
         let end_idx = (end + include_end as usize).min(self.len(list));
         if extend && self.is_instance(first, kind) {
-            let sub: Vec<NodeId> = self.kids_mut(list).drain(start + 1..end_idx.max(start + 1)).collect();
+            let sub: Vec<NodeId> = self.children_mut(list).drain(start + 1..end_idx.max(start + 1)).collect();
             let mut add = String::new();
             for &t in &sub {
                 add.push_str(self.value(t));
@@ -501,12 +508,20 @@ impl Tree {
                 }
                 g.value.push_str(&add);
             }
-            self.kids_mut(first).extend(sub);
+            self.children_mut(first).extend(sub);
             first
         } else {
-            let sub: Vec<NodeId> = self.kids_mut(list).drain(start..end_idx.max(start)).collect();
+            let end_idx = end_idx.max(start);
+            let sub = self.children(list)[start..end_idx].to_vec();
             let grp = self.new_group(kind, sub);
-            self.kids_mut(list).insert(start, grp);
+            // Put the group where its tokens were, moving the tail once at
+            // most (and not at all when one token becomes one group).
+            let children = self.children_mut(list);
+            if end_idx == start + 1 {
+                children[start] = grp;
+            } else {
+                children.splice(start..end_idx, std::iter::once(grp));
+            }
             self.n_mut(grp).parent = Some(list);
             grp
         }
@@ -522,7 +537,7 @@ impl Tree {
         match self.token_next(list, Some(idx), skip_ws, false) {
             None => {
                 self.n_mut(token).parent = Some(list);
-                self.kids_mut(list).push(token);
+                self.children_mut(list).push(token);
             }
             Some((nidx, _)) => self.insert_at(list, nidx, token),
         }
@@ -530,7 +545,7 @@ impl Tree {
 
     /// Groups among the children (`get_sublists()`), snapshot.
     pub fn sublists(&self, list: NodeId) -> Vec<NodeId> {
-        self.kids(list).iter().copied().filter(|&c| self.is_group(c)).collect()
+        self.children(list).iter().copied().filter(|&c| self.is_group(c)).collect()
     }
 
     /// `within(group_cls)`.
@@ -573,7 +588,7 @@ impl Iterator for Flatten<'_> {
         }
         while let Some(top) = self.stack.last_mut() {
             let (id, pos) = *top;
-            let kids = self.tree.kids(id);
+            let kids = self.tree.children(id);
             if pos >= kids.len() {
                 self.stack.pop();
                 continue;
@@ -695,18 +710,22 @@ impl<'a> Node<'a> {
         self.tree.normalized(self.id)
     }
 
+    /// True for a group, false for a leaf token (Python `is_group`).
     pub fn is_group(&self) -> bool {
         self.tree.is_group(self.id)
     }
 
+    /// True for a leaf created with a `Keyword` type or subtype (Python `is_keyword`).
     pub fn is_keyword(&self) -> bool {
         self.tree.n(self.id).is_keyword
     }
 
+    /// True for a leaf created with a whitespace or newline type (Python `is_whitespace`).
     pub fn is_whitespace(&self) -> bool {
         self.tree.n(self.id).is_whitespace
     }
 
+    /// True for a leaf created with the `Newline` type (Python `is_newline`).
     pub fn is_newline(&self) -> bool {
         self.tree.n(self.id).is_newline
     }
@@ -716,13 +735,14 @@ impl<'a> Node<'a> {
         self.tree.is_instance(self.id, kind)
     }
 
+    /// The group this node is a child of, if any (Python `parent`).
     pub fn parent(&self) -> Option<Node<'a>> {
         self.tree.n(self.id).parent.map(|p| self.wrap(p))
     }
 
     /// Direct children (empty for leaves).
     pub fn tokens(&self) -> Vec<Node<'a>> {
-        self.tree.kids(self.id).iter().map(|&c| self.wrap(c)).collect()
+        self.tree.children(self.id).iter().map(|&c| self.wrap(c)).collect()
     }
 
     /// Number of direct children.
@@ -730,13 +750,14 @@ impl<'a> Node<'a> {
         self.tree.len(self.id)
     }
 
+    /// True if the node has no direct children.
     pub fn is_empty(&self) -> bool {
         self.len() == 0
     }
 
     /// Child at `idx`; negative indexes count from the end like Python.
     pub fn get(&self, idx: isize) -> Option<Node<'a>> {
-        let kids = self.tree.kids(self.id);
+        let kids = self.tree.children(self.id);
         let i = if idx < 0 { kids.len() as isize + idx } else { idx };
         if i < 0 {
             return None;
@@ -758,7 +779,7 @@ impl<'a> Node<'a> {
     /// `Token.match(ttype, values)`; an empty `values` checks the type only.
     pub fn match_(&self, ttype: TokenType, values: &[&str]) -> bool {
         if values.is_empty() {
-            return self.tree.matches_type(self.id, ttype);
+            return self.tree.tt_is(self.id, ttype);
         }
         self.tree.matches(self.id, ttype, values)
     }
@@ -769,12 +790,20 @@ impl<'a> Node<'a> {
     /// Like Python, patterns are compiled lazily: a type mismatch returns
     /// `Ok(false)` without compiling anything, and an invalid pattern is an
     /// error only if it is reached before a match.
-    pub fn match_regex(&self, ttype: TokenType, patterns: &[&str]) -> Result<bool, regex::Error> {
+    ///
+    /// # Errors
+    ///
+    /// [`SqlParseError::InvalidPattern`](crate::SqlParseError) for a pattern
+    /// that does not compile (Python raises `re.error`).
+    pub fn match_regex(&self, ttype: TokenType, patterns: &[&str]) -> crate::Result<bool> {
         if self.ttype() != Some(ttype) {
             return Ok(false);
         }
         for p in patterns {
-            let re = regex::RegexBuilder::new(p).case_insensitive(self.is_keyword()).build()?;
+            let re = regex::RegexBuilder::new(p)
+                .case_insensitive(self.is_keyword())
+                .build()
+                .map_err(|e| crate::SqlParseError::InvalidPattern(e.to_string()))?;
             if re.is_match(self.normalized()) {
                 return Ok(true);
             }
@@ -845,9 +874,11 @@ impl<'a> Node<'a> {
         self.tree.next_by(self.id, None, |t, id| t.tt_in(id, ttype)).map(|(i, c)| (i, self.wrap(c)))
     }
 
-    /// `token_next_by(m=(ttype, values))` from the start.
+    /// `token_next_by(m=(ttype, values))` from the start. As with
+    /// [`Node::match_`], an empty `values` matches on type alone.
     pub fn token_next_by_match(&self, ttype: TokenType, values: &[&str]) -> Option<(usize, Node<'a>)> {
-        self.tree.next_by(self.id, None, |t, id| t.matches(id, ttype, values)).map(|(i, c)| (i, self.wrap(c)))
+        let tree = self.tree;
+        tree.next_by(self.id, None, |_, id| Node { tree, id }.match_(ttype, values)).map(|(i, c)| (i, self.wrap(c)))
     }
 
     /// Index of `child` in this list.
@@ -880,7 +911,7 @@ impl<'a> Node<'a> {
             return None;
         }
         let dot_idx =
-            self.tree.kids(self.id).iter().rposition(|&c| self.tree.matches(c, TokenType::Punctuation, &["."]));
+            self.tree.children(self.id).iter().rposition(|&c| self.tree.matches(c, TokenType::Punctuation, &["."]));
         self.get_first_name(dot_idx, false, false, true)
     }
 
@@ -922,7 +953,7 @@ impl<'a> Node<'a> {
     }
 
     fn get_first_name(&self, idx: Option<usize>, reverse: bool, keywords: bool, real_name: bool) -> Option<String> {
-        let kids = self.tree.kids(self.id);
+        let kids = self.tree.children(self.id);
         let slice: &[NodeId] = match idx {
             Some(i) if i > 0 => kids.get(i..).unwrap_or(&[]),
             _ => kids,
@@ -1139,7 +1170,7 @@ pub(crate) fn get_cases(t: &Tree, case: NodeId, skip_ws: bool) -> Vec<(Option<Ve
     }
     let mut ret: Vec<(Option<Vec<NodeId>>, Vec<NodeId>)> = Vec::new();
     let mut mode = Mode::Condition;
-    for &tok in t.kids(case) {
+    for &tok in t.children(case) {
         if t.matches(tok, TokenType::Keyword, &["CASE"]) || (skip_ws && t.tt_in(tok, TokenType::Whitespace)) {
             continue;
         } else if t.matches(tok, TokenType::Keyword, &["WHEN"]) {
@@ -1158,8 +1189,8 @@ pub(crate) fn get_cases(t: &Tree, case: NodeId, skip_ws: bool) -> Vec<(Option<Ve
         }
         match mode {
             Mode::Condition => {
-                // Python appends to `ret[-1][0]`, which is None after an
-                // ELSE and would raise; keep going instead.
+                // The last entry always has a condition list here: only
+                // WHEN and the first token select this mode, and both push one.
                 if let Some(c) = ret.last_mut().and_then(|r| r.0.as_mut()) {
                     c.push(tok);
                 }

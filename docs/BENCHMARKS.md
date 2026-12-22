@@ -1,65 +1,67 @@
 # Benchmark results
 
-Python sqlparse 0.6.1 on Python 3.12.10 against this port, on an Intel i7-1185G7 laptop running Windows 11 on battery. Times are medians of 5 passes. Speedup is the median of the 5 paired ratios, so it can differ a little from the ratio of the two times. Range is the lowest and highest ratio; one of the passes hit a slow spell for Python, which is where the high ends come from. An asterisk means both implementations reject the input with the same error.
+Python sqlparse 0.6.1 on Python 3.12.10 against this port (commit `03c18bf`, rustc 1.100.1), on an 11th Gen Intel Core i7-1185G7 @ 3.00GHz laptop running Windows 11 on mains power.
 
-The `dump_4000.sql` speedups are probably too high. The [case study](CASE_STUDY.md#method) explains why, and describes the method.
+Each pass takes a Python sample and then a Rust sample of the same length. Times are medians of 5 passes. Speedup is the median of the 5 paired ratios, so it can differ from the ratio of the two median times shown beside it; [bench_results.json](bench_results.json) holds every sample if you want to compute it another way. Range is the lowest and highest of the 5 ratios. An asterisk means both implementations reject the input with the same error.
+
+The [case study](CASE_STUDY.md#method) describes the method and how it changed.
 
 | Input | Chars | Operation | Python | Rust | Speedup | Range |
 |---|---:|---|---:|---:|---:|---:|
-| `small.sql` | 68 | tokenize | 536 µs | 8 µs | 69x | 60-172x |
-| `small.sql` | 68 | split | 871 µs | 21 µs | 35x | 33-108x |
-| `small.sql` | 68 | parse | 2.4 ms | 61 µs | 38x | 27-91x |
-| `small.sql` | 68 | format | 843 µs | 23 µs | 34x | 24-100x |
-| `small.sql` | 68 | format_reindent | 3.6 ms | 71 µs | 41x | 36-110x |
-| `dos_parens.sql` | 2,008 | tokenize | 53.8 ms | 311 µs | 170x | 130-499x |
-| `dos_parens.sql` | 2,008 | split | 65.6 ms | 991 µs | 63x | 26-180x |
-| `dos_parens.sql` | 2,008 | parse * | 84.3 ms | 4.9 ms | 17x | 17-65x |
-| `dos_parens.sql` | 2,008 | format | 69.2 ms | 1.0 ms | 67x | 52-170x |
-| `dos_parens.sql` | 2,008 | format_reindent * | 89.1 ms | 5.3 ms | 17x | 13-51x |
-| `procedure.sql` | 3,065 | tokenize | 753 µs | 14 µs | 60x | 52-153x |
-| `procedure.sql` | 3,065 | split | 1.1 ms | 30 µs | 30x | 29-95x |
-| `procedure.sql` | 3,065 | parse | 2.2 ms | 56 µs | 40x | 33-100x |
-| `procedure.sql` | 3,065 | format | 1.3 ms | 32 µs | 33x | 28-97x |
-| `procedure.sql` | 3,065 | format_reindent | 3.1 ms | 80 µs | 38x | 25-95x |
-| `huge_select.sql` | 9,434 | tokenize | 57.6 ms | 949 µs | 66x | 49-166x |
-| `huge_select.sql` | 9,434 | split | 87.6 ms | 3.4 ms | 27x | 26-70x |
-| `huge_select.sql` | 9,434 | parse | 250.8 ms | 6.8 ms | 33x | 30-99x |
-| `huge_select.sql` | 9,434 | format | 91.5 ms | 3.1 ms | 24x | 23-68x |
-| `huge_select.sql` | 9,434 | format_reindent | 324.2 ms | 9.5 ms | 30x | 23-92x |
-| `dos_tuples.sql` | 12,385 | tokenize | 151.0 ms | 1.1 ms | 135x | 114-357x |
-| `dos_tuples.sql` | 12,385 | split | 213.2 ms | 4.5 ms | 45x | 40-158x |
-| `dos_tuples.sql` | 12,385 | parse | 534.2 ms | 11.4 ms | 47x | 40-129x |
-| `dos_tuples.sql` | 12,385 | format | 191.7 ms | 3.7 ms | 47x | 31-136x |
-| `dos_tuples.sql` | 12,385 | format_reindent | 743.0 ms | 75.4 ms | 9x | 9-31x |
-| `dos_case.sql` | 13,905 | tokenize | 77.3 ms | 1.1 ms | 68x | 62-189x |
-| `dos_case.sql` | 13,905 | split | 111.7 ms | 4.0 ms | 27x | 19-81x |
-| `dos_case.sql` | 13,905 | parse * | 170.2 ms | 10.7 ms | 15x | 13-43x |
-| `dos_case.sql` | 13,905 | format | 132.4 ms | 4.8 ms | 26x | 20-71x |
-| `dos_case.sql` | 13,905 | format_reindent * | 163.1 ms | 9.7 ms | 16x | 10-53x |
-| `dos_quotes.sql` | 40,000 | tokenize | 13.0 ms | 63 µs | 207x | 183-344x |
-| `dos_quotes.sql` | 40,000 | split | 12.7 ms | 268 µs | 47x | 37-94x |
-| `dos_quotes.sql` | 40,000 | parse | 12.2 ms | 242 µs | 50x | 45-161x |
-| `dos_quotes.sql` | 40,000 | format | 50.1 ms | 430 µs | 118x | 92-206x |
-| `dos_quotes.sql` | 40,000 | format_reindent | 43.1 ms | 540 µs | 80x | 58-177x |
-| `dump_500.sql` | 69,531 | tokenize | 467.3 ms | 6.3 ms | 74x | 55-173x |
-| `dump_500.sql` | 69,531 | split | 552.8 ms | 15.8 ms | 34x | 32-97x |
-| `dump_500.sql` | 69,531 | parse | 1.59 s | 42.3 ms | 36x | 32-105x |
-| `dump_500.sql` | 69,531 | format | 460.7 ms | 11.5 ms | 37x | 33-84x |
-| `dump_500.sql` | 69,531 | format_reindent | 1.63 s | 43.2 ms | 43x | 31-94x |
-| `analytics.sql` | 123,571 | tokenize | 802.3 ms | 14.2 ms | 56x | 49-153x |
-| `analytics.sql` | 123,571 | split | 1.15 s | 32.1 ms | 31x | 28-82x |
-| `analytics.sql` | 123,571 | parse | 3.75 s | 97.4 ms | 33x | 28-78x |
-| `analytics.sql` | 123,571 | format | 1.14 s | 33.2 ms | 30x | 27-88x |
-| `analytics.sql` | 123,571 | format_reindent | 5.43 s | 116.3 ms | 40x | 25-91x |
-| `dos_wide.sql` | 138,907 | tokenize | 982.7 ms | 14.6 ms | 63x | 61-170x |
-| `dos_wide.sql` | 138,907 | split | 1.16 s | 30.2 ms | 38x | 36-93x |
-| `dos_wide.sql` | 138,907 | parse * | 1.17 s | 27.3 ms | 41x | 34-121x |
-| `dos_wide.sql` | 138,907 | format | 1.14 s | 30.6 ms | 37x | 32-109x |
-| `dos_wide.sql` | 138,907 | format_reindent * | 1.20 s | 27.1 ms | 43x | 35-109x |
-| `dump_4000.sql` | 563,173 | tokenize | 3.91 s | 49.9 ms | 74x | 65-209x |
-| `dump_4000.sql` | 563,173 | split | 6.38 s | 124.5 ms | 50x | 34-89x |
-| `dump_4000.sql` | 563,173 | parse | 20.80 s | 339.1 ms | 60x | 36-101x |
-| `dump_4000.sql` | 563,173 | format | 6.20 s | 125.4 ms | 53x | 34-95x |
-| `dump_4000.sql` | 563,173 | format_reindent | 24.52 s | 355.9 ms | 63x | 52-100x |
+| `small.sql` | 68 | tokenize | 340 µs | 7 µs | 52x | 38-65x |
+| `small.sql` | 68 | split | 541 µs | 15 µs | 36x | 32-42x |
+| `small.sql` | 68 | parse | 1.4 ms | 36 µs | 39x | 35-46x |
+| `small.sql` | 68 | format | 487 µs | 15 µs | 33x | 32-39x |
+| `small.sql` | 68 | format_reindent | 1.7 ms | 52 µs | 38x | 32-41x |
+| `dos_parens.sql` | 2,008 | tokenize | 29.8 ms | 358 µs | 85x | 74-102x |
+| `dos_parens.sql` | 2,008 | split | 38.6 ms | 673 µs | 51x | 43-64x |
+| `dos_parens.sql` | 2,008 | parse * | 55.7 ms | 3.9 ms | 15x | 11-20x |
+| `dos_parens.sql` | 2,008 | format | 39.5 ms | 694 µs | 55x | 48-70x |
+| `dos_parens.sql` | 2,008 | format_reindent * | 48.9 ms | 3.3 ms | 15x | 11-17x |
+| `procedure.sql` | 3,065 | tokenize | 477 µs | 10 µs | 51x | 44-54x |
+| `procedure.sql` | 3,065 | split | 693 µs | 18 µs | 36x | 29-40x |
+| `procedure.sql` | 3,065 | parse | 1.4 ms | 33 µs | 43x | 41-49x |
+| `procedure.sql` | 3,065 | format | 721 µs | 23 µs | 32x | 27-38x |
+| `procedure.sql` | 3,065 | format_reindent | 1.7 ms | 47 µs | 41x | 34-42x |
+| `huge_select.sql` | 9,434 | tokenize | 36.5 ms | 698 µs | 51x | 44-56x |
+| `huge_select.sql` | 9,434 | split | 48.7 ms | 2.0 ms | 28x | 22-29x |
+| `huge_select.sql` | 9,434 | parse | 133.2 ms | 3.8 ms | 33x | 27-39x |
+| `huge_select.sql` | 9,434 | format | 53.5 ms | 2.1 ms | 28x | 21-31x |
+| `huge_select.sql` | 9,434 | format_reindent | 195.3 ms | 6.5 ms | 30x | 26-31x |
+| `dos_tuples.sql` | 12,385 | tokenize | 104.0 ms | 1.2 ms | 74x | 69-96x |
+| `dos_tuples.sql` | 12,385 | split | 108.6 ms | 2.4 ms | 46x | 38-53x |
+| `dos_tuples.sql` | 12,385 | parse | 325.5 ms | 6.5 ms | 47x | 41-57x |
+| `dos_tuples.sql` | 12,385 | format | 99.4 ms | 2.5 ms | 40x | 39-44x |
+| `dos_tuples.sql` | 12,385 | format_reindent | 483.4 ms | 48.6 ms | 9x | 7-12x |
+| `dos_case.sql` | 13,905 | tokenize | 52.1 ms | 953 µs | 54x | 47-71x |
+| `dos_case.sql` | 13,905 | split | 65.1 ms | 2.9 ms | 24x | 22-27x |
+| `dos_case.sql` | 13,905 | parse * | 99.7 ms | 7.2 ms | 14x | 12-23x |
+| `dos_case.sql` | 13,905 | format | 73.8 ms | 2.8 ms | 25x | 15-26x |
+| `dos_case.sql` | 13,905 | format_reindent * | 99.4 ms | 6.8 ms | 13x | 12-15x |
+| `dos_quotes.sql` | 40,000 | tokenize | 8.2 ms | 38 µs | 237x | 214-280x |
+| `dos_quotes.sql` | 40,000 | split | 8.1 ms | 133 µs | 68x | 51-89x |
+| `dos_quotes.sql` | 40,000 | parse | 8.5 ms | 101 µs | 76x | 65-99x |
+| `dos_quotes.sql` | 40,000 | format | 27.2 ms | 281 µs | 95x | 92-99x |
+| `dos_quotes.sql` | 40,000 | format_reindent | 28.8 ms | 347 µs | 83x | 73-97x |
+| `dump_500.sql` | 69,531 | tokenize | 219.0 ms | 4.0 ms | 54x | 51-57x |
+| `dump_500.sql` | 69,531 | split | 284.1 ms | 8.8 ms | 34x | 26-40x |
+| `dump_500.sql` | 69,531 | parse | 850.8 ms | 23.5 ms | 35x | 32-41x |
+| `dump_500.sql` | 69,531 | format | 301.7 ms | 7.9 ms | 38x | 32-43x |
+| `dump_500.sql` | 69,531 | format_reindent | 973.2 ms | 28.1 ms | 35x | 29-39x |
+| `analytics.sql` | 123,571 | tokenize | 447.0 ms | 9.4 ms | 49x | 38-54x |
+| `analytics.sql` | 123,571 | split | 595.0 ms | 19.1 ms | 32x | 29-36x |
+| `analytics.sql` | 123,571 | parse | 1.92 s | 63.5 ms | 27x | 24-31x |
+| `analytics.sql` | 123,571 | format | 656.6 ms | 18.7 ms | 35x | 32-37x |
+| `analytics.sql` | 123,571 | format_reindent | 2.33 s | 80.5 ms | 30x | 27-31x |
+| `dos_wide.sql` | 138,907 | tokenize | 533.0 ms | 9.8 ms | 51x | 49-54x |
+| `dos_wide.sql` | 138,907 | split | 624.6 ms | 19.8 ms | 35x | 29-43x |
+| `dos_wide.sql` | 138,907 | parse * | 699.1 ms | 17.1 ms | 38x | 35-41x |
+| `dos_wide.sql` | 138,907 | format | 636.6 ms | 17.9 ms | 37x | 31-42x |
+| `dos_wide.sql` | 138,907 | format_reindent * | 665.1 ms | 17.6 ms | 37x | 35-50x |
+| `dump_4000.sql` | 563,173 | tokenize | 1.82 s | 35.7 ms | 54x | 45-55x |
+| `dump_4000.sql` | 563,173 | split | 2.54 s | 66.9 ms | 41x | 31-42x |
+| `dump_4000.sql` | 563,173 | parse | 9.60 s | 210.6 ms | 49x | 43-57x |
+| `dump_4000.sql` | 563,173 | format | 2.58 s | 68.6 ms | 38x | 37-54x |
+| `dump_4000.sql` | 563,173 | format_reindent | 12.55 s | 224.9 ms | 56x | 49-56x |
 
-Raw data: [bench_results.json](bench_results.json). To regenerate, see [Reproducing the checks](../README.md#reproducing-the-checks).
+To regenerate, see [Reproducing the checks](../README.md#reproducing-the-checks).

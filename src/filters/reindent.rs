@@ -47,13 +47,21 @@ pub struct ReindentFilter {
 /// Settings for [`ReindentFilter`].
 #[derive(Clone, Debug)]
 pub struct ReindentOptions {
+    /// Number of `chr` characters per indent level. Default 2.
     pub width: usize,
+    /// Indent character, a space or a tab. Default space.
     pub chr: char,
+    /// Column limit for wrapping comma-separated lists. Default 0: every item on its own line.
     pub wrap_after: usize,
+    /// Line break to insert. Default `"\n"`.
     pub n: String,
+    /// Start list lines with the comma instead of ending them with it. Default `false`.
     pub comma_first: bool,
+    /// Start one indent level in, which indents every line after the first of a statement. Default `false`.
     pub indent_after_first: bool,
+    /// Indent columns by `width` instead of the length of the preceding keyword. Default `false`.
     pub indent_columns: bool,
+    /// Do not break `CASE` expressions before `WHEN`, `ELSE` and `END`. Default `false`.
     pub compact: bool,
 }
 
@@ -73,6 +81,7 @@ impl Default for ReindentOptions {
 }
 
 impl ReindentFilter {
+    /// Create the filter from its options (Python `ReindentFilter(...)`).
     pub fn new(o: ReindentOptions) -> ReindentFilter {
         ReindentFilter {
             n: o.n,
@@ -102,11 +111,11 @@ impl ReindentFilter {
         let mut node = token;
         while Some(node) != self.curr_stmt {
             let Some(parent) = t.parent(node) else { break };
-            let Some(pos) = t.kids(parent).iter().position(|&c| c == node) else { break };
-            let mut stack: Vec<NodeId> = t.kids(parent)[..pos].to_vec();
+            let Some(pos) = t.children(parent).iter().position(|&c| c == node) else { break };
+            let mut stack: Vec<NodeId> = t.children(parent)[..pos].to_vec();
             while let Some(prev) = stack.pop() {
                 if t.is_group(prev) {
-                    stack.extend_from_slice(t.kids(prev));
+                    stack.extend_from_slice(t.children(prev));
                     continue;
                 }
                 let value = t.value(prev);
@@ -149,19 +158,9 @@ impl ReindentFilter {
     }
 
     fn next_token(&self, t: &Tree, list: NodeId, idx: Option<usize>) -> Option<(usize, NodeId)> {
-        let found = t.next_by(list, idx, |t, id| t.matches_regex_set(id, T::Keyword, &SPLIT_WORDS));
-        if let Some((tidx, tok)) = found {
-            if t.normalized(tok) == "BETWEEN" {
-                let found = self.next_token(t, list, Some(tidx));
-                if let Some((tidx2, tok2)) = found {
-                    if t.normalized(tok2) == "AND" {
-                        return self.next_token(t, list, Some(tidx2));
-                    }
-                }
-                return found;
-            }
-        }
-        found
+        super::next_split_token(t, idx, |from| {
+            t.next_by(list, from, |t, id| t.matches_regex_set(id, T::Keyword, &SPLIT_WORDS))
+        })
     }
 
     fn split_kwds(&self, t: &mut Tree, list: NodeId) {
@@ -174,7 +173,7 @@ impl ReindentFilter {
             };
             if let Some((pidx, p)) = prev {
                 if t.is_ws(p) {
-                    t.kids_mut(list).remove(pidx);
+                    t.children_mut(list).remove(pidx);
                     tidx -= 1;
                 }
             }
@@ -194,7 +193,7 @@ impl ReindentFilter {
             let prev = t.token_prev(list, Some(tidx), false, false);
             if let Some((pidx, p)) = prev {
                 if t.is_ws(p) {
-                    t.kids_mut(list).remove(pidx);
+                    t.children_mut(list).remove(pidx);
                     tidx -= 1;
                 }
                 let nl = self.nl(t, 0);
@@ -239,7 +238,7 @@ impl ReindentFilter {
         if is_dml_ddl {
             let nl = self.nl(t, 0);
             // `tlist.tokens.insert(0, ...)`: parent not set.
-            t.kids_mut(list).insert(0, nl);
+            t.children_mut(list).insert(0, nl);
         }
         let off = self.get_offset(t, first) + 1;
         self.offset += off;
@@ -249,15 +248,19 @@ impl ReindentFilter {
     }
 
     fn process_function(&mut self, t: &mut Tree, list: NodeId) {
-        if let Some(&first) = t.kids(list).first() {
+        if let Some(&first) = t.children(list).first() {
             self.last_func_value = Some(t.value(first).to_string());
         }
         self.process_default(t, list, true);
     }
 
     fn process_identifierlist(&mut self, t: &mut Tree, list: NodeId) {
-        let mut identifiers: Vec<NodeId> =
-            t.kids(list).iter().copied().filter(|&c| !(t.is_ws(c) || t.matches(c, T::Punctuation, &[","]))).collect();
+        let mut identifiers: Vec<NodeId> = t
+            .children(list)
+            .iter()
+            .copied()
+            .filter(|&c| !(t.is_ws(c) || t.matches(c, T::Punctuation, &[","])))
+            .collect();
         if identifiers.is_empty() {
             return self.process_default(t, list, true);
         }
@@ -442,7 +445,7 @@ impl ReindentFilter {
         if let Some(ends_nl) = self.last_stmt_ends_nl {
             let nl = if ends_nl { "\n" } else { "\n\n" };
             let tok = stmt.tree.new_token(T::Whitespace, nl);
-            stmt.tree.kids_mut(root).insert(0, tok);
+            stmt.tree.children_mut(root).insert(0, tok);
         }
     }
 }

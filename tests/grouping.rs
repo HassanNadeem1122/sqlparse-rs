@@ -1,9 +1,9 @@
 //! Port of python-sqlparse `tests/test_grouping.py`.
 
-use sqlparse::{Kind, Statement, TokenType};
+use sqlparse_rs::{Kind, Statement, TokenType};
 
 fn parse1(s: &str) -> Statement {
-    sqlparse::parse(s).unwrap().into_iter().next().unwrap()
+    sqlparse_rs::parse(s).unwrap().into_iter().next().unwrap()
 }
 
 #[test]
@@ -649,7 +649,7 @@ fn test_like_and_ilike_comparison() {
         // group kind + regex on its value
         K(Kind, &'static str),
     }
-    fn validate_where_clause(where_clause: sqlparse::Node<'_>, expected_tokens: &[Exp]) {
+    fn validate_where_clause(where_clause: sqlparse_rs::Node<'_>, expected_tokens: &[Exp]) {
         assert_eq!(where_clause.tokens().len(), expected_tokens.len());
         for (where_token, expected) in where_clause.tokens().into_iter().zip(expected_tokens) {
             if where_token.ttype().is_some() {
@@ -675,7 +675,7 @@ fn test_like_and_ilike_comparison() {
         }
     }
 
-    let stmts = sqlparse::parse("select * from mytable where mytable.mycolumn LIKE 'expr%' limit 5;").unwrap();
+    let stmts = sqlparse_rs::parse("select * from mytable where mytable.mycolumn LIKE 'expr%' limit 5;").unwrap();
     assert_eq!(stmts.len(), 1);
     let wheres: Vec<_> = stmts[0].tokens().into_iter().filter(|t| t.is_instance(Kind::Where)).collect();
     assert_eq!(wheres.len(), 1);
@@ -690,7 +690,7 @@ fn test_like_and_ilike_comparison() {
     );
 
     let stmts =
-        sqlparse::parse("select * from mytable where mycolumn NOT ILIKE '-expr' group by othercolumn;").unwrap();
+        sqlparse_rs::parse("select * from mytable where mycolumn NOT ILIKE '-expr' group by othercolumn;").unwrap();
     assert_eq!(stmts.len(), 1);
     let wheres: Vec<_> = stmts[0].tokens().into_iter().filter(|t| t.is_instance(Kind::Where)).collect();
     assert_eq!(wheres.len(), 1);

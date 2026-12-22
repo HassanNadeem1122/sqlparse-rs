@@ -5,13 +5,15 @@ Exits non-zero on any mismatch, except inputs where Python itself crashed
 (recorded as "CRASH: ..."), which are reported separately.
 """
 import json
+import os
 import sys
 
 corpus = json.load(open(sys.argv[1], encoding='utf-8'))
 exp = [json.loads(line) for line in open(sys.argv[2], encoding='utf-8')]
 act = [json.loads(line) for line in open(sys.argv[3], encoding='utf-8')]
 show = int(sys.argv[sys.argv.index('--show') + 1]) if '--show' in sys.argv else 3
-options = json.load(open(__file__.replace('compare.py', 'options.json'), encoding='utf-8'))
+options = json.load(open(os.environ.get('SQLPARSE_DIFF_OPTIONS')
+                         or __file__.replace('compare.py', 'options.json'), encoding='utf-8'))
 assert len(exp) == len(act) == len(corpus), (len(exp), len(act), len(corpus))
 
 fields = ['tokens', 'split', 'tree', 'names'] + [f'format[{i}]' for i in range(len(options))]

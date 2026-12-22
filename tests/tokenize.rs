@@ -1,7 +1,7 @@
 //! Port of upstream tests/test_tokenize.py.
 
-use sqlparse::lexer::tokenize;
-use sqlparse::{Kind, TokenType as T, Tree};
+use sqlparse_rs::lexer::tokenize;
+use sqlparse_rs::{Kind, TokenType as T, Tree};
 
 #[test]
 fn test_tokenize_simple() {
@@ -89,21 +89,21 @@ fn test_token_flatten() {
 
 #[test]
 fn test_tokenlist_repr() {
-    let p = sqlparse::parse("foo, bar, baz").unwrap();
+    let p = sqlparse_rs::parse("foo, bar, baz").unwrap();
     let tst = "<IdentifierList 'foo, b...'";
     assert!(format!("{:?}", p[0].tokens()[0]).starts_with(tst));
 }
 
 #[test]
 fn test_single_quotes() {
-    let p = sqlparse::parse("'test'").unwrap();
+    let p = sqlparse_rs::parse("'test'").unwrap();
     let tst = "<Single \"'test'\"";
     assert!(format!("{:?}", p[0].tokens()[0]).starts_with(tst));
 }
 
 #[test]
 fn test_tokenlist_first() {
-    let p = sqlparse::parse(" select foo").unwrap();
+    let p = sqlparse_rs::parse(" select foo").unwrap();
     let root = p[0].root();
     let first = root.token_first(true, false).unwrap();
     assert_eq!(first.value(), "select");
@@ -155,7 +155,7 @@ fn test_parse_join() {
         "INNER JOIN",
         "LEFT INNER JOIN",
     ] {
-        let p = sqlparse::parse(&format!("{expr} foo")).unwrap();
+        let p = sqlparse_rs::parse(&format!("{expr} foo")).unwrap();
         let toks = p[0].tokens();
         assert_eq!(toks.len(), 3, "case {expr:?}");
         assert_eq!(toks[0].ttype(), Some(T::Keyword), "case {expr:?}");
@@ -165,7 +165,7 @@ fn test_parse_join() {
 #[test]
 fn test_parse_union() {
     // issue294
-    let p = sqlparse::parse("UNION ALL").unwrap();
+    let p = sqlparse_rs::parse("UNION ALL").unwrap();
     let toks = p[0].tokens();
     assert_eq!(toks.len(), 1);
     assert_eq!(toks[0].ttype(), Some(T::Keyword));
@@ -174,7 +174,7 @@ fn test_parse_union() {
 #[test]
 fn test_parse_endifloop() {
     for s in ["END IF", "END   IF", "END\t\nIF", "END LOOP", "END   LOOP", "END\t\nLOOP"] {
-        let p = sqlparse::parse(s).unwrap();
+        let p = sqlparse_rs::parse(s).unwrap();
         let toks = p[0].tokens();
         assert_eq!(toks.len(), 1, "case {s:?}");
         assert_eq!(toks[0].ttype(), Some(T::Keyword), "case {s:?}");
@@ -194,7 +194,7 @@ fn test_parse_order() {
         "DESC NULLS FIRST",
         "DESC NULLS LAST",
     ] {
-        let p = sqlparse::parse(s).unwrap();
+        let p = sqlparse_rs::parse(s).unwrap();
         let toks = p[0].tokens();
         assert_eq!(toks.len(), 1, "case {s:?}");
         assert_eq!(toks[0].ttype(), Some(T::KeywordOrder), "case {s:?}");
@@ -204,7 +204,7 @@ fn test_parse_order() {
 #[test]
 fn test_parse_identifiers() {
     for s in ["foo", "Foo", "FOO", "v$name" /* issue291 */] {
-        let p = sqlparse::parse(s).unwrap();
+        let p = sqlparse_rs::parse(s).unwrap();
         let toks = p[0].tokens();
         assert_eq!(toks.len(), 1, "case {s:?}");
         let token = toks[0];
@@ -215,7 +215,7 @@ fn test_parse_identifiers() {
 
 #[test]
 fn test_parse_group_by() {
-    let p = sqlparse::parse("GROUP BY").unwrap();
+    let p = sqlparse_rs::parse("GROUP BY").unwrap();
     let toks = p[0].tokens();
     assert_eq!(toks.len(), 1);
     assert_eq!(toks[0].ttype(), Some(T::Keyword));
@@ -223,7 +223,7 @@ fn test_parse_group_by() {
 
 #[test]
 fn test_parse_order_by() {
-    let p = sqlparse::parse("ORDER BY").unwrap();
+    let p = sqlparse_rs::parse("ORDER BY").unwrap();
     let toks = p[0].tokens();
     assert_eq!(toks.len(), 1);
     assert_eq!(toks[0].ttype(), Some(T::Keyword));
@@ -231,7 +231,7 @@ fn test_parse_order_by() {
 
 #[test]
 fn test_parse_window_as() {
-    let p = sqlparse::parse("WINDOW w AS").unwrap();
+    let p = sqlparse_rs::parse("WINDOW w AS").unwrap();
     let toks = p[0].tokens();
     assert_eq!(toks.len(), 5);
     assert_eq!(toks[0].ttype(), Some(T::Keyword));
@@ -240,7 +240,7 @@ fn test_parse_window_as() {
 #[test]
 fn test_like_and_ilike_parsed_as_comparisons() {
     for s in ["LIKE", "ILIKE", "NOT LIKE", "NOT ILIKE", "NOT   LIKE", "NOT    ILIKE"] {
-        let p = sqlparse::parse(s).unwrap();
+        let p = sqlparse_rs::parse(s).unwrap();
         let toks = p[0].tokens();
         assert_eq!(toks.len(), 1, "case {s:?}");
         assert_eq!(toks[0].ttype(), Some(T::OperatorComparison), "case {s:?}");
@@ -250,7 +250,7 @@ fn test_like_and_ilike_parsed_as_comparisons() {
 #[test]
 fn test_near_like_and_ilike_parsed_appropriately() {
     for s in ["LIKEaaa", "bILIKE", "aaILIKEbb", "NOTLIKE", "NOTILIKE"] {
-        let p = sqlparse::parse(s).unwrap();
+        let p = sqlparse_rs::parse(s).unwrap();
         let toks = p[0].tokens();
         assert_eq!(toks.len(), 1, "case {s:?}");
         assert!(toks[0].is_instance(Kind::Identifier), "case {s:?}");
@@ -262,7 +262,7 @@ fn test_parse_tzcast() {
     // Upstream parametrizes this test with a single case.
     #[allow(clippy::single_element_loop)]
     for s in ["AT TIME ZONE 'UTC'"] {
-        let p = sqlparse::parse(s).unwrap();
+        let p = sqlparse_rs::parse(s).unwrap();
         let toks = p[0].tokens();
         assert_eq!(toks.len(), 1, "case {s:?}");
         assert_eq!(toks[0].ttype(), Some(T::KeywordTZCast), "case {s:?}");
@@ -271,7 +271,7 @@ fn test_parse_tzcast() {
 
 #[test]
 fn test_cli_commands() {
-    let p = sqlparse::parse("\\copy").unwrap();
+    let p = sqlparse_rs::parse("\\copy").unwrap();
     let toks = p[0].tokens();
     assert_eq!(toks.len(), 1);
     assert_eq!(toks[0].ttype(), Some(T::Command));

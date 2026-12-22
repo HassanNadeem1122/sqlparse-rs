@@ -15,40 +15,75 @@ use std::fmt;
 pub enum TokenType {
     /// The root type, `Token`.
     Token,
+    /// Plain text; parent of the whitespace types (Python `Token.Text`).
     Text,
+    /// Whitespace such as spaces and tabs (Python `Token.Text.Whitespace`).
     Whitespace,
+    /// Line break: `\n`, `\r` or `\r\n` (Python `Token.Text.Whitespace.Newline`).
     Newline,
+    /// A character that no lexer rule matched (Python `Token.Error`).
     Error,
+    /// Text that does not belong to SQL; no built-in rule emits it (Python `Token.Other`).
     Other,
+    /// Generic keyword: `FROM`, `WHERE`, `JOIN`, ...; parent of the keyword types (Python `Token.Keyword`).
     Keyword,
+    /// Data-manipulation keyword: `SELECT`, `INSERT`, `UPDATE`, ... (Python `Token.Keyword.DML`).
     KeywordDML,
+    /// Data-definition keyword: `CREATE`, `ALTER`, `DROP`, `TRUNCATE` (Python `Token.Keyword.DDL`).
     KeywordDDL,
+    /// `WITH`, the start of a common table expression (Python `Token.Keyword.CTE`).
     KeywordCTE,
+    /// Data-control keyword: `GRANT`, `REVOKE` (Python `Token.Keyword.DCL`).
     KeywordDCL,
+    /// Sort-order keyword: `ASC`, `DESC`, `NULLS FIRST`, `DESC NULLS LAST` (Python `Token.Keyword.Order`).
     KeywordOrder,
+    /// Time zone cast with its zone, as one token: `AT TIME ZONE 'UTC'` (Python `Token.Keyword.TZCast`).
     KeywordTZCast,
+    /// Name: `users`, `[my col]`, `@var`, or any word that is not a keyword (Python `Token.Name`).
     Name,
+    /// Built-in type name: `INT`, `VARCHAR`, `DOUBLE PRECISION` (Python `Token.Name.Builtin`).
     NameBuiltin,
+    /// Parameter placeholder: `?`, `%s`, `:name`, `$1` (Python `Token.Name.Placeholder`).
     NamePlaceholder,
+    /// Parent of strings and numbers; also the type of a dollar-quoted `$$...$$` literal (Python `Token.Literal`).
     Literal,
+    /// Parent of the string types (Python `Token.Literal.String`).
     String,
+    /// Single-quoted string: `'text'` (Python `Token.Literal.String.Single`).
     StringSingle,
+    /// Double-quoted name: `"my col"` (Python `Token.Literal.String.Symbol`).
     StringSymbol,
+    /// Parent of the number types (Python `Token.Literal.Number`).
     Number,
+    /// Number with a decimal point or an exponent: `1.5`, `.5`, `1e10` (Python `Token.Literal.Number.Float`).
     NumberFloat,
+    /// Hexadecimal number: `0xFF` (Python `Token.Literal.Number.Hexadecimal`).
     NumberHexadecimal,
+    /// Integer: `42` (Python `Token.Literal.Number.Integer`).
     NumberInteger,
+    /// Punctuation: `;`, `,`, `.`, `:`, `::`, parentheses and square brackets (Python `Token.Punctuation`).
     Punctuation,
+    /// Operator: `+`, `-`, `/`, `||`, `->` (Python `Token.Operator`).
     Operator,
+    /// Comparison operator: `=`, `<>`, `>=`, `LIKE`, `NOT LIKE` (Python `Token.Operator.Comparison`).
     OperatorComparison,
+    /// `*`, as in `SELECT *`; the lexer also gives this type to the `*` in `a * b` (Python `Token.Wildcard`).
     Wildcard,
+    /// Parent of the comment types (Python `Token.Comment`).
     Comment,
+    /// Line comment: `-- text` or `# text` (Python `Token.Comment.Single`).
     CommentSingle,
+    /// Line comment that holds a SQL hint: `--+ hint` (Python `Token.Comment.Single.Hint`).
     CommentSingleHint,
+    /// Block comment: `/* text */` (Python `Token.Comment.Multiline`).
     CommentMultiline,
+    /// Block comment that holds a SQL hint: `/*+ hint */` (Python `Token.Comment.Multiline.Hint`).
     CommentMultilineHint,
+    /// Assignment operator `:=` (Python `Token.Assignment`).
     Assignment,
+    /// Parent of `Command` (Python `Token.Generic`).
     Generic,
+    /// Backslash command: `\d`, `\copy` (Python `Token.Generic.Command`).
     Command,
 }
 

@@ -1,7 +1,7 @@
 //! Port of upstream tests/test_keywords.py.
 
-use sqlparse::lexer::{Action, Rule};
-use sqlparse::{Lexer, TokenType};
+use sqlparse_rs::lexer::{Action, Rule};
+use sqlparse_rs::{Lexer, TokenType};
 
 /// Python: `next(tt for action, tt in Lexer.get_default_instance()._SQL_REGEX
 /// if action(number))`. Changed: Rust rules expose no match function, so each

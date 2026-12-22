@@ -21,10 +21,22 @@ use crate::tokens::TokenType as T;
 pub const MAX_GROUPING_DEPTH: usize = 100;
 /// Default maximum children in one list for grouping (DoS guard, same as Python).
 pub const MAX_GROUPING_TOKENS: usize = 10000;
-/// Hard ceiling on grouping recursion, applied even when `max_depth` is
-/// `None`. Python gets the same protection from its interpreter recursion
-/// limit, which `FilterStack.run` turns into `SQLParseError`.
+/// Hard ceiling on grouping recursion, applied whatever the [`Limits`]
+/// say, so that no input can overflow the stack.
+///
+/// Python gets this protection from its interpreter recursion limit, which
+/// `FilterStack.run` turns into `SQLParseError`. Where that limit bites
+/// depends on the operation and on the caller's own stack: with
+/// `MAX_GROUPING_DEPTH = None`, Python 3.12 parses about 900 nested
+/// parentheses but fails to reindent 400. This port accepts 500 for every
+/// operation (tested on a 1 MiB stack).
 pub const MAX_RECURSION: usize = 500;
+/// Ceiling for the passes that walk the tree before any depth limit is
+/// applied. Nested `BEGIN ... END` blocks are grouped without recursion, so
+/// they can reach these passes at any depth the token limit allows. Python
+/// fails at about 990 levels with "Maximum recursion depth exceeded";
+/// below that, the depth limit rejects the statement in a later pass.
+pub const MAX_BLOCK_RECURSION: usize = 950;
 
 /// Grouping limits. Python keeps these in module globals
 /// (`grouping.MAX_GROUPING_DEPTH`, `grouping.MAX_GROUPING_TOKENS`) that
@@ -108,7 +120,7 @@ fn group_matching(t: &mut Tree, list: NodeId, m: Markers, depth: usize) -> Resul
     check_limits(t, list, depth)?;
     let mut opens: Vec<usize> = Vec::new();
     let mut tidx_offset = 0usize;
-    let snapshot: Vec<NodeId> = t.kids(list).to_vec();
+    let snapshot: Vec<NodeId> = t.children(list).to_vec();
     for (idx, &token) in snapshot.iter().enumerate() {
         let tidx = idx - tidx_offset;
         if t.is_ws(token) {
@@ -132,21 +144,27 @@ fn group_matching(t: &mut Tree, list: NodeId, m: Markers, depth: usize) -> Resul
     Ok(())
 }
 
+/// Groups `[ ... ]` into a [`Kind::SquareBrackets`] (Python `group_brackets`).
 pub fn group_brackets(t: &mut Tree, list: NodeId) -> Result<()> {
     group_matching(t, list, SQUARE_BRACKETS, 0)
 }
+/// Groups `( ... )` into a [`Kind::Parenthesis`] (Python `group_parenthesis`).
 pub fn group_parenthesis(t: &mut Tree, list: NodeId) -> Result<()> {
     group_matching(t, list, PARENTHESIS, 0)
 }
+/// Groups `CASE ... END` into a [`Kind::Case`] (Python `group_case`).
 pub fn group_case(t: &mut Tree, list: NodeId) -> Result<()> {
     group_matching(t, list, CASE, 0)
 }
+/// Groups `IF ... END IF` into a [`Kind::If`] (Python `group_if`).
 pub fn group_if(t: &mut Tree, list: NodeId) -> Result<()> {
     group_matching(t, list, IF, 0)
 }
+/// Groups `FOR ... END LOOP` and `FOREACH ... END LOOP` into a [`Kind::For`] (Python `group_for`).
 pub fn group_for(t: &mut Tree, list: NodeId) -> Result<()> {
     group_matching(t, list, FOR, 0)
 }
+/// Groups `BEGIN ... END` into a [`Kind::Begin`] (Python `group_begin`).
 pub fn group_begin(t: &mut Tree, list: NodeId) -> Result<()> {
     group_matching(t, list, BEGIN, 0)
 }
@@ -176,7 +194,7 @@ fn is_delimiter(t: &Tree, list: NodeId, token: Option<NodeId>) -> bool {
     if !kind_in(t, list, &DELIMITED_GROUPS) {
         return false;
     }
-    let kids = t.kids(list);
+    let kids = t.children(list);
     kids.first() == Some(&tok) || kids.last() == Some(&tok)
 }
 
@@ -185,7 +203,7 @@ fn group(t: &mut Tree, list: NodeId, spec: &GroupSpec<'_>, depth: usize) -> Resu
     let mut tidx_offset: isize = 0;
     let mut pidx: Option<usize> = None;
     let mut prev: Option<NodeId> = None;
-    let snapshot: Vec<NodeId> = t.kids(list).to_vec();
+    let snapshot: Vec<NodeId> = t.children(list).to_vec();
     for (idx, &token) in snapshot.iter().enumerate() {
         let tidx = idx as isize - tidx_offset;
         if tidx < 0 {
@@ -250,6 +268,7 @@ fn always(_: &Tree, _: Option<NodeId>) -> bool {
     true
 }
 
+/// Groups a typecast such as `x::int` into one [`Kind::Identifier`] (Python `group_typecasts`).
 pub fn group_typecasts(t: &mut Tree, list: NodeId) -> Result<()> {
     let spec = GroupSpec {
         kind: Kind::Identifier,
@@ -263,13 +282,15 @@ pub fn group_typecasts(t: &mut Tree, list: NodeId) -> Result<()> {
     group(t, list, &spec, 0)
 }
 
+/// Groups `AT TIME ZONE '...'`, the token before it and the `AS` or string after it into one [`Kind::Identifier`]
+/// (Python `group_tzcasts`).
 pub fn group_tzcasts(t: &mut Tree, list: NodeId) -> Result<()> {
     let spec = GroupSpec {
         kind: Kind::Identifier,
         matcher: &|t, id| t.tt_is(id, T::KeywordTZCast),
         valid_prev: &not_none,
         valid_next: &|t, n| {
-            n.is_some_and(|n| t.is_ws(n) || t.matches(n, T::Keyword, &["AS"]) || t.matches_type(n, T::StringSingle))
+            n.is_some_and(|n| t.is_ws(n) || t.matches(n, T::Keyword, &["AS"]) || t.tt_is(n, T::StringSingle))
         },
         post: &post_prev_next,
         extend: true,
@@ -278,14 +299,15 @@ pub fn group_tzcasts(t: &mut Tree, list: NodeId) -> Result<()> {
     group(t, list, &spec, 0)
 }
 
+/// Groups `DATE '2001-09-28'` or `INTERVAL '1' DAY` into a [`Kind::TypedLiteral`] (Python `group_typed_literal`).
 pub fn group_typed_literal(t: &mut Tree, list: NodeId) -> Result<()> {
     // M_OPEN = [(T.Name.Builtin, None), (T.Keyword, "TIMESTAMP")]
-    let open = |t: &Tree, id: NodeId| t.matches_type(id, T::NameBuiltin) || t.matches(id, T::Keyword, &["TIMESTAMP"]);
+    let open = |t: &Tree, id: NodeId| t.tt_is(id, T::NameBuiltin) || t.matches(id, T::Keyword, &["TIMESTAMP"]);
     let spec = GroupSpec {
         kind: Kind::TypedLiteral,
         matcher: &open,
         valid_prev: &not_none,
-        valid_next: &|t, n| n.is_some_and(|n| t.matches_type(n, T::StringSingle)),
+        valid_next: &|t, n| n.is_some_and(|n| t.tt_is(n, T::StringSingle)),
         post: &post_tidx_next,
         extend: false,
         recurse: true,
@@ -305,6 +327,7 @@ pub fn group_typed_literal(t: &mut Tree, list: NodeId) -> Result<()> {
     group(t, list, &spec, 0)
 }
 
+/// Groups `a.b` and `a->b` into one [`Kind::Identifier`] (Python `group_period`).
 pub fn group_period(t: &mut Tree, list: NodeId) -> Result<()> {
     let spec = GroupSpec {
         kind: Kind::Identifier,
@@ -337,6 +360,7 @@ pub fn group_period(t: &mut Tree, list: NodeId) -> Result<()> {
     group(t, list, &spec, 0)
 }
 
+/// Groups `expr AS alias` into one [`Kind::Identifier`] (Python `group_as`).
 pub fn group_as(t: &mut Tree, list: NodeId) -> Result<()> {
     let spec = GroupSpec {
         kind: Kind::Identifier,
@@ -351,6 +375,7 @@ pub fn group_as(t: &mut Tree, list: NodeId) -> Result<()> {
     group(t, list, &spec, 0)
 }
 
+/// Groups `var := value;`, through the `;` if present, into a [`Kind::Assignment`] (Python `group_assignment`).
 pub fn group_assignment(t: &mut Tree, list: NodeId) -> Result<()> {
     let valid = |t: &Tree, id: NodeId| !t.tt_any(id, &[T::Keyword]);
     let spec = GroupSpec {
@@ -370,6 +395,7 @@ pub fn group_assignment(t: &mut Tree, list: NodeId) -> Result<()> {
     group(t, list, &spec, 0)
 }
 
+/// Groups a comparison such as `a = 1` or `name LIKE 'x%'` into a [`Kind::Comparison`] (Python `group_comparison`).
 pub fn group_comparison(t: &mut Tree, list: NodeId) -> Result<()> {
     const SQLCLS: [Kind; 5] =
         [Kind::Parenthesis, Kind::Function, Kind::Identifier, Kind::Operation, Kind::TypedLiteral];
@@ -396,14 +422,29 @@ fn recurse(
     skip: &[Kind],
     f: &mut dyn FnMut(&mut Tree, NodeId) -> Result<()>,
 ) -> Result<()> {
+    recurse_at(t, list, skip, f, 0)
+}
+
+fn recurse_at(
+    t: &mut Tree,
+    list: NodeId,
+    skip: &[Kind],
+    f: &mut dyn FnMut(&mut Tree, NodeId) -> Result<()>,
+    depth: usize,
+) -> Result<()> {
+    if depth > MAX_BLOCK_RECURSION {
+        return Err(SqlParseError::Recursion);
+    }
     for sg in t.sublists(list) {
         if !kind_in(t, sg, skip) {
-            recurse(t, sg, skip, f)?;
+            recurse_at(t, sg, skip, f, depth + 1)?;
         }
     }
     f(t, list)
 }
 
+/// Wraps each bare or double-quoted name outside an identifier in its own [`Kind::Identifier`]
+/// (Python `group_identifier`).
 pub fn group_identifier(t: &mut Tree, list: NodeId) -> Result<()> {
     recurse(t, list, &[Kind::Identifier], &mut |t, list| {
         let ttypes = [T::StringSymbol, T::Name];
@@ -416,6 +457,7 @@ pub fn group_identifier(t: &mut Tree, list: NodeId) -> Result<()> {
     })
 }
 
+/// Groups `OVER` with the parenthesis or window name after it into a [`Kind::Over`] (Python `group_over`).
 pub fn group_over(t: &mut Tree, list: NodeId) -> Result<()> {
     recurse(t, list, &[Kind::Over], &mut |t, list| {
         let open = |t: &Tree, id: NodeId| t.matches(id, T::Keyword, &["OVER"]);
@@ -433,6 +475,7 @@ pub fn group_over(t: &mut Tree, list: NodeId) -> Result<()> {
     })
 }
 
+/// Groups a name and the `[...]` after it, as in `col[1]`, into one [`Kind::Identifier`] (Python `group_arrays`).
 pub fn group_arrays(t: &mut Tree, list: NodeId) -> Result<()> {
     let spec = GroupSpec {
         kind: Kind::Identifier,
@@ -449,6 +492,7 @@ pub fn group_arrays(t: &mut Tree, list: NodeId) -> Result<()> {
     group(t, list, &spec, 0)
 }
 
+/// Groups an operator and its operands, such as `a + b`, into a [`Kind::Operation`] (Python `group_operator`).
 pub fn group_operator(t: &mut Tree, list: NodeId) -> Result<()> {
     const SQLCLS: [Kind; 6] = [
         Kind::SquareBrackets,
@@ -479,6 +523,7 @@ pub fn group_operator(t: &mut Tree, list: NodeId) -> Result<()> {
     group(t, list, &spec, 0)
 }
 
+/// Groups comma-separated items such as `a, b, c` into a [`Kind::IdentifierList`] (Python `group_identifier_list`).
 pub fn group_identifier_list(t: &mut Tree, list: NodeId) -> Result<()> {
     const SQLCLS: [Kind; 6] =
         [Kind::Function, Kind::Case, Kind::Identifier, Kind::Comparison, Kind::IdentifierList, Kind::Operation];
@@ -510,6 +555,8 @@ pub fn group_identifier_list(t: &mut Tree, list: NodeId) -> Result<()> {
     group(t, list, &spec, 0)
 }
 
+/// Groups a comment plus the comments and line breaks after it into a [`Kind::Comment`], unless they reach the end
+/// of the list (Python `group_comments`).
 pub fn group_comments(t: &mut Tree, list: NodeId) -> Result<()> {
     recurse(t, list, &[Kind::Comment], &mut |t, list| {
         let is_comment = |t: &Tree, id: NodeId| t.tt_in(id, T::Comment);
@@ -532,6 +579,7 @@ pub fn group_comments(t: &mut Tree, list: NodeId) -> Result<()> {
 const WHERE_CLOSE: [&str; 10] =
     ["ORDER BY", "GROUP BY", "LIMIT", "UNION", "UNION ALL", "EXCEPT", "INTERSECT", "HAVING", "RETURNING", "INTO"];
 
+/// Groups `WHERE` up to a keyword such as `GROUP BY` or `LIMIT` into a [`Kind::Where`] (Python `group_where`).
 pub fn group_where(t: &mut Tree, list: NodeId) -> Result<()> {
     recurse(t, list, &[Kind::Where], &mut |t, list| {
         let open = |t: &Tree, id: NodeId| t.matches(id, T::Keyword, &["WHERE"]);
@@ -558,6 +606,8 @@ pub fn group_where(t: &mut Tree, list: NodeId) -> Result<()> {
     })
 }
 
+/// Groups an expression with the alias after it, as in `count(*) n`, into one [`Kind::Identifier`]
+/// (Python `group_aliased`).
 pub fn group_aliased(t: &mut Tree, list: NodeId) -> Result<()> {
     const I_ALIAS: [Kind; 6] =
         [Kind::Parenthesis, Kind::Function, Kind::Case, Kind::Identifier, Kind::Operation, Kind::Comparison];
@@ -576,6 +626,8 @@ pub fn group_aliased(t: &mut Tree, list: NodeId) -> Result<()> {
     })
 }
 
+/// Groups a name and the parenthesis after it, plus an `OVER` clause if present, into a [`Kind::Function`]: `count(*)`.
+/// Skips lists that contain `CREATE` and `TABLE` but no `AS` (Python `group_functions`).
 pub fn group_functions(t: &mut Tree, list: NodeId) -> Result<()> {
     recurse(t, list, &[Kind::Function], &mut |t, list| {
         let (mut has_create, mut has_table, mut has_as) = (false, false, false);
@@ -587,7 +639,7 @@ pub fn group_functions(t: &mut Tree, list: NodeId) -> Result<()> {
                 crate::sql::py_upper(v) == w
             }
         };
-        for &tok in t.kids(list) {
+        for &tok in t.children(list) {
             let v = t.value(tok);
             has_create |= upper_is(v, "CREATE");
             has_table |= upper_is(v, "TABLE");
@@ -614,6 +666,8 @@ pub fn group_functions(t: &mut Tree, list: NodeId) -> Result<()> {
     })
 }
 
+/// Groups an identifier or number with the `ASC` or `DESC` after it into one [`Kind::Identifier`]
+/// (Python `group_order`).
 pub fn group_order(t: &mut Tree, list: NodeId) -> Result<()> {
     recurse(t, list, &[Kind::Identifier], &mut |t, list| {
         let order = |t: &Tree, id: NodeId| t.tt_in(id, T::KeywordOrder);
@@ -631,6 +685,7 @@ pub fn group_order(t: &mut Tree, list: NodeId) -> Result<()> {
     })
 }
 
+/// Moves a [`Kind::Comment`] and the whitespace before it into the group in front (Python `align_comments`).
 pub fn align_comments(t: &mut Tree, list: NodeId) -> Result<()> {
     recurse(t, list, &[], &mut |t, list| {
         let is_comment = |t: &Tree, id: NodeId| t.is_instance(id, Kind::Comment);
@@ -648,6 +703,7 @@ pub fn align_comments(t: &mut Tree, list: NodeId) -> Result<()> {
     })
 }
 
+/// Groups `VALUES` through the last parenthesis after it into a [`Kind::Values`] (Python `group_values`).
 pub fn group_values(t: &mut Tree, list: NodeId) -> Result<()> {
     let mut cur = t.next_by(list, None, |t, id| t.matches(id, T::Keyword, &["VALUES"]));
     let start_idx = cur.map(|c| c.0);

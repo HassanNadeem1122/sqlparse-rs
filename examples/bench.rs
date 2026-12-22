@@ -6,25 +6,25 @@
 use std::hint::black_box;
 use std::time::Instant;
 
-use sqlparse::{Case, FormatOptions};
+use sqlparse_rs::{Case, FormatOptions};
 
 type Op = fn(&str) -> bool;
 
 fn op_tokenize(s: &str) -> bool {
-    !black_box(sqlparse::tokenize(s)).is_empty()
+    !black_box(sqlparse_rs::tokenize(s)).is_empty()
 }
 fn op_split(s: &str) -> bool {
-    !black_box(sqlparse::split(s)).is_empty()
+    !black_box(sqlparse_rs::split(s)).is_empty()
 }
 fn op_parse(s: &str) -> bool {
-    black_box(sqlparse::parse(s)).is_ok()
+    black_box(sqlparse_rs::parse(s)).is_ok()
 }
 fn op_format(s: &str) -> bool {
-    black_box(sqlparse::format(s, &FormatOptions::default())).is_ok()
+    black_box(sqlparse_rs::format(s, &FormatOptions::default())).is_ok()
 }
 fn op_format_reindent(s: &str) -> bool {
     let o = FormatOptions { reindent: true, keyword_case: Some(Case::Upper), ..Default::default() };
-    black_box(sqlparse::format(s, &o)).is_ok()
+    black_box(sqlparse_rs::format(s, &o)).is_ok()
 }
 
 fn timeit(f: Op, arg: &str, budget: f64, repeat: usize) -> f64 {
@@ -49,11 +49,11 @@ fn timeit(f: Op, arg: &str, budget: f64, repeat: usize) -> f64 {
 /// The error message an operation returns on this input, if any.
 fn error_of(op: &str, s: &str) -> Option<String> {
     let r = match op {
-        "parse" => sqlparse::parse(s).map(|_| ()),
-        "format" => sqlparse::format(s, &FormatOptions::default()).map(|_| ()),
+        "parse" => sqlparse_rs::parse(s).map(|_| ()),
+        "format" => sqlparse_rs::format(s, &FormatOptions::default()).map(|_| ()),
         "format_reindent" => {
             let o = FormatOptions { reindent: true, keyword_case: Some(Case::Upper), ..Default::default() };
-            sqlparse::format(s, &o).map(|_| ())
+            sqlparse_rs::format(s, &o).map(|_| ())
         }
         _ => Ok(()),
     };
@@ -98,6 +98,6 @@ fn main() {
             }));
         }
     }
-    let out = serde_json::json!({"impl": "rust", "version": sqlparse::VERSION, "results": rows});
+    let out = serde_json::json!({"impl": "rust", "version": sqlparse_rs::VERSION, "results": rows});
     println!("{}", serde_json::to_string_pretty(&out).expect("json"));
 }

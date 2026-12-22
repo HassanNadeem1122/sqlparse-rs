@@ -1,6 +1,8 @@
 """Run Python sqlparse over the corpus and write the results as JSON lines.
 
 Usage: python tools/diff/py_run.py <corpus.json> <out.jsonl>
+Set SQLPARSE_DIFF_OPTIONS to use an option list other than options.json
+(all three tools read it).
 Each line holds, for one input: tokens, split, tree dump, names, and the
 output of format() for every option set in options.json. The Rust side
 (examples/diff_run.rs) writes the same shape; compare.py diffs the two.
@@ -15,7 +17,8 @@ from sqlparse.exceptions import SQLParseError
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 corpus = json.load(open(sys.argv[1], encoding='utf-8'))
-options = json.load(open(os.path.join(HERE, 'options.json'), encoding='utf-8'))
+OPTIONS = os.environ.get('SQLPARSE_DIFF_OPTIONS') or os.path.join(HERE, 'options.json')
+options = json.load(open(OPTIONS, encoding='utf-8'))
 
 
 def guard(f):

@@ -7,6 +7,7 @@ on:
 permissions:
   contents: read
 
+# Actions are pinned to commits; dependabot proposes updates.
 jobs:
   test:
     name: test (${{ matrix.os }})
@@ -16,36 +17,72 @@ jobs:
       matrix:
         os: [ubuntu-latest, windows-latest, macos-latest]
     steps:
-      - uses: actions/checkout@v4
-      - uses: dtolnay/rust-toolchain@stable
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
+          persist-credentials: false
+      - uses: dtolnay/rust-toolchain@d915a31d3cb64096b97269d1c7dd6373c82e7d31 # master
+        with:
+          toolchain: stable
           components: clippy, rustfmt
       - run: cargo fmt --check
-      - run: cargo clippy --all-targets -- -D warnings
-      - run: cargo test
+      - run: cargo clippy --locked --all-targets --all-features -- -D warnings
+      - name: Library and CLI
+        run: cargo test --locked --all-features
+      - name: Library alone (no CLI feature)
+        run: cargo test --locked
 
   msrv:
-    name: build on Rust 1.88 (MSRV)
+    name: build on Rust ${{ matrix.rust }} (${{ matrix.what }})
     runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - rust: "1.82"
+            what: library
+            args: --lib
+          - rust: "1.88"
+            what: CLI
+            args: --features cli --bins
     steps:
-      - uses: actions/checkout@v4
-      - uses: dtolnay/rust-toolchain@1.88
-      - run: cargo build --locked --lib --bins
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - uses: dtolnay/rust-toolchain@d915a31d3cb64096b97269d1c7dd6373c82e7d31 # master
+        with:
+          toolchain: ${{ matrix.rust }}
+      - run: cargo build --locked ${{ matrix.args }}
 
   differential:
     name: differential test vs Python sqlparse 0.6.1
     runs-on: ubuntu-latest
+    env:
+      # python-sqlparse is pure Python: import it from the checkout instead
+      # of installing it, which would run an unpinned build backend.
+      PYTHONPATH: ../upstream
     steps:
-      - uses: actions/checkout@v4
-      - uses: dtolnay/rust-toolchain@stable
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - uses: dtolnay/rust-toolchain@d915a31d3cb64096b97269d1c7dd6373c82e7d31 # master
+        with:
+          toolchain: stable
+          components: rustfmt
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5
         with:
           python-version: "3.12"
       - name: Fetch python-sqlparse at the commit the port targets
         run: |
           git clone https://github.com/andialbrecht/sqlparse ../upstream
           git -C ../upstream checkout 7d5bbe37a381913c2e86c135833ce4329c642cd0
-          pip install ../upstream
+      - name: Generated tables match what the generators produce
+        run: |
+          python tools/gen_keywords.py ../upstream
+          python tools/gen_unicode.py
+          cargo fmt
+          git diff --exit-code -- src/keywords_data.rs src/unicode_data.rs
+      - name: Docs have no unfilled placeholders
+        run: "! grep -rn '{{' README.md docs/*.md"
       - name: Build corpus and Python results
         run: |
           python tools/diff/corpus.py ../upstream 3000
@@ -54,7 +91,25 @@ jobs:
           python tools/diff/py_run.py fuzz.json fuzz_expected.jsonl
       - name: Run Rust and compare
         run: |
-          cargo run --release --example diff_run -- tools/diff/corpus.json actual.jsonl
+          cargo run --locked --release --example diff_run -- tools/diff/corpus.json actual.jsonl
           python tools/diff/compare.py tools/diff/corpus.json expected.jsonl actual.jsonl
-          cargo run --release --example diff_run -- fuzz.json fuzz_actual.jsonl
+          cargo run --locked --release --example diff_run -- fuzz.json fuzz_actual.jsonl
           python tools/diff/compare.py fuzz.json fuzz_expected.jsonl fuzz_actual.jsonl
+      - name: Same again with the second option list
+        env:
+          SQLPARSE_DIFF_OPTIONS: tools/diff/options2.json
+        run: |
+          python tools/diff/py_run.py fuzz.json fuzz_expected2.jsonl
+          cargo run --locked --release --example diff_run -- fuzz.json fuzz_actual2.jsonl
+          python tools/diff/compare.py fuzz.json fuzz_expected2.jsonl fuzz_actual2.jsonl
+
+  deny:
+    name: licences and advisories
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - uses: EmbarkStudios/cargo-deny-action@bb119f768ea239e765aeaef5769558d4f21213aa # v2
+        with:
+          command: check advisories licenses sources

@@ -7,7 +7,7 @@ use std::fs;
 use std::io::{BufWriter, Write};
 
 use serde_json::{json, Value};
-use sqlparse::{Case, FormatOptions, Kind, Node, OutputLanguage};
+use sqlparse_rs::{Case, FormatOptions, Kind, Node, OutputLanguage};
 
 fn options_from_json(v: &Value) -> FormatOptions {
     let mut o = FormatOptions::default();
@@ -25,6 +25,7 @@ fn options_from_json(v: &Value) -> FormatOptions {
     o.use_space_around_operators = b("use_space_around_operators");
     o.strip_whitespace = b("strip_whitespace");
     o.truncate_strings = n("truncate_strings");
+    o.truncate_char = s("truncate_char").map(str::to_string);
     o.indent_columns = b("indent_columns");
     o.reindent = b("reindent");
     o.reindent_aligned = b("reindent_aligned");
@@ -37,14 +38,14 @@ fn options_from_json(v: &Value) -> FormatOptions {
     o
 }
 
-fn ttype_name(t: sqlparse::TokenType) -> String {
+fn ttype_name(t: sqlparse_rs::TokenType) -> String {
     let p = t.path();
     p.strip_prefix("Token.").map(str::to_string).unwrap_or(p)
 }
 
-fn err(e: sqlparse::SqlParseError) -> Value {
+fn err(e: sqlparse_rs::SqlParseError) -> Value {
     match e {
-        sqlparse::SqlParseError::NotImplemented(_) => json!("ERROR: not implemented"),
+        sqlparse_rs::SqlParseError::NotImplemented(_) => json!("ERROR: not implemented"),
         e => json!(format!("ERROR: {e}")),
     }
 }
@@ -70,14 +71,19 @@ fn walk_names(n: Node<'_>, out: &mut Vec<Value>) {
 fn main() {
     let args: Vec<String> = std::env::args().collect();
     let corpus: Vec<String> = serde_json::from_str(&fs::read_to_string(&args[1]).expect("corpus")).expect("json");
-    let opts_path = concat!(env!("CARGO_MANIFEST_DIR"), "/tools/diff/options.json");
+    // SQLPARSE_DIFF_OPTIONS overrides the option list (py_run.py and compare.py read it too).
+    let opts_path = std::env::var("SQLPARSE_DIFF_OPTIONS")
+        .ok()
+        .filter(|p| !p.is_empty())
+        .unwrap_or_else(|| concat!(env!("CARGO_MANIFEST_DIR"), "/tools/diff/options.json").to_string());
     let opts: Vec<Value> = serde_json::from_str(&fs::read_to_string(opts_path).expect("options")).expect("json");
     let opts: Vec<FormatOptions> = opts.iter().map(options_from_json).collect();
     let mut out = BufWriter::new(fs::File::create(&args[2]).expect("out"));
     for sql in &corpus {
-        let tokens: Vec<Value> = sqlparse::tokenize(sql).into_iter().map(|(t, v)| json!([ttype_name(t), v])).collect();
-        let split = sqlparse::split(sql);
-        let (tree, names) = match sqlparse::parse(sql) {
+        let tokens: Vec<Value> =
+            sqlparse_rs::tokenize(sql).into_iter().map(|(t, v)| json!([ttype_name(t), v])).collect();
+        let split = sqlparse_rs::split(sql);
+        let (tree, names) = match sqlparse_rs::parse(sql) {
             Ok(stmts) => {
                 let tree: Vec<String> =
                     stmts.iter().map(|s| format!("{}\n{}", s.get_type(), s.pprint_tree())).collect();
@@ -91,7 +97,7 @@ fn main() {
         };
         let format: Vec<Value> = opts
             .iter()
-            .map(|o| match sqlparse::format(sql, o) {
+            .map(|o| match sqlparse_rs::format(sql, o) {
                 Ok(s) => json!(s),
                 Err(e) => err(e),
             })

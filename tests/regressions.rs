@@ -1,6 +1,6 @@
 //! Port of upstream `tests/test_regressions.py`.
 
-use sqlparse::{Case, FormatOptions, Kind, SqlParseError, TokenType, Tree};
+use sqlparse_rs::{Case, FormatOptions, Kind, SqlParseError, TokenType, Tree};
 
 fn file_path(name: &str) -> String {
     format!("{}/tests/files/{}", env!("CARGO_MANIFEST_DIR"), name)
@@ -42,13 +42,13 @@ fn reindent() -> FormatOptions {
 }
 
 fn fmt(sql: &str, opts: &FormatOptions) -> String {
-    sqlparse::format(sql, opts).unwrap()
+    sqlparse_rs::format(sql, opts).unwrap()
 }
 
 #[test]
 fn test_issue9() {
     // make sure where doesn't consume parenthesis
-    let stmts = sqlparse::parse("(where 1)").unwrap();
+    let stmts = sqlparse_rs::parse("(where 1)").unwrap();
     let p = stmts[0].root();
     assert_eq!(p.kind(), Kind::Statement);
     assert_eq!(p.len(), 1);
@@ -61,7 +61,7 @@ fn test_issue9() {
 
 #[test]
 fn test_issue13() {
-    let parsed = sqlparse::parse("select 'one';\nselect 'two\\'';\nselect 'three';").unwrap();
+    let parsed = sqlparse_rs::parse("select 'one';\nselect 'two\\'';\nselect 'three';").unwrap();
     assert_eq!(parsed.len(), 3);
     assert_eq!(parsed[1].to_string().trim(), "select 'two\\'';");
 }
@@ -70,7 +70,7 @@ fn test_issue13() {
 fn test_issue26() {
     // parse stand-alone comments
     for s in ["--hello", "-- hello", "--hello\n", "--", "--\n"] {
-        let stmts = sqlparse::parse(s).unwrap();
+        let stmts = sqlparse_rs::parse(s).unwrap();
         let p = &stmts[0];
         assert_eq!(p.tokens().len(), 1, "case {s:?}");
         assert_eq!(p.tokens()[0].ttype(), Some(TokenType::CommentSingle), "case {s:?}");
@@ -80,7 +80,7 @@ fn test_issue26() {
 #[test]
 fn test_issue34() {
     for value in ["create", "CREATE"] {
-        let stmts = sqlparse::parse("create").unwrap();
+        let stmts = sqlparse_rs::parse("create").unwrap();
         // Python token_first() defaults: skip_ws=True, skip_cm=False
         let t = stmts[0].root().token_first(true, false).unwrap();
         assert!(t.match_(TokenType::KeywordDDL, &[value]), "case {value:?}");
@@ -103,7 +103,7 @@ fn test_issue38() {
 
 #[test]
 fn test_issue39() {
-    let stmts = sqlparse::parse("select user.id from user").unwrap();
+    let stmts = sqlparse_rs::parse("select user.id from user").unwrap();
     let p = &stmts[0];
     assert_eq!(p.tokens().len(), 7);
     let idt = p.tokens()[2];
@@ -117,7 +117,7 @@ fn test_issue39() {
 #[test]
 fn test_issue40() {
     // make sure identifier lists in subselects are grouped
-    let stmts = sqlparse::parse("SELECT id, name FROM (SELECT id, name FROM bar) as foo").unwrap();
+    let stmts = sqlparse_rs::parse("SELECT id, name FROM (SELECT id, name FROM bar) as foo").unwrap();
     let p = stmts[0].root();
     assert_eq!(p.len(), 7);
     assert_eq!(p.tokens()[2].kind(), Kind::IdentifierList);
@@ -155,7 +155,7 @@ fn test_issue78() {
         ("get_typecast", "text"),
     ];
     for s in sqls {
-        let stmts = sqlparse::parse(s).unwrap();
+        let stmts = sqlparse_rs::parse(s).unwrap();
         let i = stmts[0].tokens()[2];
         assert_eq!(i.kind(), Kind::Identifier, "case {s:?}");
         for (func_name, result) in funcs {
@@ -191,7 +191,7 @@ fn test_issue83() {
                 $_$;
 
                 ALTER TABLE..... ;";
-    assert_eq!(sqlparse::split(sql).len(), 3);
+    assert_eq!(sqlparse_rs::split(sql).len(), 3);
 }
 
 #[test]
@@ -217,7 +217,7 @@ fn test_dont_alias_keywords() {
     // The _group_left_right function had a bug where the check for the
     // left side wasn't handled correctly. In one case this resulted in
     // a keyword turning into an identifier.
-    let stmts = sqlparse::parse("FROM AS foo").unwrap();
+    let stmts = sqlparse_rs::parse("FROM AS foo").unwrap();
     let p = &stmts[0];
     assert_eq!(p.tokens().len(), 5);
     assert_eq!(p.tokens()[0].ttype(), Some(TokenType::Keyword));
@@ -238,7 +238,7 @@ fn test_format_accepts_encoding() {
 fn test_stream() {
     // Rust has no stream input; read the file into a String.
     let sql = read_utf8("stream.sql");
-    let stmts = sqlparse::parse(&sql).unwrap();
+    let stmts = sqlparse_rs::parse(&sql).unwrap();
     assert_eq!(stmts[0].get_type(), "INSERT");
 }
 
@@ -287,7 +287,7 @@ fn test_null_with_as() {
 fn test_issue190_open_file() {
     // Rust has no file-object input; read the file into a String.
     let sql = read_utf8("stream.sql");
-    let stmts = sqlparse::parse(&sql).unwrap();
+    let stmts = sqlparse_rs::parse(&sql).unwrap();
     assert_eq!(stmts[0].get_type(), "INSERT");
 }
 
@@ -299,7 +299,7 @@ fn test_issue193_splitting_function() {
                  RETURN x;
                 END;
                 SELECT * FROM a.b;";
-    assert_eq!(sqlparse::split(sql).len(), 2);
+    assert_eq!(sqlparse_rs::split(sql).len(), 2);
 }
 
 #[test]
@@ -313,12 +313,12 @@ fn test_issue194_splitting_function() {
                  RETURN x;
                 END;
                 SELECT * FROM a.b;";
-    assert_eq!(sqlparse::split(sql).len(), 2);
+    assert_eq!(sqlparse_rs::split(sql).len(), 2);
 }
 
 #[test]
 fn test_issue186_get_type() {
-    let stmts = sqlparse::parse("-- comment\ninsert into foo").unwrap();
+    let stmts = sqlparse_rs::parse("-- comment\ninsert into foo").unwrap();
     assert_eq!(stmts[0].get_type(), "INSERT");
 }
 
@@ -339,11 +339,11 @@ fn test_issue213_leadingws() {
 
 #[test]
 fn test_issue227_gettype_cte() {
-    let select_stmt = sqlparse::parse("SELECT 1, 2, 3 FROM foo;").unwrap();
+    let select_stmt = sqlparse_rs::parse("SELECT 1, 2, 3 FROM foo;").unwrap();
     assert_eq!(select_stmt[0].get_type(), "SELECT");
-    let with_stmt = sqlparse::parse("WITH foo AS (SELECT 1, 2, 3)SELECT * FROM foo;").unwrap();
+    let with_stmt = sqlparse_rs::parse("WITH foo AS (SELECT 1, 2, 3)SELECT * FROM foo;").unwrap();
     assert_eq!(with_stmt[0].get_type(), "SELECT");
-    let with2_stmt = sqlparse::parse(
+    let with2_stmt = sqlparse_rs::parse(
         "
         WITH foo AS (SELECT 1 AS abc, 2 AS def),
              bar AS (SELECT * FROM something WHERE x > 1)
@@ -370,7 +370,7 @@ fn test_token_next_doesnt_ignore_skip_cm() {
     // scans from index 0. The Rust `token_next` takes a `usize` index, so -1
     // is not expressible; `token_first(skip_ws, skip_cm)` scans from index 0
     // with the same matcher and is the faithful equivalent.
-    let stmts = sqlparse::parse("--comment\nselect 1").unwrap();
+    let stmts = sqlparse_rs::parse("--comment\nselect 1").unwrap();
     let tok = stmts[0].root().token_first(true, true).unwrap();
     assert_eq!(tok.value(), "select");
 }
@@ -378,7 +378,7 @@ fn test_token_next_doesnt_ignore_skip_cm() {
 #[test]
 fn test_issue284_as_grouping() {
     for s in ["SELECT x AS", "AS"] {
-        let stmts = sqlparse::parse(s).unwrap();
+        let stmts = sqlparse_rs::parse(s).unwrap();
         assert_eq!(s, stmts[0].to_string(), "case {s:?}");
     }
 }
@@ -402,7 +402,7 @@ fn test_issue315_utf8_by_default() {
 #[test]
 fn test_issue322_concurrently_is_keyword() {
     let s = "CREATE INDEX CONCURRENTLY myindex ON mytable(col1);";
-    let stmts = sqlparse::parse(s).unwrap();
+    let stmts = sqlparse_rs::parse(s).unwrap();
     let p = &stmts[0];
     let toks = p.tokens();
     assert_eq!(toks.len(), 12);
@@ -420,9 +420,9 @@ fn test_issue359_index_error_assignments() {
         "SELECT @min_price:=MIN(price), @max_price:=MAX(price) FROM shop;",
         "SELECT @min_price:=MIN(price), @max_price:=MAX(price) FROM shop",
     ] {
-        sqlparse::parse(s).unwrap_or_else(|e| panic!("case {s:?}: {e}"));
+        sqlparse_rs::parse(s).unwrap_or_else(|e| panic!("case {s:?}: {e}"));
         let o = FormatOptions { strip_comments: true, ..Default::default() };
-        sqlparse::format(s, &o).unwrap_or_else(|e| panic!("case {s:?}: {e}"));
+        sqlparse_rs::format(s, &o).unwrap_or_else(|e| panic!("case {s:?}: {e}"));
     }
 }
 
@@ -436,8 +436,9 @@ fn test_issue469_copy_as_psql_command() {
     assert_eq!(fmt("\\copy select * from foo", &o), "\\copy SELECT * FROM Foo");
 }
 
+// Upstream marks this xfail ("Needs to be fixed"), but it passes in Python
+// 0.6.1 and here, so it runs.
 #[test]
-#[ignore = "xfail upstream: Needs to be fixed"]
 fn test_issue484_comments_and_newlines() {
     let o = FormatOptions { strip_comments: true, ..Default::default() };
     let formatted = fmt(
@@ -465,12 +466,12 @@ DO instead (
 select 1;
 select 2;
 );";
-    assert_eq!(sqlparse::split(p_sql).len(), 1);
+    assert_eq!(sqlparse_rs::split(p_sql).len(), 1);
 }
 
 #[test]
 fn test_issue489_tzcasts() {
-    let stmts = sqlparse::parse("select bar at time zone 'UTC' as foo").unwrap();
+    let stmts = sqlparse_rs::parse("select bar at time zone 'UTC' as foo").unwrap();
     let last = stmts[0].root().get(-1).unwrap();
     assert!(last.has_alias());
     assert_eq!(last.get_alias().as_deref(), Some("foo"));
@@ -497,14 +498,14 @@ fn test_format_invalid_where_clause() {
 
 #[test]
 fn test_splitting_at_and_backticks_issue588() {
-    let splitted = sqlparse::split("grant foo to user1@`myhost`; grant bar to user1@`myhost`;");
+    let splitted = sqlparse_rs::split("grant foo to user1@`myhost`; grant bar to user1@`myhost`;");
     assert_eq!(splitted.len(), 2);
     assert_eq!(splitted.last().unwrap(), "grant bar to user1@`myhost`;");
 }
 
 #[test]
 fn test_comment_between_cte_clauses_issue632() {
-    let stmts = sqlparse::parse(
+    let stmts = sqlparse_rs::parse(
         "
         WITH foo AS (),
              -- A comment before baz subquery
@@ -519,7 +520,7 @@ fn test_comment_between_cte_clauses_issue632() {
 #[test]
 fn test_copy_issue672() {
     // copy.deepcopy -> Clone
-    let stmts = sqlparse::parse("select * from foo").unwrap();
+    let stmts = sqlparse_rs::parse("select * from foo").unwrap();
     let p = &stmts[0];
     let copied = p.clone();
     assert_eq!(p.to_string(), copied.to_string());
@@ -527,7 +528,7 @@ fn test_copy_issue672() {
 
 #[test]
 fn test_primary_key_issue740() {
-    let stmts = sqlparse::parse("PRIMARY KEY").unwrap();
+    let stmts = sqlparse_rs::parse("PRIMARY KEY").unwrap();
     let p = &stmts[0];
     assert_eq!(p.tokens().len(), 1);
     assert_eq!(p.tokens()[0].ttype(), Some(TokenType::Keyword));
@@ -537,7 +538,7 @@ fn test_primary_key_issue740() {
 fn test_alter_table_row_format_issue773() {
     // ROW_FORMAT is a keyword (like ENGINE), so it must not be absorbed into
     // the preceding table name as if it were an alias.
-    let stmts = sqlparse::parse("ALTER TABLE mytable ROW_FORMAT=Dynamic").unwrap();
+    let stmts = sqlparse_rs::parse("ALTER TABLE mytable ROW_FORMAT=Dynamic").unwrap();
     let p = stmts[0].root();
     let row_format = p.token_next_by_match(TokenType::Keyword, &["ROW_FORMAT"]);
     assert!(row_format.is_some());
@@ -547,13 +548,13 @@ fn test_alter_table_row_format_issue773() {
     assert_eq!(t4.get_real_name().as_deref(), Some("mytable"));
     assert_eq!(t4.get_alias(), None);
     // Sanity check: ENGINE (already a keyword) behaves the same way.
-    let e = sqlparse::parse("ALTER TABLE mytable ENGINE=InnoDB").unwrap();
+    let e = sqlparse_rs::parse("ALTER TABLE mytable ENGINE=InnoDB").unwrap();
     assert_eq!(e[0].tokens()[4].get_real_name().as_deref(), Some("mytable"));
 }
 
 #[test]
 fn test_materialized_view_issue752() {
-    let stmts = sqlparse::parse("CREATE MATERIALIZED VIEW v AS SELECT 1").unwrap();
+    let stmts = sqlparse_rs::parse("CREATE MATERIALIZED VIEW v AS SELECT 1").unwrap();
     assert_eq!(stmts[0].tokens()[2].ttype(), Some(TokenType::Keyword));
     let o = FormatOptions { keyword_case: Some(Case::Upper), ..Default::default() };
     assert_eq!(fmt("create materialized view v as select 1", &o), "CREATE MATERIALIZED VIEW v AS SELECT 1");
@@ -565,7 +566,7 @@ fn test_between_leading_dot_float_issue601() {
     // (e.g. ``.03``) must not be reclassified as an identifier because of the
     // following period.
     for sql in ["a BETWEEN .03 AND .06", "a between .03 and .06"] {
-        let stmts = sqlparse::parse(sql).unwrap();
+        let stmts = sqlparse_rs::parse(sql).unwrap();
         let p = stmts[0].root();
         assert!(p.token_next_by_match(TokenType::Keyword, &["BETWEEN"]).is_some(), "case {sql:?}");
         let floats: Vec<&str> =
@@ -581,36 +582,43 @@ fn test_keyword_before_qualified_name_still_grouped() {
     // Regression guard for issue #601 fix: member access such as
     // ``schema.name`` (with or without surrounding spaces) must keep working.
     for stmt in ["select foo.bar", "select foo . bar", "select a.b.c"] {
-        let stmts = sqlparse::parse(stmt).unwrap();
+        let stmts = sqlparse_rs::parse(stmt).unwrap();
         assert!(stmts[0].root().token_next_by_kind(&[Kind::Identifier]).is_some(), "case {stmt:?}");
     }
 }
 
 #[test]
 fn test_max_recursion() {
-    // Python lowers sys.setrecursionlimit(100) and expects SQLParseError.
-    // The Rust port has no recursion-limit setting; port the intent: deeply
-    // nested input must either parse or return SqlParseError, never crash.
+    // Python lowers sys.setrecursionlimit(100), parses 1,000 nested brackets
+    // and expects SQLParseError. With default limits the grouping-depth
+    // guard fires first, in Python as here.
     let sql = format!("{}{}", "[".repeat(1000), "]".repeat(1000));
-    // Like Python (whose grouping-depth guard fires at 100 regardless of the
-    // interpreter limit), the Rust port returns MaxDepth here.
-    match sqlparse::parse(&sql) {
-        Err(SqlParseError::MaxDepth(_)) => {}
-        other => panic!("expected MaxDepth, got {:?}", other.map(|v| v.len())),
-    }
+    assert_eq!(sqlparse_rs::parse(&sql).unwrap_err(), SqlParseError::MaxDepth(100));
+    // With that guard off, Python hits its interpreter recursion limit and
+    // reports "Maximum recursion depth exceeded". The port has a fixed
+    // ceiling that gives the same message.
+    let mut lexer = sqlparse_rs::Lexer::new();
+    lexer.set_limits(sqlparse_rs::grouping::Limits { max_depth: None, max_tokens: None });
+    let err = sqlparse_rs::parse_with(&lexer, &sql).unwrap_err();
+    assert_eq!(err, SqlParseError::Recursion);
+    assert_eq!(err.to_string(), "Maximum recursion depth exceeded");
 }
 
 #[test]
 fn test_format_malformed_input_does_not_crash() {
-    let cases: [(&str, FormatOptions); 5] = [
-        ("( as )", FormatOptions { reindent: true, ..Default::default() }),
-        ("( as )", FormatOptions { strip_whitespace: true, ..Default::default() }),
-        ("( :: )", FormatOptions { reindent: true, ..Default::default() }),
-        ("case , end", FormatOptions { reindent_aligned: true, ..Default::default() }),
-        ("case when a then begin b end else c end", FormatOptions { reindent_aligned: true, ..Default::default() }),
+    // Upstream only checks that these don't raise. Compare the output too.
+    let cases: [(&str, FormatOptions, &str); 5] = [
+        ("( as )", FormatOptions { reindent: true, ..Default::default() }, "(as)"),
+        ("( as )", FormatOptions { strip_whitespace: true, ..Default::default() }, "(as)"),
+        ("( :: )", FormatOptions { reindent: true, ..Default::default() }, "(::)"),
+        ("case , end", FormatOptions { reindent_aligned: true, ..Default::default() }, "case ,\n             end"),
+        (
+            "case when a then begin b end else c end",
+            FormatOptions { reindent_aligned: true, ..Default::default() },
+            "case when a then begin b end else c end",
+        ),
     ];
-    for (sql, opts) in cases {
-        let r = sqlparse::format(sql, &opts);
-        assert!(r.is_ok(), "case {sql:?} {opts:?}: {r:?}");
+    for (sql, opts, expected) in cases {
+        assert_eq!(sqlparse_rs::format(sql, &opts).as_deref(), Ok(expected), "case {sql:?} {opts:?}");
     }
 }

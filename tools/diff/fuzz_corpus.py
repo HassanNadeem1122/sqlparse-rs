@@ -18,7 +18,9 @@ ATOMS = (
        '.5', 'select', 'from', 'where', 'and', 'or', 'as', 'in', 'case', 'when', 'then', 'end',
        'end if', 'begin', 'join', 'left', 'outer', 'not', 'null', 'like', 'over', 'values', 'go',
        'GO 1', 'for', 'loop', 'if', 'create', 'table', 'insert', 'into', 'ß', 'ı', 'ſ', '²', '٣',
-       'é', 'Ü', '×', ' ', ' ', '\x1c', '´', '日', 'ि']
+       'é', 'Ü', '×', ' ', ' ', '\x1c', '´', '日', 'ि',
+       # letters whose upper, lower and title forms need care
+       'Σ', 'ΟΔΟΣ', 'ﬁ', 'ǆ', 'İ', 'ა', 'ŉ', 'ᾀ']
 )
 
 r = random.Random(SEED)

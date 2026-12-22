@@ -37,6 +37,7 @@ pub struct AlignedIndentFilter {
 }
 
 impl AlignedIndentFilter {
+    /// Create the filter; `chr` is the character used to indent (Python `AlignedIndentFilter(char)`).
     pub fn new(chr: char) -> AlignedIndentFilter {
         AlignedIndentFilter { n: "\n".into(), offset: 0, indent: 0, chr, max_kwd_len: "select".len() as i64 }
     }
@@ -55,18 +56,18 @@ impl AlignedIndentFilter {
     }
 
     fn process_statement(&mut self, t: &mut Tree, list: NodeId) {
-        if let Some(&first) = t.kids(list).first() {
+        if let Some(&first) = t.children(list).first() {
             if t.is_ws(first) && self.indent == 0 {
-                t.kids_mut(list).remove(0);
+                t.children_mut(list).remove(0);
             }
         }
         // `self._process(sql.TokenList(tlist.tokens))`: a new TokenList
         // that *shares* the statement's list and reparents the tokens.
-        let kids = std::mem::take(t.kids_mut(list));
+        let kids = std::mem::take(t.children_mut(list));
         let tmp = t.new_group(Kind::TokenList, kids);
         self.process_node(t, tmp);
-        let kids = std::mem::take(t.kids_mut(tmp));
-        *t.kids_mut(list) = kids;
+        let kids = std::mem::take(t.children_mut(tmp));
+        *t.children_mut(list) = kids;
     }
 
     fn process_parenthesis(&mut self, t: &mut Tree, list: NodeId) {
@@ -84,8 +85,12 @@ impl AlignedIndentFilter {
     }
 
     fn process_identifierlist(&mut self, t: &mut Tree, list: NodeId) {
-        let mut identifiers: Vec<NodeId> =
-            t.kids(list).iter().copied().filter(|&c| !(t.is_ws(c) || t.matches(c, T::Punctuation, &[","]))).collect();
+        let mut identifiers: Vec<NodeId> = t
+            .children(list)
+            .iter()
+            .copied()
+            .filter(|&c| !(t.is_ws(c) || t.matches(c, T::Punctuation, &[","])))
+            .collect();
         if !identifiers.is_empty() {
             identifiers.remove(0);
         }
@@ -138,19 +143,9 @@ impl AlignedIndentFilter {
     }
 
     fn next_token(&self, t: &Tree, list: NodeId, idx: Option<usize>) -> Option<(usize, NodeId)> {
-        let found = t.next_by(list, idx, |t, id| t.matches_regex_set(id, T::Keyword, &SPLIT_WORDS));
-        if let Some((tidx, tok)) = found {
-            if t.normalized(tok) == "BETWEEN" {
-                let found = self.next_token(t, list, Some(tidx));
-                if let Some((tidx2, tok2)) = found {
-                    if t.normalized(tok2) == "AND" {
-                        return self.next_token(t, list, Some(tidx2));
-                    }
-                }
-                return found;
-            }
-        }
-        found
+        super::next_split_token(t, idx, |from| {
+            t.next_by(list, from, |t, id| t.matches_regex_set(id, T::Keyword, &SPLIT_WORDS))
+        })
     }
 
     fn split_kwds(&mut self, t: &mut Tree, list: NodeId) {

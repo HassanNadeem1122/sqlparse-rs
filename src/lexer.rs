@@ -15,6 +15,7 @@ use std::collections::HashMap;
 use std::hash::{BuildHasherDefault, Hasher};
 use std::sync::LazyLock;
 
+use crate::error::SqlParseError;
 use crate::grouping::Limits;
 use crate::keywords_data;
 use crate::tokens::TokenType;
@@ -70,6 +71,12 @@ pub(crate) fn is_digit(c: char) -> bool {
 }
 
 fn simple_lower(c: char) -> char {
+    // Python's regex engine folds case with the simple (one char to one
+    // char) mapping. Rust only exposes the full mapping, which differs for
+    // exactly one lowercase: U+0130 gives "i" plus a combining dot.
+    if c == '\u{130}' {
+        return 'i';
+    }
     let mut it = c.to_lowercase();
     match (it.next(), it.next()) {
         (Some(l), None) => l,
@@ -230,55 +237,105 @@ pub enum Action {
 /// Identifiers for the built-in rules, in Python's order.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Builtin {
+    /// Line comment that starts with `+` (a SQL hint), through its line break: `--+ hint` or `# +hint`.
     CommentSingleHint,
+    /// Line comment, through its line break: `-- text` or `# text` (the `#` must be followed by a space).
     CommentSingle,
+    /// One line break: `\r\n`, `\r` or `\n`.
     Newline,
+    /// One whitespace character (Python's lazy `\s+?`).
     Whitespace,
+    /// `:=`.
     Assignment,
+    /// `::`, as in the typecast `x::int`; emitted as punctuation.
     DoubleColon,
+    /// `*`.
     Wildcard,
+    /// Backtick-quoted name: `` `my col` ``; a doubled backtick inside does not end it.
     BacktickName,
+    /// Name quoted with acute accents: `´my col´`; a doubled `´´` inside does not end it.
     AcuteName,
+    /// A lone `?` placeholder.
     QuestionPlaceholder,
+    /// Python-style placeholder: `%s` or `%(name)s`.
     PercentPlaceholder,
+    /// `$`, `:` or `?` plus a word, not directly after a word character: `$1`, `:name`.
     PrefixedPlaceholder,
+    /// Backslash plus a word: `\d`, `\copy`.
     Command,
+    /// `CASE`, `IN`, `VALUES`, `USING`, `FROM` or `AS`, matched ahead of the name rules so `IN (` stays a keyword.
     SpecialKeyword,
+    /// Name with an `@`, `#` or `##` prefix: `@var`, `#temp`, `##global`.
     AtName,
+    /// Word that a `.` follows (not the `.` of a number like `.5`), lexed as a name: `t` in `t.col`.
     NameBeforeDot,
+    /// Word directly after a `.`, lexed as a name: `col` in `t.col`.
     NameAfterDot,
+    /// Word directly before `(`, lexed as a name even if it is a keyword: `count` in `count(*)`.
     NameBeforeParen,
+    /// Hexadecimal number, optionally negative: `0xFF`, `-0x1a`.
     Hexadecimal,
+    /// Number with an exponent: `1e10`, `-1.5E-3`.
     FloatExponent,
+    /// Number with a decimal point: `1.5`, `1.`, `.5`; a letter or `_` must not follow (Python's `(?![_A-ZÀ-Ü])`).
     Float,
+    /// Integer, optionally negative: `42`, `-7`; a letter or `_` must not follow (Python's `(?![_A-ZÀ-Ü])`).
     Integer,
+    /// Single-quoted string: `'it''s'`; a `''` or `\'` inside does not end it.
     SingleString,
+    /// Double-quoted name: `"my col"`; a `""` or `\"` inside does not end it.
     DoubleString,
+    /// Python's fallback regex `(""|".*?[^\\]")`; it cannot match here and only keeps the rule order aligned.
     DoubleStringFallback,
+    /// Bracket-quoted name: `[my col]`; not matched directly after a word character, `]` or `)`.
     BracketName,
+    /// `JOIN` with its optional modifiers, as one keyword: `LEFT OUTER JOIN`.
     Join,
+    /// `END`, alone or with `IF`, `LOOP`, `WHILE`, `FOR` or `CASE`, as one keyword: `END IF`.
     End,
+    /// `IF EXISTS` or `IF NOT EXISTS`, as one keyword.
     IfExists,
+    /// `NOT NULL`, as one keyword.
     NotNull,
+    /// `ASC` or `DESC`, with `NULLS FIRST` or `NULLS LAST` if present, as one token: `DESC NULLS LAST`.
     OrderNulls,
+    /// `ASC` or `DESC` alone (Python's separate `(ASC|DESC)\b` rule).
     Order,
+    /// `NULLS FIRST` or `NULLS LAST`, as one token.
     Nulls,
+    /// `UNION ALL`, as one keyword.
     UnionAll,
+    /// `CREATE` or `CREATE OR REPLACE`, as one DDL keyword.
     Create,
+    /// `DOUBLE PRECISION`, as one built-in type name.
     DoublePrecision,
+    /// `GROUP BY`, as one keyword.
     GroupBy,
+    /// `ORDER BY`, as one keyword.
     OrderBy,
+    /// `PRIMARY KEY`, as one keyword.
     PrimaryKey,
+    /// `HANDLER FOR`, as one keyword.
     HandlerFor,
+    /// `GO` followed by a number, as one keyword: `GO 5`.
     Go,
+    /// `LATERAL VIEW` plus `EXPLODE`, `INLINE`, `PARSE_URL_TUPLE`, `POSEXPLODE` or `STACK`, as one keyword.
     LateralView,
+    /// Time zone cast with its quoted zone, as one token: `AT TIME ZONE 'UTC'`.
     TzCast,
+    /// `LIKE`, `ILIKE` or `RLIKE`, with a leading `NOT` if present: `NOT LIKE`.
     Like,
+    /// `REGEXP`, with a leading `NOT` and a trailing `BINARY` if present: `NOT REGEXP`.
     Regexp,
+    /// Any word (`\w[$#\w]*`); the keyword tables decide between a keyword type and `Name`.
     Word,
+    /// One of `;`, `:`, `(`, `)`, `[`, `]`, `,`, `.`.
     Punctuation,
+    /// JSON operator such as `->`, `->>`, `#>`, `@>`, `<@`, `?|` or `#-`; also a single `-`.
     JsonOperator,
+    /// A run of `<`, `>`, `=`, `~`, `!` characters: `=`, `<>`, `>=`, `!=`.
     Comparison,
+    /// A run of `+`, `/`, `@`, `#`, `%`, `^`, `&`, `|`, `-` characters: `+`, `||`.
     Operator,
 }
 
@@ -951,8 +1008,8 @@ fn escaped_string(text: &str, i: usize, q: char, last: Option<usize>) -> Option<
 /// in one pass and paired on demand. Mirrors `find_delimited_spans()`.
 #[derive(Default)]
 struct DelimitedSpans {
-    /// start -> (end of opener, tag index, token type), sorted by start.
-    openers: HashMap<usize, (usize, usize, TokenType)>,
+    /// start -> (end of opener, tag index, token type).
+    openers: HashMap<usize, (usize, usize, TokenType), BuildHasherDefault<Fnv1a>>,
     /// Per tag: closer starts and ends, ascending.
     closers: Vec<(Vec<usize>, Vec<usize>)>,
 }
@@ -1035,7 +1092,7 @@ fn dollar_tag_end(text: &str, start: usize) -> Option<usize> {
 /// FNV-1a: much faster than SipHash for the short keys of the keyword
 /// table. The keys are fixed SQL words, so hash flooding is not a concern.
 #[derive(Default)]
-pub struct Fnv1a(u64);
+pub(crate) struct Fnv1a(u64);
 
 impl Hasher for Fnv1a {
     #[inline]
@@ -1057,14 +1114,16 @@ impl Hasher for Fnv1a {
 /// A user-supplied rule: an anchored regex plus the token type it emits.
 #[derive(Clone, Debug)]
 pub struct CustomRule {
-    regex: regex::Regex,
+    regex: regex_automata::meta::Regex,
     action: Action,
 }
 
 /// One entry in the lexer's rule list.
 #[derive(Clone, Debug)]
 pub enum Rule {
+    /// One of the built-in rules.
     Builtin(Builtin),
+    /// A user-supplied regex rule.
     Custom(CustomRule),
 }
 
@@ -1140,16 +1199,29 @@ impl Lexer {
 
     /// Insert a regex rule at `index` (same indexing as Python's
     /// `SQL_REGEX`). The pattern is matched case-insensitively and anchored
-    /// at the current position. Lookbehind is not supported.
-    pub fn insert_regex(&mut self, index: usize, pattern: &str, ttype: TokenType) -> Result<(), regex::Error> {
+    /// at the current position, like Python's `pattern.match(text, pos)`:
+    /// `\b` and `^` see the text before that position. The syntax is the
+    /// `regex` crate's, so lookbehind and backreferences are not supported.
+    ///
+    /// # Errors
+    ///
+    /// [`SqlParseError::InvalidPattern`] if the pattern does not compile.
+    pub fn insert_regex(&mut self, index: usize, pattern: &str, ttype: TokenType) -> Result<(), SqlParseError> {
         let rule = Lexer::regex_rule(pattern, Action::Emit(ttype))?;
         self.rules.insert(index.min(self.rules.len()), rule);
         Ok(())
     }
 
-    /// Build a custom rule.
-    pub fn regex_rule(pattern: &str, action: Action) -> Result<Rule, regex::Error> {
-        let regex = regex::RegexBuilder::new(&format!("^(?:{pattern})")).case_insensitive(true).build()?;
+    /// Build a custom rule. See [`Lexer::insert_regex`] for how it matches.
+    ///
+    /// # Errors
+    ///
+    /// [`SqlParseError::InvalidPattern`] if the pattern does not compile.
+    pub fn regex_rule(pattern: &str, action: Action) -> Result<Rule, SqlParseError> {
+        let regex = regex_automata::meta::Regex::builder()
+            .syntax(regex_automata::util::syntax::Config::new().case_insensitive(true))
+            .build(pattern)
+            .map_err(|e| SqlParseError::InvalidPattern(e.to_string()))?;
         Ok(Rule::Custom(CustomRule { regex, action }))
     }
 
@@ -1185,20 +1257,31 @@ impl Lexer {
 
     /// Tokenize `text` into `(type, value)` pairs.
     pub fn tokenize<'t>(&self, text: &'t str) -> Vec<(TokenType, &'t str)> {
-        let mut out = Vec::with_capacity(text.len() / 3 + 1);
+        let mut out = Vec::with_capacity(text.len() / 8 + 1);
         self.tokenize_into(text, |tt, s| out.push((tt, s)));
         out
     }
 
     /// Tokenize `text`, calling `emit` for each token.
     pub fn tokenize_into<'t>(&self, text: &'t str, mut emit: impl FnMut(TokenType, &'t str)) {
+        self.tokenize_while(text, |ttype, value| {
+            emit(ttype, value);
+            true
+        });
+    }
+
+    /// Tokenize `text`, calling `emit` for each token until it returns
+    /// `false`.
+    pub(crate) fn tokenize_while<'t>(&self, text: &'t str, mut emit: impl FnMut(TokenType, &'t str) -> bool) {
         let spans = DelimitedSpans::find(text);
         let scan = Scan { last_single: text.rfind('\''), last_double: text.rfind('"') };
         let mut pos = 0;
         'outer: while pos < text.len() {
             if spans.has_openers() {
                 if let Some(Some((end, ttype))) = spans.resolve(pos) {
-                    emit(ttype, &text[pos..end]);
+                    if !emit(ttype, &text[pos..end]) {
+                        return;
+                    }
                     pos = end;
                     continue;
                 }
@@ -1212,10 +1295,17 @@ impl Lexer {
                         Some(e) => (e, b.action()),
                         None => continue,
                     },
-                    Rule::Custom(c) => match c.regex.find(&text[pos..]) {
-                        Some(m) => (pos + m.end(), c.action),
-                        None => continue,
-                    },
+                    Rule::Custom(c) => {
+                        // Search the whole text anchored at `pos`, so that
+                        // look-around such as `\b` sees what comes before.
+                        let input = regex_automata::Input::new(text)
+                            .span(pos..text.len())
+                            .anchored(regex_automata::Anchored::Yes);
+                        match c.regex.search(&input) {
+                            Some(m) => (m.end(), c.action),
+                            None => continue,
+                        }
+                    }
                 };
                 if end == pos {
                     // Only a custom regex can match empty. Python would
@@ -1227,18 +1317,23 @@ impl Lexer {
                     Action::Emit(tt) => tt,
                     Action::Keyword => self.keyword_type(value),
                 };
-                emit(tt, value);
+                if !emit(tt, value) {
+                    return;
+                }
                 pos = end;
                 continue 'outer;
             }
             let ch = char_at(text, pos).map_or(1, char::len_utf8);
-            emit(TokenType::Error, &text[pos..pos + ch]);
+            if !emit(TokenType::Error, &text[pos..pos + ch]) {
+                return;
+            }
             pos += ch;
         }
     }
 }
 
 /// Tokenize with the default lexer.
+#[must_use]
 pub fn tokenize(text: &str) -> Vec<(TokenType, &str)> {
     Lexer::default_instance().tokenize(text)
 }
@@ -1250,6 +1345,42 @@ mod tests {
 
     fn lex(s: &str) -> Vec<(TokenType, &str)> {
         tokenize(s)
+    }
+
+    #[test]
+    fn letter_class_matches_python_on_every_code_point() {
+        // `[A-Z\u{c0}-\u{dc}]` under re.IGNORECASE matches 62 non-ASCII code
+        // points in Python 3.12: U+00C0..U+00DC, U+00E0..U+00FC without
+        // U+00F7, and five that fold into the ranges.
+        let got: Vec<u32> = (0x80..=0x10_FFFFu32).filter(|&c| char::from_u32(c).is_some_and(is_letter)).collect();
+        let mut want: Vec<u32> = (0xC0..=0xDC).chain(0xE0..=0xFC).filter(|&c| c != 0xF7).collect();
+        want.extend([0x130, 0x131, 0x17F, 0x212A, 0x212B]);
+        assert_eq!(got, want);
+    }
+
+    #[test]
+    fn literal_letters_fold_like_python() {
+        // The non-ASCII code points that match an ASCII letter under
+        // re.IGNORECASE: two for I, one each for K and S, none for the rest.
+        for upper in b'A'..=b'Z' {
+            let got: Vec<u32> =
+                (0x80..=0x10_FFFFu32).filter(|&c| char::from_u32(c).is_some_and(|ch| ci_eq(ch, upper))).collect();
+            let want: &[u32] = match upper {
+                b'I' => &[0x130, 0x131],
+                b'K' => &[0x212A],
+                b'S' => &[0x17F],
+                _ => &[],
+            };
+            assert_eq!(got, want, "letter {}", upper as char);
+        }
+    }
+
+    #[test]
+    fn dotted_capital_i_is_a_letter() {
+        // Python 0.6.1 on the same inputs.
+        assert_eq!(lex("1\u{130}x"), vec![(T::Name, "1\u{130}x")]);
+        assert_eq!(lex("@\u{130}sim"), vec![(T::Name, "@\u{130}sim")]);
+        assert_eq!(lex("a \u{130}N (1)")[2], (T::Keyword, "\u{130}N"));
     }
 
     #[test]

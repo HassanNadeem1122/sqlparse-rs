@@ -4,7 +4,7 @@
 //! when that value can be expressed in the typed `FormatOptions`; the rest
 //! are marked "Not ported" below (13 cases in total).
 
-use sqlparse::{format, Case, FormatOptions, OutputLanguage, SqlParseError};
+use sqlparse_rs::{format, Case, FormatOptions, OutputLanguage, SqlParseError};
 
 fn fmt(sql: &str, o: &FormatOptions) -> String {
     format(sql, o).unwrap_or_else(|e| panic!("format({sql:?}) failed: {e:?}"))

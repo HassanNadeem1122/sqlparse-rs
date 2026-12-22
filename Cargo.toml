@@ -2,20 +2,34 @@
 name = "sqlparse-rs"
 version = "0.1.0"
 edition = "2021"
-rust-version = "1.88"
-description = "A Rust port of python-sqlparse: SQL splitter, parser and formatter with byte-identical output"
+# The library. The `cli` feature (the sqlformat binary) needs 1.88.
+rust-version = "1.82"
+description = "A Rust port of python-sqlparse 0.6.1: SQL splitter, parser and formatter, checked output-for-output against the original"
 license = "BSD-3-Clause"
 readme = "README.md"
+repository = "https://github.com/HassanNadeem1122/sqlparse-rs"
 keywords = ["sql", "parser", "formatter", "sqlparse"]
 categories = ["parser-implementations", "development-tools"]
-exclude = ["tools/bench/inputs/"]
+include = ["/src", "/tests", "/docs/*.md", "/README.md", "/LICENSE", "/NOTICE", "/AUTHORS"]
 
-[lib]
-name = "sqlparse"
+[features]
+default = []
+# The `sqlformat` binary: `cargo install sqlparse-rs --features cli`. It is
+# the only user of encoding_rs, so the library itself depends on nothing
+# but the regex crates.
+cli = ["dep:encoding_rs"]
 
 [dependencies]
-regex = "1"
-encoding_rs = "0.8"
+regex = "1.9"
+# Already part of `regex`. Used directly to match custom lexer rules at an
+# offset with the text before it as context.
+regex-automata = "0.4"
+encoding_rs = { version = "0.8", optional = true }
 
 [dev-dependencies]
-serde_json = "1"
+serde_json = "1.0.157"
+
+[[bin]]
+name = "sqlformat"
+path = "src/bin/sqlformat/main.rs"
+required-features = ["cli"]

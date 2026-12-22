@@ -10,6 +10,7 @@ use crate::utils::py_split_ws;
 #[derive(Default)]
 pub(crate) struct StatementSplitter {
     block_stack: Vec<&'static str>,
+    /// Written but never read, as in Python (`_parenthesis_level`).
     parenthesis_level: usize,
     unconfirmed_start: Option<&'static str>,
     is_create: bool,
@@ -183,23 +184,4 @@ impl StatementSplitter {
         }
         flush
     }
-}
-
-/// Split a token stream into statements, each a list of `(type, value)`.
-/// Mirrors `StatementSplitter.process`, including dropping a trailing
-/// statement that is only whitespace.
-pub(crate) fn split_tokens<V: AsRef<str>>(tokens: impl IntoIterator<Item = (T, V)>) -> Vec<Vec<(T, V)>> {
-    let mut sp = StatementSplitter::default();
-    let mut out = Vec::new();
-    let mut cur: Vec<(T, V)> = Vec::new();
-    for (tt, v) in tokens {
-        if sp.feed(tt, v.as_ref()) {
-            out.push(std::mem::take(&mut cur));
-        }
-        cur.push((tt, v));
-    }
-    if !cur.is_empty() && !cur.iter().all(|(tt, _)| tt.is_a(T::Whitespace)) {
-        out.push(cur);
-    }
-    out
 }

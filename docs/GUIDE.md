@@ -10,37 +10,39 @@ The crate is not on crates.io yet. Add it from GitHub:
 
 ```toml
 [dependencies]
-sqlparse = { git = "https://github.com/HassanNadeem1122/sqlparse-rs", package = "sqlparse-rs" }
+sqlparse-rs = { git = "https://github.com/HassanNadeem1122/sqlparse-rs" }
 ```
 
-Install the CLI:
+The library needs Rust 1.82 or newer and depends only on the `regex` crates.
+
+The CLI is behind the `cli` feature and needs Rust 1.88:
 
 ```sh
-cargo install --git https://github.com/HassanNadeem1122/sqlparse-rs
+cargo install --locked --features cli --git https://github.com/HassanNadeem1122/sqlparse-rs
 sqlformat --help
 ```
 
-You need Rust 1.88 or newer.
+Python's sqlparse installs a script with the same name. If both are installed, the one that comes first on your `PATH` runs.
 
 ## Split a script into statements
 
 ```rust
-let stmts = sqlparse::split("select 1; select 2;\n-- done\nselect 3");
+let stmts = sqlparse_rs::split("select 1; select 2;\n-- done\nselect 3");
 assert_eq!(stmts, ["select 1;", "select 2;", "-- done\nselect 3"]);
 ```
 
 `split` keeps each statement's text as written, trimmed at both ends. Spaces and a same-line `--` comment after a semicolon stay with that statement; a line break starts the next one, which is why `-- done` opens the third statement. Semicolons inside strings, comments, `BEGIN ... END` blocks and dollar-quoted bodies do not split. To drop trailing semicolons:
 
 ```rust
-let lexer = sqlparse::Lexer::default_instance();
-let stmts = sqlparse::split_with(lexer, "select 1; select 2;", true);
+let lexer = sqlparse_rs::Lexer::default_instance();
+let stmts = sqlparse_rs::split_with(lexer, "select 1; select 2;", true);
 assert_eq!(stmts, ["select 1", "select 2"]);
 ```
 
 ## Format SQL
 
 ```rust
-use sqlparse::{format, Case, FormatOptions};
+use sqlparse_rs::{format, Case, FormatOptions};
 
 let opts = FormatOptions {
     reindent: true,
@@ -81,9 +83,9 @@ assert_eq!(out, "SELECT id,\n       name\nFROM users\nWHERE active = 1\nORDER BY
 `parse` returns one `Statement` per statement. Each statement owns an arena of nodes; you look at them through `Node` handles, which are cheap to copy.
 
 ```rust
-use sqlparse::{Kind, TokenType};
+use sqlparse_rs::{Kind, TokenType};
 
-let stmts = sqlparse::parse("select u.name as n, count(*) from users u group by 1").unwrap();
+let stmts = sqlparse_rs::parse("select u.name as n, count(*) from users u group by 1").unwrap();
 let stmt = &stmts[0];
 assert_eq!(stmt.get_type(), "SELECT");
 
@@ -128,9 +130,9 @@ Python sqlparse compares token types in two ways, and so does this crate:
 ## Tokenize only
 
 ```rust
-use sqlparse::TokenType;
+use sqlparse_rs::TokenType;
 
-let toks = sqlparse::tokenize("select 'a''b' -- hi");
+let toks = sqlparse_rs::tokenize("select 'a''b' -- hi");
 assert_eq!(toks[0], (TokenType::KeywordDML, "select"));
 assert_eq!(toks[2], (TokenType::StringSingle, "'a''b'"));
 assert_eq!(toks[4], (TokenType::CommentSingle, "-- hi"));
@@ -141,7 +143,7 @@ assert_eq!(toks[4], (TokenType::CommentSingle, "-- hi"));
 Python sqlparse lets you change the global lexer. Here you build your own `Lexer` and pass it to the `*_with` functions, which keeps parsing thread-safe.
 
 ```rust
-use sqlparse::{Lexer, TokenType};
+use sqlparse_rs::{Lexer, TokenType};
 
 let mut lexer = Lexer::new();
 // Earlier tables win, so new keywords only fill gaps.
@@ -149,10 +151,10 @@ lexer.add_keywords([("BACON", TokenType::NameBuiltin), ("SPAM", TokenType::Keywo
 // Insert a regex rule at the same index you would use in Python's SQL_REGEX.
 lexer.insert_regex(38, r"ZORDER\s+BY\b", TokenType::Keyword).unwrap();
 
-let stmts = sqlparse::parse_with(&lexer, "select * from foo zorder by bar").unwrap();
+let stmts = sqlparse_rs::parse_with(&lexer, "select * from foo zorder by bar").unwrap();
 ```
 
-Regex rules are anchored at the current position and case-insensitive, like Python's. They use the `regex` crate, so lookbehind is not available.
+Regex rules are case-insensitive and matched at the current position with the text before it as context, like Python's `pattern.match(text, pos)`, so `\b` and `^` behave as they do there. The syntax is the `regex` crate's: no lookbehind and no backreferences. A pattern that doesn't compile returns `SqlParseError::InvalidPattern`.
 
 ## Errors and limits
 
@@ -160,20 +162,20 @@ The grouping engine has the same denial-of-service guards as Python: nesting dee
 
 ```rust
 let deep = "(".repeat(200) + &")".repeat(200);
-assert!(matches!(sqlparse::parse(&deep), Err(sqlparse::SqlParseError::MaxDepth(100))));
+assert!(matches!(sqlparse_rs::parse(&deep), Err(sqlparse_rs::SqlParseError::MaxDepth(100))));
 ```
 
 Python lets you raise or switch off these limits by assigning `grouping.MAX_GROUPING_DEPTH` and `MAX_GROUPING_TOKENS`. Here they live on the `Lexer`:
 
 ```rust
-use sqlparse::{grouping::Limits, Lexer};
+use sqlparse_rs::{grouping::Limits, Lexer};
 
 let mut lexer = Lexer::new();
 lexer.set_limits(Limits { max_tokens: None, ..Limits::default() });
 // A 15,000-column SELECT now parses instead of returning MaxTokens.
 ```
 
-With `max_depth: None`, a hard recursion ceiling of 500 levels still applies and returns `SqlParseError::Recursion` ("Maximum recursion depth exceeded", Python's message for the same case). A test runs this on a 1 MiB stack to make sure deep input fails cleanly instead of overflowing.
+With `max_depth: None`, a fixed ceiling of 500 levels still applies and returns `SqlParseError::Recursion` ("Maximum recursion depth exceeded", Python's message when it hits its interpreter recursion limit). Python's own ceiling depends on the operation: with the limit off it parses about 900 nested parentheses but fails to reindent 400. Tests run the deepest accepted input through every filter on a 1 MiB stack, so deep input fails cleanly instead of overflowing.
 
 `split` and plain `format` (no grouping options) never fail.
 
@@ -182,8 +184,8 @@ With `max_depth: None`, a hard recursion ceiling of 500 levels still applies and
 `FilterStack` is public, so you can build your own pipeline the way Python code appends to `stack.preprocess`, `stack.stmtprocess` and `stack.postprocess`:
 
 ```rust
-use sqlparse::filters::{OutputFilter, OutputLanguage, StmtFilter, StripCommentsFilter, TokenFilter};
-use sqlparse::{Case, FilterStack, Lexer};
+use sqlparse_rs::filters::{OutputFilter, OutputLanguage, StmtFilter, StripCommentsFilter, TokenFilter};
+use sqlparse_rs::{Case, FilterStack, Lexer};
 
 let mut stack = FilterStack::new();
 stack.enable_grouping();
@@ -200,7 +202,7 @@ To edit trees yourself, `Statement::tree_mut()` gives you the arena. `Tree` has 
 
 ## The `sqlformat` CLI
 
-Same flags as Python's `sqlformat`:
+Same flags as Python's `sqlformat`, parsed the way argparse parses them (`-rk upper`, `-o=out.sql`, `--key` as a prefix of `--keywords`):
 
 ```sh
 sqlformat -r -k upper query.sql          # reindent, upper-case keywords
@@ -210,26 +212,40 @@ sqlformat -r --in-place a.sql b.sql      # rewrite files
 sqlformat --encoding gbk legacy.sql      # non-UTF-8 input
 ```
 
-Exit codes: 0 on success, 1 when a file fails (bad input, unreadable file, invalid option value), 2 for usage errors. A formatting error never truncates the output file, because formatting happens before the file is opened.
+`--help` prints the same text as Python's. Usage errors print argparse's messages and exit with 2; a file that fails (unreadable, undecodable, over a limit) prints one `[ERROR]` line, exits with 1, and does not stop the other files. The tests replay 229 command lines recorded from Python's tool and compare output, messages and exit codes.
 
-`--encoding` takes Python codec names (`utf-8`, `utf-8-sig`, `latin-1`, `ascii`, `cp1252`, `cp1251`, `gbk`, `shift_jis`, ...). Python's spelling rules apply: case doesn't matter, and `-`, `_` and spaces are interchangeable. `latin-1` maps each byte to the code point of the same value and `ascii` rejects bytes above 0x7F, as in Python. (The WHATWG rules most Rust encoding libraries follow treat both as windows-1252. An early build of this port did too, until the drift audit caught it.)
+`--in-place` and `-o` write to a temporary file beside the target and rename it into place, so a failed write leaves the original as it was. (Python opens the target for writing first.)
 
-Deliberate differences from the Python tool:
+### Encodings
+
+`--encoding` takes Python's codec names with Python's spelling rules: case doesn't matter, and `-`, `_` and spaces are interchangeable.
+
+| Codecs | How they match Python |
+|---|---|
+| `utf-8`, `utf-8-sig`, `utf-16` and `utf-32` (with `-le` / `-be`), `latin-1`, `ascii` | Exact |
+| 61 single-byte codecs: `cp1250` to `cp1258`, `cp437`, `cp850`, `cp866` and the other DOS pages, `iso8859-2` to `-16`, `koi8-r`, `koi8-u`, the `mac-*` family, `tis-620` and more | Exact. Their tables are generated from Python (`tools/gen_codecs.py`), and a test decodes and encodes every byte of every codec against Python's answers. |
+| `gbk`, `gb2312`, `gb18030`, `big5`, `shift_jis`, `euc_jp`, `euc_kr`, `iso2022_jp` | Close. These use `encoding_rs`, which follows the WHATWG tables: a few characters map differently, and some byte sequences Python rejects are accepted. |
+| EBCDIC pages, `cp932` / `cp949` / `cp950`, `utf-7` and other rare codecs | Not supported: `[ERROR] ... unsupported encoding` |
+
+### Differences from the Python tool
 
 - Output always uses `\n` line endings. Python's text mode writes `\r\n` on Windows.
 - Stdout is always UTF-8. Python writes in the console's code page, which mangles non-ASCII text on a default Windows console.
-- Undecodable input or an unknown codec is reported as `[ERROR] Failed to read ...` with exit code 1. Python crashes with a `UnicodeDecodeError` or `LookupError` traceback.
+- Where Python ends in a traceback (unknown encoding, undecodable input, unencodable output), the tool prints one `[ERROR]` line and exits with 1.
+- `--version` prints this crate's version, not 0.6.1.
+- With `-r`, an `--indent_width` above 10,000 is refused. Python keeps going until memory runs out.
+- `utf-16` and `utf-32` output is always little-endian with a byte-order mark.
 
 ## Coming from Python
 
 | Python | Rust |
 |---|---|
-| `sqlparse.split(sql)` | `sqlparse::split(sql)` |
-| `sqlparse.split(sql, strip_semicolon=True)` | `sqlparse::split_with(Lexer::default_instance(), sql, true)` |
-| `sqlparse.format(sql, reindent=True)` | `sqlparse::format(sql, &FormatOptions { reindent: true, ..Default::default() })?` |
-| `sqlparse.parse(sql)` | `sqlparse::parse(sql)?` |
+| `sqlparse.split(sql)` | `sqlparse_rs::split(sql)` |
+| `sqlparse.split(sql, strip_semicolon=True)` | `sqlparse_rs::split_with(Lexer::default_instance(), sql, true)` |
+| `sqlparse.format(sql, reindent=True)` | `sqlparse_rs::format(sql, &FormatOptions { reindent: true, ..Default::default() })?` |
+| `sqlparse.parse(sql)` | `sqlparse_rs::parse(sql)?` |
 | `sqlparse.parsestream(fp)` | read the file to a `String`, then `parse` |
-| `sqlparse.lexer.tokenize(sql)` | `sqlparse::tokenize(sql)` |
+| `sqlparse.lexer.tokenize(sql)` | `sqlparse_rs::tokenize(sql)` |
 | `stmt.tokens` | `stmt.tokens()` |
 | `tok.tokens[2]` | `tok.tokens()[2]` or `tok.get(2)` |
 | `tok.tokens[-1]` | `tok.get(-1)` |

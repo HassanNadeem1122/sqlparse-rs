@@ -1,0 +1,17 @@
+[
+  {"reindent_aligned": true, "keyword_case": "upper", "strip_comments": true},
+  {"reindent": true, "comma_first": true},
+  {"reindent": true, "indent_width": 8, "wrap_after": 60},
+  {"reindent": true, "use_space_around_operators": true, "strip_comments": true},
+  {"identifier_case": "capitalize"},
+  {"keyword_case": "lower", "identifier_case": "upper", "reindent_aligned": true},
+  {"reindent": true, "output_format": "php"},
+  {"reindent_aligned": true, "output_format": "python"},
+  {"truncate_strings": 2, "truncate_char": "…"},
+  {"strip_whitespace": true, "strip_comments": true, "output_format": "php"},
+  {"reindent": true, "indent_tabs": true, "indent_columns": true},
+  {"reindent": true, "wrap_after": 1},
+  {"reindent": true, "compact": true},
+  {"reindent": true, "indent_after_first": true, "comma_first": true, "keyword_case": "capitalize"},
+  {"use_space_around_operators": true, "reindent_aligned": true}
+]

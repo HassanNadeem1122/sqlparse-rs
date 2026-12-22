@@ -8,8 +8,11 @@ use crate::utils::{py_capitalize, py_len, py_lower, py_prefix, py_strip, py_uppe
 /// Case conversion used by `keyword_case` and `identifier_case`.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Case {
+    /// Upper case: `select` becomes `SELECT`.
     Upper,
+    /// Lower case: `SELECT` becomes `select`.
     Lower,
+    /// First character upper case, the rest lower case: `select` becomes `Select`.
     Capitalize,
 }
 
@@ -24,6 +27,7 @@ impl Case {
         }
     }
 
+    /// Convert `s` to this case, as Python's `str.upper`, `str.lower` and `str.capitalize` do.
     pub fn apply(self, s: &str) -> String {
         match self {
             Case::Upper => py_upper(s),
@@ -42,7 +46,12 @@ pub enum TokenFilter {
     /// value starts with a double quote.
     IdentifierCase(Case),
     /// `TruncateStringFilter`.
-    TruncateStrings { width: usize, chr: String },
+    TruncateStrings {
+        /// Longest string content to keep, in characters; longer strings are cut to this length.
+        width: usize,
+        /// Text appended to a cut string, e.g. `[...]`.
+        chr: String,
+    },
 }
 
 impl TokenFilter {

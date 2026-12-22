@@ -5,7 +5,7 @@ Sources:
   2. every file in upstream tests/files,
   3. random SQL stitched together from fragments (seeded, reproducible).
 
-Usage: python tools/diff/corpus.py <upstream checkout> [n_random]
+Usage: python tools/diff/corpus.py <upstream checkout> [n_random] [seed] [out.json]
 Writes tools/diff/corpus.json: a list of SQL strings.
 """
 import ast
@@ -121,11 +121,11 @@ def rand_sql(r):
     return r.choice(['', ' ', ' ', ' ']).join(parts)
 
 
-r = random.Random(20261220)
+r = random.Random(int(sys.argv[3]) if len(sys.argv) > 3 else 20261220)
 for _ in range(N_RANDOM):
     add(rand_sql(r))
 
-out = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'corpus.json')
+out = sys.argv[4] if len(sys.argv) > 4 else os.path.join(os.path.dirname(os.path.abspath(__file__)), 'corpus.json')
 with open(out, 'w', encoding='utf-8') as fh:
     json.dump(corpus, fh, ensure_ascii=False)
 print(len(corpus), 'inputs ->', out)

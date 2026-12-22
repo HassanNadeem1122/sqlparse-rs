@@ -2,32 +2,36 @@
 
 ## The pick
 
-[python-sqlparse](https://github.com/andialbrecht/sqlparse) is a non-validating SQL parser, splitter and formatter. It has about 4,000 GitHub stars and a BSD licence, and PyPI served it 128 million times in the month before this port (pypistats.org, December 2026). Django lists it as a hard dependency: `DatabaseOperations.prepare_sql_script` splits multi-statement SQL scripts with `sqlparse.split` and strips comments with `sqlparse.format`, and `format_debug_sql` calls `sqlparse.format(sql, reindent=True, keyword_case="upper")` (both in `django/db/backends/base/operations.py`). The project has been maintained since 2009 and is pure Python.
+[python-sqlparse](https://github.com/andialbrecht/sqlparse) is a non-validating SQL parser, splitter and formatter. It has about 4,000 GitHub stars and a BSD licence, and PyPI served it 128 million times in the month before this port (pypistats.org, December 2026). Django lists it as a hard dependency: `DatabaseOperations.prepare_sql_script` splits multi-statement SQL scripts with `sqlparse.split` and strips comments with `sqlparse.format`, and `format_debug_sql` calls `sqlparse.format(sql, reindent=True, keyword_case="upper")` (both in `django/db/backends/base/operations.py`).
 
-Pure Python makes it slow. sqlparse runs an ordered list of about 50 regular expressions at every character position, then makes 25 grouping passes over the token list. On the machine used here it splits about 126,000 characters of SQL per second and parses about 44,000 (from the 500-INSERT file below). That is fine for one query. At that rate, splitting a 50 MB dump takes over six minutes.
+The project dates from 2009 and is pure Python. In November 2026 its author [announced the end of maintenance](https://github.com/andialbrecht/sqlparse/discussions/945) and made 0.6.1 the final release. That makes it a fixed target: a port that reproduces 0.6.1 will not fall behind.
+
+Pure Python also makes it slow. sqlparse runs an ordered list of about 50 regular expressions at every character position, then makes 25 grouping passes over the token list. On the machine used here it splits about 245,000 characters of SQL per second and parses about 82,000 (the 500-INSERT file below).
 
 At 4,398 lines of library code and 3,816 lines of tests, it is also small enough to port completely.
 
 ## Goal
 
-Output-for-output compatibility with sqlparse 0.6.1 (git `7d5bbe3`). Same tokens, same tree, same formatted text, byte for byte, including the bugs. If the port formatted SQL almost the same way, every difference would show up as a diff in someone's migration files. So when Python does something odd, the port copies it, with a comment saying why.
+Output-for-output compatibility with sqlparse 0.6.1 (git `7d5bbe3`). Same tokens, same tree, same formatted text, including the bugs. If the port formatted SQL almost the same way, every difference would show up as a diff in someone's migration files. So when Python does something odd, the port copies it, with a comment saying why.
 
 ## What got built
 
 | Part | Rust lines | Python lines it replaces |
 |---|---:|---:|
-| Lexer (`src/lexer.rs`) | 1,292 | 174 |
-| Token tree (`src/sql.rs`) | 1,264 | 664 |
-| Grouping engine (`src/grouping.rs`) | 704 | 544 |
-| Filters (`src/filters/`) | 1,247 | 885 |
-| Splitter, formatter, utils, token types, errors, entry points | 1,089 | 775 |
-| CLI (`src/bin/sqlformat.rs`) | 477 | 245 |
-| Generated tables (keywords, Unicode classes) | 1,679 | 1,111 (`keywords.py`, including the regex list) |
-| **Library + CLI total** | **7,752** | **4,398** |
-| Tests (`tests/`) | 4,711 | 3,816 |
-| Differential harness, benchmarks, generators | 931 | - |
+| Lexer (`src/lexer.rs`) | 1,423 | 174 |
+| Token tree (`src/sql.rs`) | 1,295 | 664 |
+| Grouping engine (`src/grouping.rs`) | 760 | 544 |
+| Filters (`src/filters/`) | 1,309 | 885 |
+| Splitter, formatter, utils, token types, errors, entry points | 1,179 | 775 |
+| CLI (`src/bin/sqlformat/`): argparse-compatible parser, codecs | 1,268 | 245 |
+| Generated tables (keywords, Unicode classes, 61 codecs) | 2,913 | 1,111 (`keywords.py`) |
+| **Library + CLI total** | **10,147** | **4,398** |
+| Tests (`tests/*.rs`) | 5,849 | 3,816 |
+| Differential harness, benchmarks, generators | 1,496 | - |
 
-That is about 13,400 lines in total. The Rust is longer mainly because of the lexer (next section) and because Python's dynamic dispatch (`getattr(self, '_process_' + name)`) becomes explicit `match` statements.
+The Rust is longer mainly because of the lexer (next section) and because Python's dynamic dispatch (`getattr(self, '_process_' + name)`) becomes explicit `match` statements.
+
+The code was written by an AI coding agent (Claude Code) working to a brief, as the README says. That is why this document is mostly about verification: with nobody reading each line as it was typed, the checks are the evidence.
 
 ## Design decisions
 
@@ -50,6 +54,8 @@ Naive backtracking would make the string rules quadratic. But `'(''|\\'|[^'])*'`
 
 `tools/gen_unicode.py` settles this by asking Python's `re` module about every code point and writing the answers out as range tables (63 ranges for `\d`, 744 for `\w`, 8 for `\s`). The lexer binary-searches them.
 
+The same idea later fixed two bugs that the first release shipped with (see [After the first release](#after-the-first-release)): case folding and titlecase also turned out to need Python's answers instead of Rust's.
+
 ### An arena, and keeping Python's stale data
 
 sqlparse's tree is made of mutable objects with parent pointers, and the grouping passes and filters rewrite it in place. In Rust that maps to an arena: every node lives in one `Vec` per statement, and nodes refer to each other by index. Grouping can then move children between lists without fighting the borrow checker, and a `Node` handle (tree reference plus index) gives read access with Python's method names.
@@ -65,92 +71,113 @@ Python's `ttype in T.Name` matches `Name` and all its subtypes, but `ttype in (T
 
 ## How it was verified
 
-There were four layers. The ported upstream suite passed on its first run and found no port bugs. The other three each found something.
-
 ### 1. Upstream's own test suite, ported
 
-All ten test files (3,816 lines of pytest) were ported to Rust integration tests. Four AI agents did this in parallel, each with the same brief: port faithfully, don't touch `src/`, and if a test fails, check what real Python returns before calling it a port bug.
+Upstream has 325 test functions in ten files (3,816 lines of pytest). Four AI agents ported them in parallel, each with the same brief: port faithfully, don't touch `src/`, and if a test fails, check what real Python returns before calling it a port bug.
 
-| File | Rust tests | Pass | Ignored |
-|---|---:|---:|---:|
-| `test_tokenize.py` | 27 | 27 | 0 |
-| `test_split.py` | 36 | 36 | 0 |
-| `test_grouping.py` | 62 | 62 | 0 |
-| `test_parse.py` | 52 | 52 | 0 |
-| `test_format.py` | 64 | 62 | 2 |
-| `test_regressions.py` | 48 | 47 | 1 |
-| `test_cli.py` | 22 | 22 | 0 |
-| `test_dos_prevention.py` | 8 | 8 | 0 |
-| `test_keywords.py`, `test_utils.py` | 3 | 3 | 0 |
-| **Total** | **322** | **319** | **3** |
+| Upstream file | Test functions | Ported | Not ported |
+|---|---:|---:|---|
+| `test_tokenize.py` | 27 | 27 | |
+| `test_split.py` | 36 | 36 | |
+| `test_grouping.py` | 62 | 62 | |
+| `test_parse.py` | 52 | 52 | |
+| `test_format.py` | 67 | 63 | 4 need invalid option values |
+| `test_regressions.py` | 48 | 48 | |
+| `test_cli.py` | 22 | 20 | 2 merged into neighbours |
+| `test_dos_prevention.py` | 8 | 8 | |
+| `test_keywords.py`, `test_utils.py` | 3 | 3 | |
+| **Total** | **325** | **319** | **6** |
 
-One of the `format` tests is an addition: it checks the error that `right_margin` returns. The three ignored tests are the ones upstream marks `xfail`. Two still fail in Rust in exactly the way they fail in Python. The third (`test_issue484_comments_and_newlines`) actually passes in both Python 0.6.1 and Rust, so upstream's `xfail` marker is out of date.
+The two merged CLI tests exist upstream because `cli.main()` and `python -m sqlparse.cli` are separate entry points; one binary replaces both. The four dropped `test_format.py` tests pass invalid option values such as `keyword_case='foo'`, which Rust's typed options can't express; nine more such cases inside ported tests are marked in the file as not ported. Two ported tests are ignored: upstream marks them `xfail`, and they fail in Rust exactly as they fail in Python. A third `xfail` passes in both Python 0.6.1 and Rust, so it runs. Tests that relied on Python-only features were adapted and say so: a private `Lexer` in place of the global one, strings in place of streams.
 
-What couldn't be ported directly: 13 cases in `test_format.py` that pass invalid option *values* (`keyword_case='foo'`, `reindent=2`, `indent_width='foo'`). Rust's typed options make those mistakes impossible to express, so they're listed in the file as not ported, with the reason. One `remove_quotes(None)` case was dropped for the same reason.
+These tests passed on their first run. That says less than it sounds like: the port was written from the same source the tests exercise, and a later review found that several upstream tests can't fail (they assert that `"SELECT"` appears in output whose input already contained it). Those now compare against Python's exact output.
 
 ### 2. Differential testing against Python
 
-The differential harness (`tools/diff/`) runs Python sqlparse and the Rust port on the same inputs and compares 19 outputs per input: the token stream, `split()`, the full tree dump, names and aliases of every identifier and function, and `format()` under 15 option combinations.
+The differential harness (`tools/diff/`) runs Python sqlparse and the Rust port on the same inputs and compares 19 outputs per input: the token stream, `split()`, the full tree dump, names and aliases of every identifier and function, and `format()` under 15 option combinations. A second list of 15 combinations brings the total to 30.
 
-| Corpus | Inputs | Comparisons | Mismatches |
+| Corpus | Inputs | Comparisons (both option lists) | Differences |
 |---|---:|---:|---:|
-| Every string literal in upstream's tests, every `tests/files/*.sql`, 3,000 template-generated queries | 4,008 | 76,152 | 0 |
-| Character-level fuzz: random strings weighted toward quotes, comment markers, `$`, brackets, digits, odd Unicode | 12,000 | 228,000 | 0 |
+| Every string literal in upstream's tests, every `tests/files/*.sql`, 3,000 template-generated queries | 4,008 | 152,304 | 0 |
+| Random strings weighted toward quotes, comment markers, `$`, brackets, digits and awkward Unicode | 12,000 | 456,000 | 0 |
+| Real SQL: [sqlfluff](https://github.com/sqlfluff/sqlfluff)'s test fixtures for 28 dialects, 18,130 statements (commit `89191c3`) | 2,513 | 95,494 | 0 |
 
-The first run had 3 mismatches, all from one input containing `²` (the Unicode issue above). Every run since that fix has had zero, including the runs after each performance change below.
+The zeros are the state after fixing what the harness found: one bug before the first release and three after it. Each is described in this document.
 
-### 3. Drift audit
+### 3. Invariants on random input
 
-The coalmine `drift-canary` skill compared the Python public API with the Rust one, looking for breaking changes and untested surface. It found:
+`tests/invariants.rs` checks properties that need no Python, on about 20,000 seeded random strings that include arbitrary Unicode: the tokens always rebuild the input, `parse` loses no text, `split` returns trimmed non-empty statements, and `format` under ten option sets never panics and fails only with a limit error. It also formats the deepest nesting the limits allow on a 1 MiB stack, the size of the main thread on Windows.
 
-| Severity | Finding | Fix |
-|---|---|---|
-| HIGH | CLI `--encoding latin-1` was rejected outright, and `latin1` / `iso-8859-1` / `ascii` decoded as windows-1252. `encoding_rs` follows the WHATWG standard, which maps those names to windows-1252; Python doesn't. Bytes 0x80–0x9F came out as `€`, `Ÿ`, ... instead of control characters. | The CLI now resolves Python codec names itself: byte-for-byte latin-1, strict ascii, Python's cp1252 (which leaves five bytes undefined). Tested against Python's own decoding. |
-| CRITICAL (contract) | Python lets callers raise or disable the grouping limits (`MAX_GROUPING_TOKENS = None`). The port had them as constants, so a script with more than 10,000 tokens in one list could not be parsed at all. | `Limits` on the `Lexer`, defaulting to Python's values, plus a hard recursion ceiling so `max_depth: None` can't overflow the stack (tested on a 1 MiB stack). |
-| MEDIUM | The tree-editing methods (`group_tokens`, `insert_before`, ...) were crate-private, so users couldn't write custom filters the way Python users do. | Made public under Python's names, with Python's semantics documented. |
-| - | About 17 public functions had no test. | `tests/port_extras.rs`, with expected values taken from Python. |
+### 4. Audits
 
-A second pass, run on the finished code, diffed all 55 public Python names against the Rust source, visibility included. It found two more gaps: `token_not_matching` existed but was crate-private, and nothing public matched Python's `token_matching(funcs, idx)`, which searches *from* `idx` rather than after it (a test agent had worked around this by slicing by hand). Both are now public and tested. A `rot-canary` code-health scan in the same round found that `Node::match_regex` panicked on an invalid user pattern where Python raises `re.error`. It now returns a `Result` and compiles patterns lazily, as Python does.
+Two rounds of review compared the port with the Python API and scanned it for defects, using the coalmine audit skills and, in the second round, four reviewing agents working in parallel (one of them told to read the repository as a skeptical Rust engineer deciding whether to hire its author).
 
-Not changed, by design: there is no global mutable lexer (Python's `Lexer.get_default_instance().add_keywords(...)` changes parsing for the whole process; here you pass a `Lexer`), and the library takes strings, not file objects or bytes.
+The first round, before release, found that the CLI rejected `--encoding latin-1` and decoded `latin1` and `ascii` as windows-1252; that the grouping limits, which Python lets callers raise, were constants; that the tree-editing methods were private; and that `match_regex` panicked on an invalid pattern.
 
-### 4. Doctests and a code-health scan
+## After the first release
 
-Every example in the guide was run through Python first, which caught a wrong one: the draft claimed a `-- comment` after a semicolon stays with the previous statement, but sqlparse starts a new statement at the line break. The Rust examples now run as doctests, so they fail the build if the code changes under them. The `rot-canary` scans found nothing in the test files; their one library finding, the `match_regex` panic, is covered above.
+The first release claimed "byte for byte" compatibility on the strength of 304,152 comparisons with no difference. A second round of testing, with inputs and options the first round hadn't used, showed that claim was too strong.
+
+**Three more bugs in the library**, all in how Unicode letters change case:
+
+| Input | Python | First release | Cause |
+|---|---|---|---|
+| `identifier_case="capitalize"` on a name starting with `ß` | `Ss...` | `SS...` | `str.capitalize()` titlecases the first letter. The port uppercased it. 135 code points differ. |
+| The same option on `ΟΔΟΣ` | `Οδος` | `Οδοσ` | Lowercasing has a rule for a final sigma. The port lowercased one character at a time. |
+| `1İx`, `@İname` | one token | two tokens | Python's regex engine folds `İ` (U+0130) to `i`, so it counts as a letter in `[A-Z]`. Rust's lowercase of `İ` is two characters, and the port's folding gave up on it. |
+
+The first release's own list of limits said that case folding "relies on Rust's simple case mapping agreeing with Python's". It didn't, for one letter out of 1.1 million code points. The fix is the same as for `\w` and `\d`: `tools/gen_unicode.py` now asks Python for every titlecase exception, and unit tests check the folding rules against Python's answer for every code point. The first round missed these because its 15 option combinations never used `capitalize` on identifiers and its random alphabet had no `İ`.
+
+**Problems the reviewers found:**
+
+- Deeply nested `BEGIN ... END` blocks reached three tree-walking passes that had no depth guard. With the token limit lifted, hostile input could overflow the stack. The passes now stop with the same error Python gives.
+- Custom lexer rules were matched against a slice of the text, so a rule starting with `\b` or `^` behaved differently from Python's `pattern.match(text, pos)`.
+- Tree-editing methods panicked on an out-of-range index where Python clamps.
+- `format` held the whole input's tokens in memory. Python streams statement by statement. On a 32 MB file the port's peak memory was 862 MB; it is now 70 MB.
+- The `sqlformat` CLI had 19 defects of its own: legacy encodings decoded with web-standard tables instead of Python's, an option could swallow the flag after it, and a non-Unicode filename, a closed pipe or a huge `--indent_width` could crash it. It now parses arguments the way argparse does, takes its single-byte codec tables from Python, and replays 229 command lines recorded from Python's tool as tests.
+- Upstream's end of maintenance, and the unrelated `sqlparse` crate on crates.io, were missing from the README. The library pulled in the CLI's encoding dependency by default.
+- The README's numbers could not all be reproduced from its own commands.
+
+**Benchmarks redone.** Early benchmark runs reported a median speedup of 83x, which came from timing Python inside one long-running process on a laptop on battery; Windows slows such a process to about half speed. That number was never published, but the table that was (24x to 43x) came from the same battery-powered laptop and had wide spreads. The method section below describes the current measurement.
 
 ### Final count
 
-371 tests pass, 0 fail and 3 are ignored (upstream's xfails): 319 from upstream's suite, 26 for the extra API, 16 unit tests and 10 doctests. The 304,152 differential comparisons have zero mismatches, and `cargo clippy --all-targets` is clean.
+411 tests pass, 0 fail and 2 are ignored (upstream's `xfail`s): 317 ported from upstream's suite and 94 written for this port (32 for API upstream doesn't cover, 10 invariants on random input, 22 for the CLI including the replay of 229 recorded Python command lines, 19 unit tests, 10 doctests and 1 for `right_margin`). The 703,798 differential comparisons show 0 differences. `cargo clippy` is clean with and without the `cli` feature. CI runs the tests on Linux, Windows and macOS, repeats the comparison against Python on a smaller corpus, regenerates the tables to check they are current, and checks licences and advisories.
 
 ## Performance
 
-| Operation on `dump_500.sql` | Python | Rust | Speedup |
-|---|---:|---:|---:|
-| tokenize | 467.3 ms | 6.3 ms | 74x |
-| split | 552.8 ms | 15.8 ms | 34x |
-| parse | 1.59 s | 42.3 ms | 36x |
-| format | 460.7 ms | 11.5 ms | 37x |
-| format_reindent | 1.63 s | 43.2 ms | 43x |
+| Operation on 500 INSERTs | Python | Rust | Speedup | Spread over 5 passes |
+|---|---:|---:|---:|---:|
+| tokenize | 219.0 ms | 4.0 ms | 54x | 51x to 57x |
+| split | 284.1 ms | 8.8 ms | 34x | 26x to 40x |
+| parse | 850.8 ms | 23.5 ms | 35x | 32x to 41x |
+| format | 301.7 ms | 7.9 ms | 38x | 32x to 43x |
+| format_reindent | 973.2 ms | 28.1 ms | 35x | 29x to 39x |
 
-Speedups for ordinary SQL, by input:
+Speedups by input, each the median of 5 paired passes:
 
 | Input | tokenize | split | parse | format | format_reindent |
 |---|---:|---:|---:|---:|---:|
-| One short query (68 chars) | 69x | 35x | 38x | 34x | 41x |
-| Stored procedure (3,065 chars) | 60x | 30x | 40x | 33x | 38x |
-| Large SELECT (9,434 chars) | 66x | 27x | 33x | 24x | 30x |
-| 500 INSERTs (69,531 chars) | 74x | 34x | 36x | 37x | 43x |
-| 400 mixed statements (123,571 chars) | 56x | 31x | 33x | 30x | 40x |
+| One short query (68 chars) | 52x | 36x | 39x | 33x | 38x |
+| Stored procedure (3,065 chars) | 51x | 36x | 43x | 32x | 41x |
+| Large SELECT (9,434 chars) | 51x | 28x | 33x | 28x | 30x |
+| 500 INSERTs (69,531 chars) | 54x | 34x | 35x | 38x | 35x |
+| 400 mixed statements (123,571 chars) | 49x | 32x | 27x | 35x | 30x |
+| 4,000 INSERTs (563,173 chars) | 54x | 41x | 49x | 38x | 56x |
 
-So splitting, parsing and formatting run 24x to 43x faster, and tokenizing alone 56x to 74x. [BENCHMARKS.md](BENCHMARKS.md) has all 55 rows with times and ranges.
+Across these 30 cells the port is 27x to 56x faster, with a median of 37x. Tokenizing alone is 49x to 54x. [BENCHMARKS.md](BENCHMARKS.md) has all 55 rows with times and spread, and [bench_results.json](bench_results.json) has every sample.
+
+The largest file sits higher than the rest for a reason that is Python's, not the port's: going from 500 to 4,000 INSERTs is 8.1 times the text, and Python took 11.3 times as long to parse it and 12.9 times as long to reindent it, where Rust took 9.0 and 8.0. Why Python slows down was not investigated.
 
 ### Method
 
-The machine is a laptop with an Intel i7-1185G7, running Windows 11 and Python 3.12.10 on battery with other apps open. For each input and operation, one pass takes a Python sample and then a Rust sample of the same length, each in a fresh process that warms up first. The speedup is the median ratio over 5 passes.
+The machine is a laptop with an 11th Gen Intel Core i7-1185G7 @ 3.00GHz, running Windows 11 on mains power, with Python 3.12.10 and rustc 1.100.1. For each input and operation, one pass takes a Python sample and then a Rust sample of the same length, each in a fresh process that warms up first and opts out of Windows power throttling. The speedup is the median ratio over 5 passes.
 
-Earlier versions of the benchmark script flattered Rust. One timed Python in a single long-running process, which Windows slows to about half speed on battery, and it reported a median of 83x. Another gave Rust 0.3-second samples against several seconds for Python, which probably let Rust run in the CPU's short bursts of full speed. The giveaway was that Python appeared to parse 500 statements no faster than 1,000.
+Earlier versions of the benchmark script flattered Rust. They were caught before anything was published, but only just. One version timed Python in a single long-running process, which Windows slows to about half speed on battery, and reported a median of 83x. Another gave Rust 0.3-second samples against several seconds for Python. The sign that something was off: Python appeared to parse 500 statements no faster than 1,000. The first published table, measured on battery with the paired method, gave 24x to 43x with wide spreads. This one, on mains, is steadier and a little higher.
 
-One row still shows this. On the 563,173-character `dump_4000.sql`, Python took 13 times as long to parse 8 times as much SQL as `dump_500.sql`, while Rust took 8 times as long. The 50x to 74x speedups measured there are probably too high, so they are left out of the figures above.
+### Memory
+
+The first release tokenized the whole input before processing any statement. Formatting a 32 MB file of INSERTs peaked at 862 MB. Statements are now built, formatted and released one at a time, as Python's generators do, and the same run peaks at 70 MB (the input and the output are about 32 MB each). `parse` still returns every statement, so its memory grows with the input.
 
 ### Adversarial inputs
 
@@ -158,17 +185,17 @@ These come from upstream's denial-of-service tests. Where Python rejects the inp
 
 | Input | Slowest speedup | Fastest speedup |
 |---|---:|---:|
-| 1,000 nested parentheses | 17x (format_reindent) | 170x (tokenize) |
-| 400 nested CASEs | 15x (parse) | 68x (tokenize) |
-| 20,000 unclosed quotes | 47x (split) | 207x (tokenize) |
-| 15,000 columns | 37x (format) | 63x (tokenize) |
-| 1,000 tuples in an IN list | 9x (format_reindent) | 135x (tokenize) |
+| 1,000 nested parentheses | 15x (format_reindent) | 85x (tokenize) |
+| 400 nested CASEs | 13x (format_reindent) | 54x (tokenize) |
+| 20,000 unclosed quotes | 68x (split) | 237x (tokenize) |
+| 15,000 columns | 35x (split) | 51x (tokenize) |
+| 1,000 tuples in an IN list | 9x (format_reindent) | 74x (tokenize) |
 
-The weakest result is reindenting `WHERE (a, b) IN ((1, 2), (2, 4), ...)`. That list stays on one line, and to place each tuple the filter measures everything before it on the line. Python does the same. The work grows with the square of the list: with the token limit lifted, Rust took 58 ms for 1,000 tuples, 221 ms for 2,000 and 976 ms for 4,000. The default limit of 10,000 tokens stops it before 2,000 tuples. Caching the line width would fix it, but at some risk of changing output, so it hasn't been done.
+The weakest result is reindenting `WHERE (a, b) IN ((1, 2), (2, 4), ...)`. That list stays on one line, and to place each tuple the filter measures everything before it on the line. Python does the same. The work grows with the square of the list: with the token limit lifted, Rust took 58 ms for 1,000 tuples, 221 ms for 2,000 and 976 ms for 4,000 (an earlier run, on battery). The default limit of 10,000 tokens stops it before 2,000 tuples. Caching the line width would fix it, but at some risk of changing output, so it hasn't been done.
 
 ### What made the lexer faster
 
-The first version tried all 50 rules at every position. Now each rule has a cheap check on the first byte, and keyword lookup uses a simpler hash. Built side by side and run alternately, the two versions tokenized `huge_select.sql` in 2.7 ms and 0.8 ms.
+The first version tried all 50 rules at every position. Now each rule has a cheap check on the first byte, and keyword lookup uses a simpler hash. Built from commits `ef44a7f` and `dd7d698` and run alternately, the two versions tokenized `huge_select.sql` in 2.7 ms and 0.8 ms (on battery; not re-measured).
 
 ## Differences from Python
 
@@ -177,14 +204,17 @@ These are deliberate:
 - **Typed options.** Most invalid option values are compile errors instead of runtime `SQLParseError`s.
 - **No global lexer.** Custom keywords and rules go on a `Lexer` you pass to `parse_with` / `format_with` / `split_with`. This also makes concurrent use with different dialects safe.
 - **Strings only.** No `parsestream(file)` and no `encoding=` argument in the library; read the file first. The CLI handles encodings.
-- **Custom regex rules** use the `regex` crate, so no lookbehind.
+- **Custom regex rules** use the `regex` crate's syntax, so no lookbehind or backreferences.
 - **Closed set of token types.** Python can invent new types at runtime (`T.Keyword.Foo`); here `TokenType` is an enum.
-- **CLI output** is UTF-8 with `\n` line endings on every platform, and undecodable input is an error message rather than a traceback.
+- **Recursion limits.** Python's deepest nesting is set by the interpreter's recursion limit, which depends on the operation: with the depth limit off, Python 3.12 parses about 900 nested parentheses but fails to reindent 400. The port accepts 500 for every operation. It also formats a chain of 1,000 `BETWEEN`s, which Python refuses.
+- **CLI output** is UTF-8 with `\n` line endings on every platform, undecodable input is an error message rather than a traceback, and `--version` prints this crate's version.
 
 ## Limits of this evidence
 
-- **Benchmarks come from one Windows laptop with other apps running.** Alternating the two implementations keeps the ratios fair, but absolute times moved by a factor of two or more between runs. Nothing has been measured on Linux or on another CPU.
-- **Compatibility is measured against sqlparse 0.6.1 only.** Older versions differ (for example in the DoS limits and the PHP `$` escaping).
-- **The fuzz corpus is broad, not exhaustive.** Zero mismatches on 16,008 inputs doesn't prove there are none. Unicode input outside the fuzz alphabet is covered by the generated character tables, but case folding (`ſ` matching `S`) relies on Rust's simple case mapping agreeing with Python's.
-- **Unicode tables are from Python 3.12 (Unicode 15.0).** A different Python version could classify a handful of new code points differently.
-- **No Python bindings yet.** The Rust crate and the CLI are usable today; a PyO3 wrapper that Django could import has not been built or measured, and converting the tree to Python objects would eat into the speedup.
+- **No difference found is not proof of none.** The first release made that mistake. 18,521 inputs is a small sample of all SQL, the random inputs use a fixed alphabet, and only 30 of the thousands of option combinations are compared.
+- **Case conversion follows the Rust compiler's Unicode tables.** Python 3.12 uses Unicode 15.0, and Python itself gives different answers across versions. Letters whose case pairs were added to Unicode later (for example `ɤ`, U+0264, in Unicode 16) convert differently under `identifier_case`. The lexer's `\w`, `\d` and titlecase tables are fixed at Python 3.12's.
+- **Compatibility is measured against sqlparse 0.6.1 on Python 3.12 only.**
+- **The CLI's encodings are exact only for the codecs listed in the guide.** The East Asian multi-byte codecs use WHATWG tables, which differ from Python's for a few characters.
+- **The public API is a transliteration.** Method names, boolean arguments and `Vec`-returning accessors follow Python. A Rust-first design would use spans instead of a `String` per token and would not expose the grouping passes.
+- **Benchmarks come from one Windows laptop.** Nothing has been measured on Linux or on another CPU.
+- **No Python bindings.** A PyO3 wrapper that Django could import has not been built or measured, and converting the tree to Python objects would eat into the speedup.
