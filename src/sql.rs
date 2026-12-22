@@ -456,15 +456,23 @@ impl Tree {
         self.token_matching_by(list, 0, None, false, Tree::skip_matcher(skip_ws, skip_cm)).map(|x| x.1)
     }
 
-    /// `token_not_matching(funcs, idx)` -- first token from `idx` on that
-    /// does *not* satisfy `f`.
-    pub(crate) fn token_not_matching(
+    /// `token_not_matching(funcs, idx)`: index and id of the first child at
+    /// or after `idx` that does *not* satisfy `f`. Unlike
+    /// [`Tree::token_next_by`], the search includes `idx` itself.
+    pub fn token_not_matching(
         &self,
         list: NodeId,
         idx: usize,
         mut f: impl FnMut(&Tree, NodeId) -> bool,
     ) -> Option<(usize, NodeId)> {
         self.token_matching_by(list, idx, None, false, |t, id| !f(t, id))
+    }
+
+    /// `token_matching(funcs, idx)`: the first child at or after `idx` that
+    /// satisfies `f`. Unlike [`Tree::token_next_by`], the search includes
+    /// `idx` itself; like Python, only the token is returned.
+    pub fn token_matching(&self, list: NodeId, idx: usize, f: impl FnMut(&Tree, NodeId) -> bool) -> Option<NodeId> {
+        self.token_matching_by(list, idx, None, false, f).map(|x| x.1)
     }
 
     /// `group_tokens(grp_cls, start, end, include_end, extend)`.
@@ -816,6 +824,20 @@ impl<'a> Node<'a> {
         self.tree
             .next_by(self.id, None, |t, id| kinds.iter().any(|&k| t.is_instance(id, k)))
             .map(|(i, c)| (i, self.wrap(c)))
+    }
+
+    /// `token_matching(funcs, idx)`: first child at or after `idx` for
+    /// which `f` is true.
+    pub fn token_matching(&self, idx: usize, mut f: impl FnMut(Node<'a>) -> bool) -> Option<Node<'a>> {
+        let tree = self.tree;
+        tree.token_matching(self.id, idx, |_, id| f(Node { tree, id })).map(|c| self.wrap(c))
+    }
+
+    /// `token_not_matching(funcs, idx)`: index and node of the first child
+    /// at or after `idx` for which `f` is false.
+    pub fn token_not_matching(&self, idx: usize, mut f: impl FnMut(Node<'a>) -> bool) -> Option<(usize, Node<'a>)> {
+        let tree = self.tree;
+        tree.token_not_matching(self.id, idx, |_, id| f(Node { tree, id })).map(|(i, c)| (i, self.wrap(c)))
     }
 
     /// `token_next_by(t=ttype)` (subtree match) from the start.

@@ -120,12 +120,9 @@ fn test_tokenlist_token_matching() {
     let t2 = t.new_token(T::Punctuation, ",");
     let x = t.new_group(Kind::TokenList, vec![t1, t2]);
     let x = t.node(x);
-    // Changed: token_matching(funcs, idx) is crate-private; token_next_by_type
-    // is the public `token_next_by(t=...)` (starts at index 0).
-    assert_eq!(x.token_next_by_type(T::Keyword).unwrap().1, t.node(t1));
-    assert_eq!(x.token_next_by_type(T::Punctuation).unwrap().1, t.node(t2));
-    // Changed: no public matcher with a start index; emulate starting at 1.
-    assert!(x.tokens()[1..].iter().find(|n| n.ttype() == Some(T::Keyword)).is_none());
+    assert_eq!(x.token_matching(0, |n| n.ttype() == Some(T::Keyword)), Some(t.node(t1)));
+    assert_eq!(x.token_matching(0, |n| n.ttype() == Some(T::Punctuation)), Some(t.node(t2)));
+    assert_eq!(x.token_matching(1, |n| n.ttype() == Some(T::Keyword)), None);
 }
 
 #[test]

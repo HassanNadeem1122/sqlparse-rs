@@ -111,13 +111,15 @@ The coalmine `drift-canary` skill compared the Python public API with the Rust o
 | HIGH | CLI `--encoding latin-1` was rejected outright, and `latin1` / `iso-8859-1` / `ascii` decoded as windows-1252. `encoding_rs` follows the WHATWG standard, which maps those names to windows-1252; Python doesn't. Bytes 0x80–0x9F came out as `€`, `Ÿ`, ... instead of control characters. | The CLI now resolves Python codec names itself: byte-for-byte latin-1, strict ascii, Python's cp1252 (which leaves five bytes undefined). Tested against Python's own decoding. |
 | CRITICAL (contract) | Python lets callers raise or disable the grouping limits (`MAX_GROUPING_TOKENS = None`). The port had them as constants, so a script with more than 10,000 tokens in one list could not be parsed at all. | `Limits` on the `Lexer`, defaulting to Python's values, plus a hard recursion ceiling so `max_depth: None` can't overflow the stack (tested on a 1 MiB stack). |
 | MEDIUM | The tree-editing methods (`group_tokens`, `insert_before`, ...) were crate-private, so users couldn't write custom filters the way Python users do. | Made public under Python's names, with Python's semantics documented. |
-| - | 17 public functions had no test. | `tests/port_extras.rs`, 24 tests, with expected values taken from Python. |
+| - | 17 public functions had no test. | `tests/port_extras.rs`, with expected values taken from Python. |
+
+A second pass, run on the finished code, diffed all 55 public Python names against the Rust source, visibility included. It found two more gaps: `token_not_matching` existed but was crate-private, and nothing public matched Python's `token_matching(funcs, idx)`, which searches *from* `idx` rather than after it (a test agent had worked around this by slicing by hand). Both are now public and tested. A `rot-canary` code-health scan in the same round found that `Node::match_regex` panicked on an invalid user pattern where Python raises `re.error`. It now returns a `Result` and compiles patterns lazily, as Python does.
 
 Not changed, by design: there is no global mutable lexer (Python's `Lexer.get_default_instance().add_keywords(...)` changes parsing for the whole process; here you pass a `Lexer`), and the library takes strings, not file objects or bytes.
 
 ### 4. Doctests and a code-health scan
 
-Every Rust example in the guide runs as a doctest. That caught a wrong example before it shipped: the guide claimed a `-- comment` after a semicolon stays with the previous statement, but sqlparse starts a new statement at the line break. The `rot-canary` scan of the test files found nothing to fix.
+Every Rust example in the guide runs as a doctest. That caught a wrong example before it shipped: the guide claimed a `-- comment` after a semicolon stays with the previous statement, but sqlparse starts a new statement at the line break. The `rot-canary` scans found nothing in the test files; their one library finding, the `match_regex` panic, is covered above.
 
 ### Final count
 

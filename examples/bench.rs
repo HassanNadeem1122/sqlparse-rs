@@ -28,6 +28,9 @@ fn op_format_reindent(s: &str) -> bool {
 }
 
 fn timeit(f: Op, arg: &str, budget: f64, repeat: usize) -> f64 {
+    // Warm-up: builds the lazily initialised lexer and regex tables, which
+    // a long-running Python process would also have done already.
+    f(arg);
     let t0 = Instant::now();
     f(arg);
     let one = t0.elapsed().as_secs_f64().max(1e-7);
@@ -63,9 +66,16 @@ fn main() {
         std::fs::read_dir(dir).expect("run make_inputs.py first").flatten().map(|e| e.file_name()).collect();
     names.sort();
     // Optional filter: only inputs whose name contains this substring.
-    if let Some(f) = std::env::args().nth(1) {
+    // Optional args: <input substring> <op name> <budget secs> <repeat>.
+    // The alternating driver (tools/bench/run_all.py) uses all four to take
+    // one short sample at a time.
+    let args: Vec<String> = std::env::args().collect();
+    if let Some(f) = args.get(1) {
         names.retain(|n| n.to_string_lossy().contains(f.as_str()));
     }
+    let only_op = args.get(2).cloned();
+    let budget: f64 = args.get(3).and_then(|s| s.parse().ok()).unwrap_or(2.0);
+    let repeat: usize = args.get(4).and_then(|s| s.parse().ok()).unwrap_or(5);
     let ops: [(&str, Op); 5] = [
         ("tokenize", op_tokenize),
         ("split", op_split),
@@ -78,8 +88,11 @@ fn main() {
         let name = name.to_string_lossy().to_string();
         let text = std::fs::read_to_string(format!("{dir}/{name}")).expect("read");
         for (op, f) in ops {
+            if only_op.as_deref().is_some_and(|o| o != op) {
+                continue;
+            }
             let error = error_of(op, &text);
-            let secs = timeit(f, &text, 2.0, 5);
+            let secs = timeit(f, &text, budget, repeat);
             eprintln!("{name:<20} {op:<16} {secs:.6} {error:?}");
             rows.push(serde_json::json!({
                 "input": name, "chars": text.chars().count(), "op": op, "secs": secs, "error": error

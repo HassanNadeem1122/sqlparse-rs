@@ -211,6 +211,20 @@ fn tree_editing_keeps_python_semantics() {
 }
 
 #[test]
+fn token_matching_and_not_matching_start_at_idx() {
+    // Values from Python 0.6.1 on the same statement.
+    let stmts = sqlparse::parse("select a from b").unwrap();
+    let root = stmts[0].root();
+    let kw = |n: Node| n.is_keyword();
+    assert_eq!(root.token_matching(0, kw).unwrap().to_string(), "select");
+    assert_eq!(root.token_matching(1, kw).unwrap().to_string(), "from");
+    assert!(root.token_matching(7, kw).is_none());
+    let (i, t) = root.token_not_matching(0, |n| n.is_keyword() || n.is_whitespace()).unwrap();
+    assert_eq!((i, t.to_string().as_str()), (2, "a"));
+    assert!(root.token_not_matching(0, |_| true).is_none());
+}
+
+#[test]
 fn match_regex_is_lazy_like_python() {
     let mut t = sqlparse::Tree::default();
     let id = t.new_token(T::Keyword, "from");

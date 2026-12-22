@@ -32,6 +32,15 @@ fn is_line_break(c: char) -> bool {
     matches!(c, '\n' | '\r' | '\x0b' | '\x0c' | '\x1c' | '\x1d' | '\x1e' | '\u{85}' | '\u{2028}' | '\u{2029}')
 }
 
+/// True if `str.splitlines()` would find a line break anywhere in `s`.
+pub(crate) fn has_line_break(s: &str) -> bool {
+    if s.is_ascii() {
+        s.bytes().any(|b| is_line_break(b as char))
+    } else {
+        s.chars().any(is_line_break)
+    }
+}
+
 /// Python `str.splitlines()` (without `keepends`).
 pub fn py_splitlines(s: &str) -> Vec<&str> {
     let mut out = Vec::new();
@@ -197,6 +206,17 @@ mod tests {
         assert_eq!(py_splitlines(""), Vec::<&str>::new());
         assert_eq!(py_splitlines("a\x0bb"), vec!["a", "b"]);
         assert_eq!(py_splitlines("\n"), vec![""]);
+    }
+
+    #[test]
+    fn has_line_break_agrees_with_splitlines() {
+        for c in (0..=0x2100u32).filter_map(char::from_u32) {
+            for s in [format!("{c}"), format!("a{c}"), format!("a{c}b"), format!("é{c}")] {
+                let lines = py_splitlines(&s);
+                let one_whole_line = lines.len() == 1 && lines[0].len() == s.len();
+                assert_eq!(has_line_break(&s), !one_whole_line, "{s:?}");
+            }
+        }
     }
 
     #[test]

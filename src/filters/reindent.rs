@@ -4,7 +4,7 @@ use std::sync::LazyLock;
 
 use crate::sql::{get_cases, Kind, NodeId, Statement, Tree};
 use crate::tokens::TokenType as T;
-use crate::utils::{py_len, py_splitlines};
+use crate::utils::{has_line_break, py_len, py_splitlines};
 
 static SPLIT_WORDS: LazyLock<regex::RegexSet> = LazyLock::new(|| {
     let words = [
@@ -114,8 +114,9 @@ impl ReindentFilter {
                 if size == 0 {
                     continue;
                 }
-                let lines = py_splitlines(value);
-                if lines.len() == 1 && py_len(lines[0]) as i64 == size {
+                // Hot path: this runs for every token on the line, so test for
+                // a break without building the list of lines.
+                if !has_line_break(value) {
                     length += size;
                     continue;
                 }

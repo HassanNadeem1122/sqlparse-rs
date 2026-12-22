@@ -248,6 +248,8 @@ Deliberate differences from the Python tool:
 | `tlist.token_next_by(i=sql.Where)` | `tlist.token_next_by_kind(&[Kind::Where])` |
 | `tlist.token_next_by(t=T.Name)` | `tlist.token_next_by_type(TokenType::Name)` |
 | `tlist.token_next_by(m=(T.Keyword, 'FROM'))` | `tlist.token_next_by_match(TokenType::Keyword, &["FROM"])` |
+| `tlist.token_matching(f, idx)` | `tlist.token_matching(idx, f)` (search includes `idx`) |
+| `tlist.token_not_matching(f, idx)` | `tlist.token_not_matching(idx, f)` |
 | `ident.get_real_name()` etc. | same names, return `Option<String>` |
 | `stmt._pprint_tree()` | `print!("{}", stmt.pprint_tree())` |
 | `Lexer.get_default_instance().add_keywords(d)` | `let mut lx = Lexer::new(); lx.add_keywords(...)`, then `parse_with(&lx, ..)` |
