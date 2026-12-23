@@ -2,7 +2,7 @@
 
 Python sqlparse 0.6.1 on Python 3.12.10 against this port (the library and benchmark code of commit `56c1bbf`, rustc 1.100.1), on an 11th Gen Intel Core i7-1185G7 @ 3.00GHz laptop running Windows 11 on mains power.
 
-Each pass takes a Python sample and then a Rust sample of the same length. Times are medians of 5 passes. Speedup is the median of the 5 paired ratios, so it can differ from the ratio of the two median times shown beside it; [bench_results.json](bench_results.json) holds every sample if you want to compute it another way. Range is the lowest and highest of the 5 ratios. An asterisk means both implementations reject the input with the same error.
+Each pass takes a Python sample and then a Rust sample of the same length. Times are medians of 5 passes. Speedup is the median of the 5 paired ratios, so it can differ from the ratio of the two median times shown beside it. [bench_results.json](bench_results.json) holds every sample if you want to compute it another way. Range is the lowest and highest of the 5 ratios. An asterisk means both implementations reject the input with the same error.
 
 The [case study](CASE_STUDY.md#method) describes the method and how it changed.
 
@@ -64,6 +64,6 @@ The [case study](CASE_STUDY.md#method) describes the method and how it changed.
 | `dump_4000.sql` | 563,173 | format | 2.58 s | 68.6 ms | 38x | 37-54x |
 | `dump_4000.sql` | 563,173 | format_reindent | 12.55 s | 224.9 ms | 56x | 49-56x |
 
-One row has a known flaw. For `procedure.sql`, the Rust side read the file with Windows line endings (3,136 characters) and the Python side with Unix ones (3,065), so Rust did about 2% more work there. `make_inputs.py` and `run_all.py` now give both sides the same bytes; the row has not been re-measured.
+One row is slightly off. For `procedure.sql`, the Rust side read the file with Windows line endings (3,136 characters) and the Python side with Unix ones (3,065), so Rust did about 2% more work there. `make_inputs.py` and `run_all.py` now give both sides the same bytes. The row has not been re-measured.
 
-To regenerate, see [Reproducing the checks](../README.md#reproducing-the-checks).
+[TESTING.md](TESTING.md#benchmarks) has the commands to run this again.
