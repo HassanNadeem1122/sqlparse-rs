@@ -92,6 +92,21 @@ The library depends only on the `regex` crates and builds on Rust 1.82. The CLI 
 
 The `sqlparse` name on crates.io belongs to [an unrelated crate](https://crates.io/crates/sqlparse) from 2022. This project shares no code with it.
 
+## From Python
+
+[`python/`](python/) holds Python bindings for `split` and `format`, built with PyO3 and maturin. The package is called `sqlparse-rust`, because another project already uses the name `sqlparse-rs` on PyPI.
+
+```python
+import sqlparse_rust
+
+sqlparse_rust.split("select 1; select 2")             # ['select 1;', 'select 2']
+sqlparse_rust.format("select a from t", reindent=True, keyword_case="upper")
+```
+
+Both take the arguments of `sqlparse.split` and `sqlparse.format`, and invalid options raise `SQLParseError` with Python's messages. A test that calls both libraries in one process found 0 differences in 854,352 comparisons, counting which calls raise.
+
+`parse()` is not bound, so code that walks the token tree still needs python-sqlparse. Django is one such case. The package is not on PyPI, and its speed has not been measured yet; the table above times Rust called from Rust and does not apply to Python callers. The [bindings README](python/README.md) lists what is covered, the known differences and how to build the wheel.
+
 ## Docs
 
 - [Guide](docs/GUIDE.md): usage, every format option, custom keywords and rules, the CLI, and a Python-to-Rust mapping table.
@@ -133,6 +148,8 @@ python tools/bench/report.py results.json
 cargo run --release --example probe          # how parse and format scale
 python tools/bench/peak_memory.py target/release/examples/bench dump_4000 format
 ```
+
+The Python bindings have their own tests and benchmark: see [python/README.md](python/README.md#reproducing-the-checks).
 
 ## Licence
 

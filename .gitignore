@@ -1,3 +1,8 @@
 target/
 *.jsonl
 tools/bench/inputs/
+# Python bindings: build output and the module `maturin develop` drops in
+__pycache__/
+*.pyd
+*.so
+python/dist/

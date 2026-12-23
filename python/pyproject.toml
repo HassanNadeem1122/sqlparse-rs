@@ -1,0 +1,30 @@
+[build-system]
+requires = ["maturin>=1.9,<2.0"]
+build-backend = "maturin"
+
+[project]
+name = "sqlparse-rust"
+description = "split() and format() from python-sqlparse 0.6.1, run in Rust and checked against the original"
+readme = "README.md"
+requires-python = ">=3.10"
+license = "BSD-3-Clause"
+license-files = ["LICENSE", "NOTICE", "AUTHORS"]
+keywords = ["sql", "sqlparse", "formatter", "splitter"]
+classifiers = [
+    "Development Status :: 3 - Alpha",
+    "Intended Audience :: Developers",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Rust",
+    "Topic :: Database",
+    "Topic :: Software Development",
+]
+# The version comes from Cargo.toml.
+dynamic = ["version"]
+
+[project.urls]
+Repository = "https://github.com/HassanNadeem1122/sqlparse-rs"
+Upstream = "https://github.com/andialbrecht/sqlparse"
+
+[tool.maturin]
+# The compiled module sits inside the sqlparse_rust package next to this file.
+module-name = "sqlparse_rust._native"
