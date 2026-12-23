@@ -4,12 +4,12 @@ version = "0.1.0"
 edition = "2021"
 # The library. The `cli` feature (the sqlformat binary) needs 1.88.
 rust-version = "1.82"
-description = "A Rust port of python-sqlparse 0.6.1: SQL splitter, parser and formatter, checked output-for-output against the original"
+description = "SQL splitter, formatter and parser: a Rust port of Python's sqlparse 0.6.1, checked output-for-output against the original"
 license = "BSD-3-Clause"
 readme = "README.md"
 repository = "https://github.com/HassanNadeem1122/sqlparse-rs"
-keywords = ["sql", "parser", "formatter", "sqlparse"]
-categories = ["parser-implementations", "development-tools"]
+keywords = ["sql", "sqlparse", "formatter", "parser", "tokenizer"]
+categories = ["parser-implementations", "text-processing", "command-line-utilities"]
 include = ["/src", "/tests", "/docs/*.md", "/README.md", "/LICENSE", "/NOTICE", "/AUTHORS"]
 
 [features]

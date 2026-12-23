@@ -1,0 +1,22 @@
+name: Something else is wrong
+description: A crash, a build failure, a slow input or an error in the docs.
+labels: [bug]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened, and what did you expect?
+    validations:
+      required: true
+  - type: textarea
+    id: reproduce
+    attributes:
+      label: How to reproduce it
+      description: A command or a few lines of code. Remove anything private.
+    validations:
+      required: true
+  - type: input
+    id: versions
+    attributes:
+      label: Versions
+      placeholder: commit or version of sqlparse-rs, rustc or Python version, OS

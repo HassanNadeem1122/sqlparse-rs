@@ -1,0 +1,39 @@
+name: Output differs from Python sqlparse
+description: The same SQL gives a different result here and in python-sqlparse 0.6.1.
+title: "Difference: "
+labels: [bug]
+body:
+  - type: textarea
+    id: sql
+    attributes:
+      label: SQL
+      description: The shortest input that shows it. Remove anything private.
+      render: sql
+    validations:
+      required: true
+  - type: input
+    id: call
+    attributes:
+      label: Function and options
+      placeholder: format, reindent=True, keyword_case="upper"
+    validations:
+      required: true
+  - type: textarea
+    id: python
+    attributes:
+      label: What python-sqlparse 0.6.1 returns
+      render: text
+    validations:
+      required: true
+  - type: textarea
+    id: rust
+    attributes:
+      label: What sqlparse-rs returns
+      render: text
+    validations:
+      required: true
+  - type: input
+    id: versions
+    attributes:
+      label: Versions
+      placeholder: commit or version of sqlparse-rs, Python version, OS
