@@ -142,7 +142,7 @@ That version's own list of limits said that case folding "relies on Rust's simpl
 
 ### Final count
 
-412 tests pass, 0 fail and 2 are ignored (upstream's `xfail`s): 317 ported from upstream's suite and 95 written for this port (32 for API upstream doesn't cover, 10 invariants on random input, 22 for the CLI on any one operating system (two more are specific to Windows or to Unix), including the replay of 229 recorded Python command lines, 19 unit tests, 11 doctests and 1 for `right_margin`). The 629,714 differential comparisons show 0 differences. `cargo clippy` is clean with and without the `cli` feature. CI runs the tests on Linux, Windows and macOS, repeats the comparison against Python on a smaller corpus, regenerates the keyword and Unicode tables to check they are current, and checks licences and advisories.
+414 tests pass, 0 fail and 2 are ignored (upstream's `xfail`s): 317 ported from upstream's suite and 97 written for this port (32 for API upstream doesn't cover, 10 invariants on random input, 22 for the CLI on any one operating system (two more are specific to Windows or to Unix), including the replay of 229 recorded Python command lines, 19 unit tests, 13 doctests and 1 for `right_margin`). The 629,714 differential comparisons show 0 differences. `cargo clippy` is clean with and without the `cli` feature. CI runs the tests on Linux, Windows and macOS, repeats the comparison against Python on a smaller corpus, regenerates the keyword and Unicode tables to check they are current, and checks licences and advisories.
 
 ## Performance
 

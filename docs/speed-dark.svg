@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="700" height="170" viewBox="0 0 700 170" role="img" aria-label="Time to reindent 500 INSERT statements: Python sqlparse 973 ms, sqlparse-rs 28 ms, 35 times faster." font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="14">
+<rect width="700" height="170" rx="6" fill="#191919"/>
+<text x="20" y="32" font-size="16" font-weight="600" fill="#efefef">Time to reindent 500 INSERT statements</text>
+<text x="138" y="71" text-anchor="end" fill="#efefef">Python sqlparse</text>
+<path fill="#6e6e6e" d="M150 54h436.0a4.0 4.0 0 0 1 4.0 4.0v16.0a4.0 4.0 0 0 1 -4.0 4.0H150z"/>
+<text x="600.0" y="71" fill="#efefef">973 ms</text>
+<text x="138" y="109" text-anchor="end" fill="#efefef">sqlparse-rs</text>
+<path fill="#338ced" d="M150 92h8.7a4.0 4.0 0 0 1 4.0 4.0v16.0a4.0 4.0 0 0 1 -4.0 4.0H150z"/>
+<text x="172.7" y="109" fill="#efefef">28 ms (35x faster)</text>
+<path stroke="#474747" d="M150.5 48v74"/>
+<text x="20" y="150" font-size="12" fill="#9c9c9c">69,531 characters. Median of 5 paired passes on one Windows laptop. Shorter is better.</text>
+</svg>
