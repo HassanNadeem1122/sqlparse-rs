@@ -41,12 +41,14 @@ An AI coding agent, [Claude Code](https://claude.com/claude-code), wrote this co
 1. A `str` that holds half of a surrogate pair, such as `"\ud800"`, raises `UnicodeEncodeError`, whether it is the SQL or the `truncate_char` option. Rust strings are UTF-8 and cannot hold one. Python passes it through.
 2. Changes to Python's shared lexer are not seen. `Lexer.get_default_instance().add_keywords(...)`, `set_SQL_REGEX(...)` and the module limits `MAX_GROUPING_DEPTH` and `MAX_GROUPING_TOKENS` have no effect here. The bindings always use the default keywords, rules and limits.
 3. `SQLParseError` is a separate class with the same base. `except sqlparse.exceptions.SQLParseError` does not catch it.
-4. Integer options above 2,147,483,647 are treated as 2,147,483,647. No test found a case where that changes a result.
-5. If the process runs out of memory, Rust aborts it where Python raises `MemoryError`. This is how Rust allocates by default. It was not tested.
+4. Upper and lower case follow the Unicode tables of the Rust compiler, Python's follow the Python version. Letters that gained a case pair recently differ: `identifier_case="upper"` changes `ɤ` (U+0264) here and leaves it alone on Python 3.12.
+5. Python's recursion limit counts the caller's own stack. SQL with hundreds of nested `BEGIN` blocks can raise `Maximum recursion depth exceeded` in Python when called from deep code, where this package reports `Maximum grouping depth exceeded (100).` Both are `SQLParseError`.
+6. Integer options above 2,147,483,647 are treated as 2,147,483,647. No test found a case where that changes a result.
+7. If the process runs out of memory, Rust aborts it where Python raises `MemoryError`. This is how Rust allocates by default. It was not tested.
 
-The first three have tests in `tests/test_api.py` (`KnownDifferences` and `Package`).
+The first five have tests in `tests/test_api.py` (`KnownDifferences` and `Package`).
 
-Not tested at all: Python versions other than 3.12, PyPy, free-threaded builds, and macOS. The wheel is built for the stable ABI of CPython 3.10 and later.
+The wheel uses the stable ABI of CPython 3.10 and later. All the results on this page come from Python 3.12. CI also runs `tests/test_api.py` on 3.10 and 3.14, but not the large comparison. PyPy, free-threaded builds and macOS are not tested.
 
 ## How it was checked
 

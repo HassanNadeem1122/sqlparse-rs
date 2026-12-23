@@ -36,6 +36,7 @@ def helpers():
     import run_all
     return run_all
 
+
 OPS = {
     'split': lambda m, s: m.split(s),
     'format': lambda m, s: m.format(s),
@@ -47,7 +48,8 @@ def child(module_name, name, op, budget):
     """Time one sample of `module_name` in this process and print it as JSON."""
     run_all = helpers()
     module = importlib.import_module(module_name)
-    with open(os.path.join(run_all.INPUTS, name), encoding='utf-8') as fh:
+    # newline='' keeps the bytes as they are; the Rust side reads them raw.
+    with open(os.path.join(run_all.INPUTS, name), encoding='utf-8', newline='') as fh:
         text = fh.read()
     fn = OPS[op]
     fn(module, 'select 1')  # warm-up: builds the lexer

@@ -217,4 +217,4 @@ These are deliberate:
 - **The CLI's encodings are exact only for the codecs listed in the guide.** The East Asian multi-byte codecs use WHATWG tables, which differ from Python's for a few characters.
 - **The public API is a transliteration.** Method names, boolean arguments and `Vec`-returning accessors follow Python. A Rust-first design would use spans instead of a `String` per token and would not expose the grouping passes.
 - **Benchmarks come from one Windows laptop.** Nothing has been measured on Linux or on another CPU.
-- **No Python bindings.** A PyO3 wrapper that Django could import has not been built or measured, and converting the tree to Python objects would eat into the speedup.
+- **The Python bindings cover `split` and `format` only.** [`python/`](../python/README.md) was added after this study and has its own tests. `parse` is not bound, so Django cannot use it in place of python-sqlparse, and converting the tree to Python objects would eat into the speedup.

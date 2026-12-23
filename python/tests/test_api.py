@@ -19,6 +19,8 @@ import os
 import pickle
 import tempfile
 import threading
+import time
+import unicodedata
 import unittest
 
 import sqlparse
@@ -286,7 +288,7 @@ class Package(unittest.TestCase):
         self.assertEqual(sqlparse_rust.format.__text_signature__, '(sql, encoding=None, **options)')
 
     def test_threads(self):
-        # The GIL is released while Rust runs, so calls overlap.
+        # Calls from several threads at once do not disturb each other.
         sql = '; '.join(f"select a{i}, b from t{i} where x = {i} and y in (1, 2, 3)" for i in range(300))
         expected = sqlparse_rust.format(sql, reindent=True, keyword_case='upper')
         results = [None] * 8
@@ -303,6 +305,29 @@ class Package(unittest.TestCase):
         self.assertEqual(results, [expected] * len(results))
 
 
+    def test_gil_is_released(self):
+        # Watch the clock from this thread while another one formats. If
+        # the call held the GIL, this loop would stop for all of it.
+        sql = 'select a, b from t where x in (1, 2, 3) and y = 4;\n' * 5000
+        call = []
+
+        def work():
+            start = time.perf_counter()
+            sqlparse_rust.format(sql, reindent=True)
+            call.append(time.perf_counter() - start)
+
+        thread = threading.Thread(target=work)
+        longest_gap = 0
+        last = time.perf_counter()
+        thread.start()
+        while thread.is_alive():
+            now = time.perf_counter()
+            longest_gap = max(longest_gap, now - last)
+            last = now
+        thread.join()
+        self.assertLess(longest_gap, call[0] / 2)
+
+
 class KnownDifferences(unittest.TestCase):
     """Where the bindings do not do what Python sqlparse does. Each is in python/README.md."""
 
@@ -315,6 +340,36 @@ class KnownDifferences(unittest.TestCase):
             sqlparse_rust.split(sql)
         with self.assertRaises(UnicodeEncodeError):
             sqlparse_rust.format(sql)
+
+    def test_surrogate_truncate_char(self):
+        options = {'truncate_strings': 5, 'truncate_char': '\ud800'}
+        self.assertEqual(sqlparse.format("select 'ab'", **options), "select 'ab'")
+        with self.assertRaises(UnicodeEncodeError):
+            sqlparse_rust.format("select 'ab'", **options)
+
+    @unittest.skipIf(unicodedata.unidata_version >= '16', 'this Python knows the case pair too')
+    def test_case_pairs_newer_than_python(self):
+        # U+0264 got an upper-case form in Unicode 16. Rust has it; Python
+        # 3.12 ships Unicode 15.
+        sql = 'select \u0264'
+        self.assertEqual(sqlparse.format(sql, identifier_case='upper'), sql)
+        self.assertEqual(sqlparse_rust.format(sql, identifier_case='upper'), 'select \ua7cb')
+
+    def test_nested_begin_from_a_deep_stack(self):
+        # Python runs out of its own recursion limit sooner when the caller
+        # is already deep. The bindings have a fixed limit.
+        sql = 'begin ' * 900 + 'end ' * 900
+
+        def message(module, depth):
+            if depth:
+                return message(module, depth - 1)
+            with self.assertRaises(module.exceptions.SQLParseError) as caught:
+                module.format(sql, reindent=True)
+            return str(caught.exception)
+
+        self.assertEqual(message(sqlparse_rust, 0), 'Maximum grouping depth exceeded (100).')
+        self.assertEqual(message(sqlparse_rust, 300), 'Maximum grouping depth exceeded (100).')
+        self.assertEqual(message(sqlparse, 300), 'Maximum recursion depth exceeded')
 
     def test_lexer_changes_are_not_seen(self):
         # Python keeps one lexer that callers can change. The bindings

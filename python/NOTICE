@@ -17,7 +17,8 @@ What comes from python-sqlparse:
   src/keywords_data.rs         generated from sqlparse/keywords.py
   tests/*.rs                   ported from tests/test_*.py, except
                                tests/port_extras.rs and tests/invariants.rs
-  tests/files/*.sql            copied unchanged from tests/files/
+  tests/files/*.sql            copied unchanged from tests/files/ (byte for
+                               byte, LF line endings as upstream stores them)
 
 python-sqlparse's token type system and lexer are in turn based on Pygments
 (https://pygments.org), written by Georg Brandl.
