@@ -1,4 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 840 384" width="840" height="384" role="img" aria-label="Time to reindent 500 INSERT statements. Python sqlparse takes 973 ms and sqlparse-rs takes 28 ms, which is 35 times faster." font-family="Inter, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="15">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 840 384" width="840" height="384" role="img" aria-label="Reindent 500 INSERT statements. Python sqlparse takes 973 ms and sqlparse-rs takes 28 ms, which is 35 times faster." font-family="Inter, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="15">
 <style>.t{animation:on .08s linear backwards}@keyframes on{from{opacity:0}}@media (prefers-reduced-motion:reduce){.t{animation:none}}</style>
 <rect width="840" height="384" rx="28" fill="#f1f1f0"/>
 <rect x="140" y="40" width="560" height="304" rx="22" fill="#ffffff"/>

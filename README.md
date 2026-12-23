@@ -87,7 +87,7 @@ sqlparse_rust.split("select 1; select 2")
 sqlparse_rust.format("select a from t", reindent=True, keyword_case="upper")
 ```
 
-They take the same arguments and raise the same errors as the originals. There is no `parse` yet, so they can't replace sqlparse inside Django, which needs it. You have to build the package from source for now, and its speed hasn't been measured. The numbers on this page are for Rust code calling the library directly.
+They take the same arguments and raise the same errors as the originals. There is no `parse` yet, so they can't replace sqlparse inside Django, which needs it. Called from Python they were 26 to 40 times faster than sqlparse on ordinary input. You have to build the package from source for now, and [its README](python/README.md) explains how.
 
 ## Is this the right tool?
 
@@ -108,9 +108,14 @@ How many times faster than Python 3.12, by input:
 | 400 mixed statements (123,571 chars) | 49x | 32x | 27x | 35x | 30x |
 | 4,000 INSERTs (563,173 chars) | 54x | 41x | 49x | 38x | 56x |
 
-These are medians of 5 runs on one Windows laptop. The worst case found was 9x, for reindenting a list of 1,000 tuples. [BENCHMARKS.md](docs/BENCHMARKS.md) has every row and its spread.
+These are for Rust code calling the library, and are medians of 5 runs on one Windows laptop. The worst case found was 9x, for reindenting a list of 1,000 tuples. [BENCHMARKS.md](docs/BENCHMARKS.md) has every row and its spread.
 
 ## Tests
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/compared-dark.svg">
+  <img alt="18,521 inputs run through Python and Rust, compared 34 ways each. 0 differences in 629,714 comparisons." src="docs/compared-light.svg" width="840">
+</picture>
 
 317 of upstream's 325 tests were ported and pass. Another two are ported and ignored, because upstream marks them as expected failures. This repo adds 97 of its own.
 
@@ -122,8 +127,11 @@ An AI agent, [Claude Code](https://claude.com/claude-code), wrote the code and t
 
 ## Contributing
 
-If some SQL comes out differently here than in Python, please [open an issue](https://github.com/HassanNadeem1122/sqlparse-rs/issues/new/choose). [CONTRIBUTING.md](CONTRIBUTING.md) has the rest. For anything else, email Hassan Nadeem at hassannadeem0103@gmail.com.
-
+If some SQL comes out differently here than in Python, please [open an issue](https://github.com/HassanNadeem1122/sqlparse-rs/issues/new/choose). [CONTRIBUTING.md](CONTRIBUTING.md) has the rest.
 ## License
 
 BSD 3-Clause, same as python-sqlparse. The token rules, keyword tables and test cases come from that project. See [LICENSE](LICENSE) and [AUTHORS](AUTHORS).
+
+## Contact
+
+I'm Hassan Nadeem and I move old Rails, PHP and .NET apps to newer stacks. Email me at [hassannadeem0103@gmail.com](mailto:hassannadeem0103@gmail.com).

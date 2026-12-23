@@ -129,7 +129,9 @@ jobs:
           git clone https://github.com/andialbrecht/sqlparse ../upstream
           git -C ../upstream checkout 7d5bbe37a381913c2e86c135833ce4329c642cd0
       - name: Licence files shipped in the wheel match the repository's
-        run: for f in LICENSE NOTICE AUTHORS; do cmp "$f" "python/$f"; done
+        run: |
+          for f in LICENSE NOTICE AUTHORS; do cmp "$f" "python/$f"; done
+          python python/third_party.py --check
       - run: cargo fmt --manifest-path python/Cargo.toml --check
       - run: cargo clippy --locked --manifest-path python/Cargo.toml --all-targets -- -D warnings
       - name: Install maturin, pinned by hash
