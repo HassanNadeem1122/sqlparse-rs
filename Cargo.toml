@@ -14,7 +14,7 @@ include = ["/src", "/tests", "/docs/*.md", "/README.md", "/LICENSE", "/NOTICE", 
 
 [features]
 default = []
-# The `sqlformat` binary: `cargo install sqlparse-rs --features cli`. It is
+# The `sqlformat` binary: `cargo install --features cli --git <this repo>`. It is
 # the only user of encoding_rs, so the library itself depends on nothing
 # but the regex crates.
 cli = ["dep:encoding_rs"]

@@ -270,12 +270,16 @@ fn match_regex_is_lazy_like_python() {
 #[test]
 fn nested_begin_blocks_report_the_same_error_as_python() {
     // BEGIN blocks are grouped without recursion, so they reach the first
-    // tree-walking passes at any depth. Python 0.6.1 on the same inputs:
-    // 900 levels hit the depth limit, 995 and 1,200 hit the recursion limit.
+    // tree-walking passes at any depth. Python 0.6.1 run as a plain script
+    // on the same inputs: up to 989 levels hit the depth limit, 990 and
+    // more hit the recursion limit.
     let nested = |n: usize| "BEGIN ".repeat(n) + &"END ".repeat(n);
-    assert_eq!(sqlparse_rs::parse(&nested(900)).unwrap_err(), SqlParseError::MaxDepth(100));
-    assert_eq!(sqlparse_rs::parse(&nested(995)).unwrap_err(), SqlParseError::Recursion);
-    assert_eq!(sqlparse_rs::parse(&nested(1200)).unwrap_err(), SqlParseError::Recursion);
+    for n in [101, 900, 989] {
+        assert_eq!(sqlparse_rs::parse(&nested(n)).unwrap_err(), SqlParseError::MaxDepth(100), "{n} levels");
+    }
+    for n in [990, 995, 1200] {
+        assert_eq!(sqlparse_rs::parse(&nested(n)).unwrap_err(), SqlParseError::Recursion, "{n} levels");
+    }
 }
 
 #[test]

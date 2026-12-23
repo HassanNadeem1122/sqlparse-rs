@@ -44,7 +44,8 @@ OPS = {
 
 def python_child(name, op):
     """Time one Python sample in this process and print it as JSON."""
-    with open(os.path.join(INPUTS, name), encoding='utf-8') as fh:
+    # newline='' keeps the bytes as they are; the Rust side reads them raw.
+    with open(os.path.join(INPUTS, name), encoding='utf-8', newline='') as fh:
         text = fh.read()
     fn = OPS[op]
     fn('select 1')  # warm-up: builds the lexer

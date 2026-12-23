@@ -3,9 +3,13 @@
 Use this to check the port against your own SQL, or against a public
 collection such as sqlfluff's dialect fixtures:
 
-    git clone --depth 1 --filter=blob:none --sparse https://github.com/sqlfluff/sqlfluff
+    git clone --filter=blob:none --sparse https://github.com/sqlfluff/sqlfluff
     git -C sqlfluff sparse-checkout set test/fixtures/dialects
+    git -C sqlfluff checkout 89191c3e0867e629666bd317857961be58a6722b
     python tools/diff/dir_corpus.py sqlfluff/test/fixtures/dialects real.json
+
+That commit is the one the published numbers used (2,513 files). Leave the
+checkout line out to test against sqlfluff's current fixtures.
 
 Usage: python tools/diff/dir_corpus.py <directory> <out.json> [max_chars]
 Files that are not valid UTF-8, are empty, or are longer than max_chars

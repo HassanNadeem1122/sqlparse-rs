@@ -110,3 +110,8 @@ pub fn tokenize(sql: &str) -> Vec<(TokenType, &str)> {
 #[cfg(doctest)]
 #[doc = include_str!("../docs/GUIDE.md")]
 pub struct GuideDoctests;
+
+/// The README's Rust example runs as a doctest too.
+#[cfg(doctest)]
+#[doc = include_str!("../README.md")]
+pub struct ReadmeDoctests;

@@ -340,7 +340,7 @@ fn nested_blocks_cannot_overflow_a_small_stack() {
         let mut unlimited = Lexer::new();
         unlimited.set_limits(Limits { max_depth: None, max_tokens: None });
         let mut out = Vec::new();
-        for n in [100, 940, 2400, 20000] {
+        for n in [100, 989, 2400, 20000] {
             let sql = nested(n);
             out.push((n, sqlparse_rs::parse(&sql).map(|_| ()), sqlparse_rs::parse_with(&unlimited, &sql).map(|_| ())));
         }
@@ -353,7 +353,7 @@ fn nested_blocks_cannot_overflow_a_small_stack() {
         results,
         [
             (100, Ok(()), Ok(())),
-            (940, depth, recursion.clone()),
+            (989, depth, recursion.clone()),
             (2400, recursion.clone(), recursion.clone()),
             (20000, tokens, recursion),
         ]

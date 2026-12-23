@@ -33,10 +33,15 @@ pub const MAX_GROUPING_TOKENS: usize = 10000;
 pub const MAX_RECURSION: usize = 500;
 /// Ceiling for the passes that walk the tree before any depth limit is
 /// applied. Nested `BEGIN ... END` blocks are grouped without recursion, so
-/// they can reach these passes at any depth the token limit allows. Python
-/// fails at about 990 levels with "Maximum recursion depth exceeded";
-/// below that, the depth limit rejects the statement in a later pass.
-pub const MAX_BLOCK_RECURSION: usize = 950;
+/// they can reach these passes at any depth the token limit allows.
+///
+/// Python fails there with "Maximum recursion depth exceeded" once its
+/// interpreter recursion limit is hit; below that, the depth limit rejects
+/// the statement in a later pass. Where exactly Python switches depends on
+/// how deep the caller's own stack is. Called from the top level of a
+/// script, Python 3.12 gives the depth error up to 989 nested blocks and
+/// the recursion error from 990, and this constant reproduces that.
+pub const MAX_BLOCK_RECURSION: usize = 989;
 
 /// Grouping limits. Python keeps these in module globals
 /// (`grouping.MAX_GROUPING_DEPTH`, `grouping.MAX_GROUPING_TOKENS`) that

@@ -4,7 +4,6 @@ Usage: python tools/bench/make_inputs.py <upstream checkout>
 """
 import os
 import random
-import shutil
 import sys
 
 UP = sys.argv[1]
@@ -23,8 +22,14 @@ def write(name, text):
 write('small.sql',
       'select a, b, c from t where x = 1 and y in (1, 2, 3) order by a desc')
 
-shutil.copy(os.path.join(UP, 'tests', 'files', 'function_psql.sql'), os.path.join(OUT, 'procedure.sql'))
-print('procedure.sql            (copied from upstream tests/files/function_psql.sql)')
+
+
+def copy_lf(name, out):
+    """Copy an upstream fixture with LF line endings, whatever the checkout
+    used, so the file is the same size on every machine."""
+    with open(os.path.join(UP, 'tests', 'files', name), 'rb') as fh:
+        data = fh.read().replace(b'\r\n', b'\n')
+    write(out, data.decode('utf-8'))
 
 
 def insert(i):
@@ -33,8 +38,8 @@ def insert(i):
             f"{r.randint(1, 99999) / 100}, 'it''s order {i}', '2026-0{r.randint(1, 9)}-1{r.randint(0, 9)}');\n")
 
 
-shutil.copy(os.path.join(UP, 'tests', 'files', 'huge_select.sql'), os.path.join(OUT, 'huge_select.sql'))
-print('huge_select.sql          (copied from upstream tests/files/huge_select.sql)')
+copy_lf('function_psql.sql', 'procedure.sql')
+copy_lf('huge_select.sql', 'huge_select.sql')
 
 # Adversarial inputs from upstream tests/test_dos_prevention.py.
 write('dos_parens.sql', 'SELECT ' + '(' * 1000 + '1' + ')' * 1000)

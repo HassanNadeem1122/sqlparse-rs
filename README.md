@@ -5,7 +5,7 @@
 
 A Rust port of [python-sqlparse](https://github.com/andialbrecht/sqlparse), the SQL splitter, parser and formatter that Django depends on.
 
-Its author ended maintenance in 2026 and made 0.6.1 the final release. This port reproduces that release: the same tokens, the same parse tree and the same formatted text, checked against the Python original on 18,521 inputs (703,798 comparisons, 0 differences). It splits, parses and formats 27x to 56x faster in the benchmarks below.
+Its author ended maintenance in 2026 and made 0.6.1 the final release. This port reproduces that release: the same tokens, the same parse tree and the same formatted text, checked against the Python original on 18,521 inputs (629,714 comparisons, 0 differences). It splits, parses and formats 27x to 56x faster in the benchmarks below.
 
 ```console
 $ cat query.sql
@@ -45,21 +45,21 @@ Method names follow Python's (`get_real_name`, `token_next_by`, `match_`) so tha
 
 ## How it was built
 
-This port was written in December 2026 with [Claude Code](https://claude.com/claude-code), an AI coding agent, working to a brief: port a widely used library of about 10,000 lines, prove the result instead of asserting it, and report numbers as measured. The agent wrote the code and the tests. The commit history shows that.
+This port was written in December 2026 with [Claude Code](https://claude.com/claude-code), an AI coding agent, working to a brief: port a widely used library (about 4,400 lines, 8,200 with its tests), prove the result instead of asserting it, and report numbers as measured. The agent wrote the code and the tests. The commit history shows that.
 
-So don't take the code on trust. Every claim on this page comes from a command in this repository that you can rerun, and CI reruns the tests and a comparison against Python on every push. The [case study](docs/CASE_STUDY.md) records what the checks caught, including bugs found after the first release and a benchmark that had to be redone.
+So don't take the code on trust. Every count on this page comes from a command in this repository, and CI reruns the tests and a comparison against Python on every push. The [case study](docs/CASE_STUDY.md) records what the checks caught, including bugs found after the first published version and a benchmark that had to be redone.
 
 ## How it was checked
 
 | Check | Result |
 |---|---|
 | Upstream's pytest suite, ported to Rust | 319 of its 325 test functions ported: 317 pass, 2 ignored (upstream's own `xfail`s) |
-| Tests written for this port: API upstream doesn't cover, invariants on random input, unit tests, doctests | 94 pass |
-| Differential test on generated SQL and upstream's own test strings (4,008 inputs) | 152,304 comparisons, 0 differences |
-| Differential test on random strings (12,000 inputs) | 456,000 comparisons, 0 differences |
-| Differential test on real SQL: sqlfluff's fixtures for 28 dialects (2,513 files) | 95,494 comparisons, 0 differences |
+| Tests written for this port: API upstream doesn't cover, invariants on random input, unit tests, doctests | 95 pass |
+| Differential test on generated SQL and upstream's own test strings (4,008 inputs) | 136,272 comparisons, 0 differences |
+| Differential test on random strings (12,000 inputs) | 408,000 comparisons, 0 differences |
+| Differential test on real SQL: sqlfluff's fixtures for 28 dialects (2,513 files) | 85,442 comparisons, 0 differences |
 
-A comparison is one output (tokens, split result, tree, names, or `format` under one of 30 option combinations) checked for equality with Python's. The claim is "no difference found", which is weaker than "none exists": [limits](docs/CASE_STUDY.md#limits-of-this-evidence).
+A comparison is one output checked for equality with Python's. There are 34 per input: tokens, split result, tree, names, and `format` under each of 30 option combinations. The claim is "no difference found", which is weaker than "none exists": [limits](docs/CASE_STUDY.md#limits-of-this-evidence).
 
 ## Speed
 
@@ -90,7 +90,7 @@ sqlformat -r -k upper query.sql
 
 The library depends only on the `regex` crates and builds on Rust 1.82. The CLI is behind the `cli` feature, which adds `encoding_rs` and needs Rust 1.88. Python's sqlparse installs a script with the same name, `sqlformat`, so whichever comes first on your `PATH` wins.
 
-The `sqlparse` name on crates.io belongs to [an unrelated crate](https://crates.io/crates/sqlparse) from 2022 that also draws on python-sqlparse. This project shares no code with it.
+The `sqlparse` name on crates.io belongs to [an unrelated crate](https://crates.io/crates/sqlparse) from 2022. This project shares no code with it.
 
 ## Docs
 
@@ -104,8 +104,10 @@ Options are typed, so `keyword_case="foo"` is a compile error where Python raise
 
 ## Reproducing the checks
 
+These are POSIX shell commands. On Windows, run them in Git Bash and use `bench.exe` where they say `bench`.
+
 ```sh
-cargo test --all-features                    # 411 tests, including doctests
+cargo test --all-features                    # 412 tests, including doctests
 
 # Differential test: needs Python 3.12 and the upstream commit the port targets
 git clone https://github.com/andialbrecht/sqlparse ../upstream
@@ -129,6 +131,7 @@ cargo build --release --example bench
 python tools/bench/run_all.py target/release/examples/bench > results.json
 python tools/bench/report.py results.json
 cargo run --release --example probe          # how parse and format scale
+python tools/bench/peak_memory.py target/release/examples/bench dump_4000 format
 ```
 
 ## Licence

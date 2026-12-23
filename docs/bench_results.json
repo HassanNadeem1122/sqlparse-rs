@@ -9,7 +9,11 @@
    "power": "mains"
   },
   "rustc": "rustc 1.100.1 (20ddd0171 2026-11-25)",
-  "commit": "03c18bf"
+  "commit": "56c1bbf",
+  "notes": [
+   "Measured on a local commit that was squashed before publishing; its src/, examples/ and Cargo files are identical to 56c1bbf.",
+   "procedure.sql: the Rust side read CRLF line endings (3,136 chars), the Python side LF (3,065). Not re-measured."
+  ]
  },
  "results": [
   {
