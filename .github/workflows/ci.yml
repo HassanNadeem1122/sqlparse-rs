@@ -72,7 +72,7 @@ jobs:
         with:
           toolchain: stable
           components: rustfmt
-      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: "3.12"
       - name: Fetch python-sqlparse at the commit the port targets
@@ -121,7 +121,7 @@ jobs:
         with:
           toolchain: stable
           components: clippy, rustfmt
-      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: "3.12"
       - name: Fetch python-sqlparse at the commit the port targets
@@ -146,14 +146,14 @@ jobs:
           python tools/diff/fuzz_corpus.py fuzz.json 4000 7
           python python/tests/differential.py tools/diff/corpus.json fuzz.json
       # One wheel serves CPython 3.10 and later. Try it on both ends.
-      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: "3.10"
       - name: The same wheel on Python 3.10
         run: |
           pip install --no-index --find-links dist sqlparse-rust
           python -m unittest discover -s python/tests -v
-      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: "3.14"
       - name: The same wheel on Python 3.14
