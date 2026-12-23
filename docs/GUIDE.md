@@ -4,8 +4,11 @@ If you know Python's sqlparse, the functions and options have the same names her
 
 ## Install
 
-```sh
-cargo add sqlparse-rs
+It isn't on crates.io yet, so add it from GitHub.
+
+```toml
+[dependencies]
+sqlparse-rs = { git = "https://github.com/HassanNadeem1122/sqlparse-rs" }
 ```
 
 The library needs Rust 1.82 or newer and depends only on the `regex` crates.
@@ -13,7 +16,7 @@ The library needs Rust 1.82 or newer and depends only on the `regex` crates.
 The `sqlformat` command needs Rust 1.88 and the `cli` feature.
 
 ```sh
-cargo install --locked sqlparse-rs --features cli
+cargo install --locked --features cli --git https://github.com/HassanNadeem1122/sqlparse-rs
 sqlformat --help
 ```
 

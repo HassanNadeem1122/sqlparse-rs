@@ -30,11 +30,7 @@ Read the [differences](#differences-from-python-sqlparse) first. Both libraries 
 
 ## Install
 
-```sh
-pip install sqlparse-rust
-```
-
-It needs Python 3.10 or newer. To build it yourself you need Rust 1.85 and [maturin](https://www.maturin.rs).
+It isn't on PyPI yet, so you build it. You need Python 3.10, Rust 1.85 and [maturin](https://www.maturin.rs), or anything newer.
 
 ```sh
 git clone https://github.com/HassanNadeem1122/sqlparse-rs
