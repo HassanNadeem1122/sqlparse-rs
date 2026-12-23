@@ -24,13 +24,17 @@ import sqlparse_rust as sqlparse
 Read the [differences](#differences-from-python-sqlparse) first. Both libraries were compared 854,352 times without a difference turning up, and this one was 26 to 40 times faster on ordinary input.
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="../docs/speed-python-dark.svg">
-  <img alt="Reindenting 500 INSERT statements from Python. Python sqlparse takes 854 ms and sqlparse-rust takes 24 ms, which is 36 times faster." src="../docs/speed-python-light.svg" width="840">
+  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/HassanNadeem1122/sqlparse-rs/main/docs/speed-python-dark.svg">
+  <img alt="Reindenting 500 INSERT statements from Python. Python sqlparse takes 854 ms and sqlparse-rust takes 24 ms, which is 36 times faster." src="https://raw.githubusercontent.com/HassanNadeem1122/sqlparse-rs/main/docs/speed-python-light.svg" width="840">
 </picture>
 
 ## Install
 
-It isn't on PyPI. The name there would be `sqlparse-rust`, because `sqlparse-rs` belongs to another project. To build it you need Rust 1.85, Python 3.10 and [maturin](https://www.maturin.rs), or anything newer.
+```sh
+pip install sqlparse-rust
+```
+
+It needs Python 3.10 or newer. To build it yourself you need Rust 1.85 and [maturin](https://www.maturin.rs).
 
 ```sh
 git clone https://github.com/HassanNadeem1122/sqlparse-rs
@@ -100,11 +104,11 @@ How many times faster than python-sqlparse, both called from Python 3.12:
 
 These are medians of 5 runs on one Windows laptop on mains power. The laptop was doing a little other work at the time, and some single runs were far off. The lowest was 9x, for formatting the 4,000 INSERTs.
 
-Going through Python costs about 11% on inputs like these, compared with calling the Rust library directly in the same runs. The hostile inputs from upstream's tests ranged from 9x to 200x. [results.json](bench/results.json) has every sample.
+Going through Python costs about 11% on inputs like these, compared with calling the Rust library directly in the same runs. The hostile inputs from upstream's tests ranged from 9x to 200x. [results.json](https://github.com/HassanNadeem1122/sqlparse-rs/blob/main/python/bench/results.json) has every sample.
 
 ## Running the tests
 
-Install the package, get a copy of upstream as described in [TESTING.md](../docs/TESTING.md#comparing-with-python), then run these from the top of the repo.
+Install the package, get a copy of upstream as described in [TESTING.md](https://github.com/HassanNadeem1122/sqlparse-rs/blob/main/docs/TESTING.md#comparing-with-python), then run these from the top of the repo.
 
 ```sh
 export PYTHONPATH=../upstream
@@ -127,4 +131,4 @@ python python/bench/run.py --report python/bench/results.json
 
 ## License
 
-BSD 3-Clause, same as python-sqlparse. Like the rest of the repo, this package was written by [Claude Code](https://claude.com/claude-code). The licences of the Rust crates inside the wheel are in [THIRD_PARTY_LICENSES](THIRD_PARTY_LICENSES).
+BSD 3-Clause, same as python-sqlparse. Like the rest of the repo, this package was written by [Claude Code](https://claude.com/claude-code). The licences of the Rust crates inside the wheel are in [THIRD_PARTY_LICENSES](https://github.com/HassanNadeem1122/sqlparse-rs/blob/main/python/THIRD_PARTY_LICENSES).
