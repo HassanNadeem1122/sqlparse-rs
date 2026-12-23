@@ -193,9 +193,11 @@ python tools/bench/peak_memory.py target/release/examples/bench dump_4000 format
 
 The Python bindings have their own tests and benchmark: see [python/README.md](python/README.md#reproducing-the-checks).
 
-## Contributing
+## Contributing and contact
 
 Found SQL that comes out differently here and in Python? [Open an issue](https://github.com/HassanNadeem1122/sqlparse-rs/issues/new/choose): that is the most useful report there is. [CONTRIBUTING.md](CONTRIBUTING.md) says what fits the project, and [SECURITY.md](SECURITY.md) how to report a vulnerability.
+
+For anything else, write to Hassan Nadeem at [hassannadeem0103@gmail.com](mailto:hassannadeem0103@gmail.com).
 
 ## Licence
 
