@@ -128,6 +128,7 @@ An AI agent, [Claude Code](https://claude.com/claude-code), wrote the code and t
 ## Contributing
 
 If some SQL comes out differently here than in Python, please [open an issue](https://github.com/HassanNadeem1122/sqlparse-rs/issues/new/choose). [CONTRIBUTING.md](CONTRIBUTING.md) has the rest.
+
 ## License
 
 BSD 3-Clause, same as python-sqlparse. The token rules, keyword tables and test cases come from that project. See [LICENSE](LICENSE) and [AUTHORS](AUTHORS).
