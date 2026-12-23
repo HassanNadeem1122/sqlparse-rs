@@ -30,17 +30,14 @@ ORDER BY name
 
 ## Install
 
-It isn't on crates.io yet, so point Cargo at the repo.
-
-```toml
-[dependencies]
-sqlparse-rs = { git = "https://github.com/HassanNadeem1122/sqlparse-rs" }
+```sh
+cargo add sqlparse-rs
 ```
 
 To get the `sqlformat` command:
 
 ```sh
-cargo install --locked --features cli --git https://github.com/HassanNadeem1122/sqlparse-rs
+cargo install --locked sqlparse-rs --features cli
 ```
 
 The library needs Rust 1.82 and depends only on the `regex` crates. The command needs Rust 1.88. Python's sqlparse also installs a `sqlformat`, so if you have both, the first one on your `PATH` runs.
@@ -78,7 +75,11 @@ There is also `tokenize` if you only want the tokens. Every formatting option fr
 
 ## Python
 
-The [`python`](python/) folder has bindings for `split` and `format`.
+There are bindings for `split` and `format`.
+
+```sh
+pip install sqlparse-rust
+```
 
 ```python
 import sqlparse_rust
@@ -87,7 +88,7 @@ sqlparse_rust.split("select 1; select 2")
 sqlparse_rust.format("select a from t", reindent=True, keyword_case="upper")
 ```
 
-They take the same arguments and raise the same errors as the originals. There is no `parse` yet, so they can't replace sqlparse inside Django, which needs it. Called from Python they were 26 to 40 times faster than sqlparse on ordinary input. You have to build the package from source for now, and [its README](python/README.md) explains how.
+They take the same arguments and raise the same errors as the originals. There is no `parse` yet, so they can't replace sqlparse inside Django, which needs it. Called from Python they were 26 to 40 times faster than sqlparse on ordinary input. [Their README](python/README.md) has the details.
 
 ## Is this the right tool?
 
