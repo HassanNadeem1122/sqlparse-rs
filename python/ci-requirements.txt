@@ -1,0 +1,4 @@
+# maturin for the CI wheel build (.github/workflows/ci.yml), pinned by hash.
+# The hash is the Linux x86_64 wheel's, which is what ubuntu-latest installs.
+maturin==1.17.0 \
+    --hash=sha256:cb2693312e57dd97d291f8c6bad9527959ae887aeb121432367be487d45c0f07

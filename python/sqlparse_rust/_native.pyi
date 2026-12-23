@@ -1,0 +1,9 @@
+from typing import IO, Any
+
+PYTHON_SQLPARSE_VERSION: str
+__version__: str
+
+class SQLParseError(Exception): ...
+
+def split(sql: str | bytes | IO[str], encoding: str | None = None, strip_semicolon: bool = False) -> list[str]: ...
+def format(sql: str | bytes | IO[str], encoding: str | None = None, **options: Any) -> str: ...

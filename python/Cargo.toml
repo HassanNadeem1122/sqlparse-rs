@@ -1,0 +1,21 @@
+[package]
+name = "sqlparse-rs-python"
+version = "0.1.0"
+edition = "2021"
+# PyO3 0.30 needs 1.85. The library itself still builds on 1.82.
+rust-version = "1.85"
+description = "Python bindings for sqlparse-rs (the sqlparse-rust package): split() and format() from python-sqlparse 0.6.1"
+license = "BSD-3-Clause"
+repository = "https://github.com/HassanNadeem1122/sqlparse-rs"
+# Built into a wheel by maturin; not a crates.io package.
+publish = false
+
+[lib]
+name = "_native"
+crate-type = ["cdylib"]
+
+[dependencies]
+sqlparse-rs = { path = ".." }
+# abi3-py310: one wheel per platform for CPython 3.10 and later, the same
+# floor as python-sqlparse 0.6.1.
+pyo3 = { version = "0.30", features = ["abi3-py310"] }
