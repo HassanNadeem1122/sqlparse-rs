@@ -21,7 +21,12 @@ If those two functions are all you use, you can swap the import:
 import sqlparse_rust as sqlparse
 ```
 
-Read the [differences](#differences-from-python-sqlparse) first. Both libraries were compared 854,352 times without a difference turning up. Speed hasn't been measured yet.
+Read the [differences](#differences-from-python-sqlparse) first. Both libraries were compared 854,352 times without a difference turning up, and this one was 26 to 40 times faster on ordinary input.
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="../docs/speed-python-dark.svg">
+  <img alt="Reindenting 500 INSERT statements from Python. Python sqlparse takes 854 ms and sqlparse-rust takes 24 ms, which is 36 times faster." src="../docs/speed-python-light.svg" width="840">
+</picture>
 
 ## Install
 
@@ -82,9 +87,20 @@ These ran on Python 3.12 on Windows. CI repeats a smaller set on Linux, and runs
 
 ## Speed
 
-Not measured yet. The benchmark has to run on mains power and the laptop was on battery.
+How many times faster than python-sqlparse, both called from Python 3.12:
 
-The 27x to 56x in the main README is for Rust code calling the library directly. A call from Python also has to convert the strings and check the options, so don't expect the same number.
+| Input | split | format | reindent |
+|---|---:|---:|---:|
+| One short query (68 chars) | 30x | 30x | 35x |
+| Stored procedure (3,065 chars) | 28x | 27x | 35x |
+| Large SELECT (9,434 chars) | 26x | 27x | 26x |
+| 500 INSERTs (69,531 chars) | 33x | 40x | 36x |
+| 400 mixed statements (123,571 chars) | 32x | 32x | 29x |
+| 4,000 INSERTs (563,173 chars) | 34x | 30x | 37x |
+
+These are medians of 5 runs on one Windows laptop on mains power. The laptop was doing a little other work at the time, and some single runs were far off. The lowest was 9x, for formatting the 4,000 INSERTs.
+
+Going through Python costs about 11% on inputs like these, compared with calling the Rust library directly in the same runs. The hostile inputs from upstream's tests ranged from 9x to 200x. [results.json](bench/results.json) has every sample.
 
 ## Running the tests
 
@@ -111,4 +127,4 @@ python python/bench/run.py --report python/bench/results.json
 
 ## License
 
-BSD 3-Clause, same as python-sqlparse. Like the rest of the repo, this package was written by [Claude Code](https://claude.com/claude-code).
+BSD 3-Clause, same as python-sqlparse. Like the rest of the repo, this package was written by [Claude Code](https://claude.com/claude-code). The licences of the Rust crates inside the wheel are in [THIRD_PARTY_LICENSES](THIRD_PARTY_LICENSES).

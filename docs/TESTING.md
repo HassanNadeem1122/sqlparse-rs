@@ -58,7 +58,7 @@ python tools/bench/run_all.py target/release/examples/bench > results.json
 python tools/bench/report.py results.json
 ```
 
-`tools/bench/chart.py` draws the picture in the README from `docs/bench_results.json`. Two smaller tools look at other things. `cargo run --release --example probe` shows how parsing and formatting scale, and this one measures peak memory:
+`tools/bench/chart.py` draws the pictures in the READMEs. Two smaller tools look at other things. `cargo run --release --example probe` shows how parsing and formatting scale, and this one measures peak memory:
 
 ```sh
 python tools/bench/peak_memory.py target/release/examples/bench dump_4000 format

@@ -8,7 +8,7 @@ description = "split() and format() from python-sqlparse 0.6.1, run in Rust and 
 readme = "README.md"
 requires-python = ">=3.10"
 license = "BSD-3-Clause"
-license-files = ["LICENSE", "NOTICE", "AUTHORS"]
+license-files = ["LICENSE", "NOTICE", "AUTHORS", "THIRD_PARTY_LICENSES"]
 keywords = ["sql", "sqlparse", "formatter", "splitter"]
 classifiers = [
     "Development Status :: 3 - Alpha",
