@@ -15,7 +15,7 @@ print(sqlparse_rust.format("select a, b from t where x = 1", reindent=True, keyw
 # WHERE x = 1
 ```
 
-Both functions take the arguments of `sqlparse.split` and `sqlparse.format`. On every input tested they returned what python-sqlparse returns and raised what it raises (598,352 comparisons, 0 differences). They should be much faster, but the speed has not been measured yet: see [Speed](#speed).
+Both functions take the arguments of `sqlparse.split` and `sqlparse.format`. On every input tested they returned what python-sqlparse returns and raised what it raises (854,352 comparisons, 0 differences). They should be much faster, but the speed has not been measured yet: see [Speed](#speed).
 
 This is a first version and it covers those two functions only. `parse()` is not here. The package is not on PyPI, so you build it from source.
 
@@ -57,7 +57,7 @@ The test calls both libraries in one process and compares what each call does. A
 | Check | Result |
 |---|---|
 | Generated SQL and upstream's own test strings (4,008 inputs) | 128,256 comparisons, 0 differences |
-| Random strings, seed 7 (12,000 inputs) | 384,000 comparisons, 0 differences |
+| Random strings, seeds 7 and 2026 (12,000 and 8,000 inputs) | 640,000 comparisons, 0 differences |
 | Real SQL: sqlfluff's fixtures for 28 dialects (2,513 files) | 80,416 comparisons, 0 differences |
 | Option values, input types and errors (`tests/test_api.py`) | 5,680 comparisons, 0 differences |
 
@@ -121,7 +121,8 @@ python -m unittest discover -s python/tests -v               # options, inputs, 
 
 python tools/diff/corpus.py ../upstream 3000                 # writes tools/diff/corpus.json
 python tools/diff/fuzz_corpus.py fuzz.json 12000 7           # 12,000 random strings, seed 7
-python python/tests/differential.py tools/diff/corpus.json fuzz.json
+python tools/diff/fuzz_corpus.py fuzz2026.json 8000 2026     # 8,000 more, seed 2026
+python python/tests/differential.py tools/diff/corpus.json fuzz.json fuzz2026.json
 
 # Speed: on mains power, with the Rust benchmark built
 python tools/bench/make_inputs.py ../upstream

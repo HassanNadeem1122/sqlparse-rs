@@ -103,7 +103,7 @@ sqlparse_rust.split("select 1; select 2")             # ['select 1;', 'select 2'
 sqlparse_rust.format("select a from t", reindent=True, keyword_case="upper")
 ```
 
-Both take the arguments of `sqlparse.split` and `sqlparse.format`, and invalid options raise `SQLParseError` with Python's messages. A test that calls both libraries in one process found 0 differences in 598,352 comparisons, counting which calls raise.
+Both take the arguments of `sqlparse.split` and `sqlparse.format`, and invalid options raise `SQLParseError` with Python's messages. A test that calls both libraries in one process found 0 differences in 854,352 comparisons, counting which calls raise.
 
 `parse()` is not bound, so code that walks the token tree still needs python-sqlparse. Django is one such case. The package is not on PyPI, and its speed has not been measured yet; the table above times Rust called from Rust and does not apply to Python callers. The [bindings README](python/README.md) lists what is covered, the known differences and how to build the wheel.
 
