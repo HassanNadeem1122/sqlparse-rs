@@ -132,7 +132,3 @@ If some SQL comes out differently here than in Python, please [open an issue](ht
 ## License
 
 BSD 3-Clause, same as python-sqlparse. The token rules, keyword tables and test cases come from that project. See [LICENSE](LICENSE) and [AUTHORS](AUTHORS).
-
-## Contact
-
-I'm Hassan Nadeem and I move old Rails, PHP and .NET apps to newer stacks. Email me at [hassannadeem0103@gmail.com](mailto:hassannadeem0103@gmail.com).
