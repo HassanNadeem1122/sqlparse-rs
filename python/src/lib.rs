@@ -1,5 +1,5 @@
-//! The `sqlparse_rust` Python package: `split` and `format` with the call
-//! signatures, defaults and errors of python-sqlparse 0.6.1.
+//! The `sqlparse_rust` Python package: `split`, `format` and `parse` with
+//! the call signatures, defaults and errors of python-sqlparse 0.6.1.
 //!
 //! The SQL work happens in the `sqlparse_rs` library. This file only
 //! turns Python arguments into Rust ones, and it follows Python's own
@@ -11,10 +11,12 @@
 use pyo3::exceptions::{PyException, PyNotImplementedError, PyTypeError, PyUnicodeDecodeError, PyValueError};
 use pyo3::prelude::*;
 use pyo3::sync::PyOnceLock;
-use pyo3::types::{PyBool, PyBytes, PyDict, PyInt, PyString, PyTuple};
+use pyo3::types::{PyBool, PyBytes, PyDict, PyInt, PyList, PyString, PyTuple};
 use pyo3::{create_exception, intern};
 
-use sqlparse_rs::{Case, FormatOptions, Lexer, OutputLanguage, SqlParseError, TokenType};
+mod tree;
+
+use sqlparse_rs::{Case, FilterStack, FormatOptions, Lexer, OutputLanguage, SqlParseError, TokenType};
 
 create_exception!(sqlparse_rust.exceptions, SQLParseError, PyException, "Base class for exceptions in this module.");
 
@@ -387,11 +389,44 @@ fn format<'py>(
     Ok(result)
 }
 
+/// The statements of *sql* as python-sqlparse's own objects, and the error
+/// that ended the parse, or None.
+///
+/// Python parses a statement at a time, so its generator yields the
+/// statements before a bad one and raises then. Returning both parts lets
+/// `parsestream` do the same.
+#[pyfunction]
+#[pyo3(signature = (sql, encoding=None))]
+fn parse_statements<'py>(
+    py: Python<'py>,
+    sql: &Bound<'py, PyAny>,
+    encoding: Option<&Bound<'py, PyAny>>,
+) -> PyResult<(Bound<'py, PyList>, Option<PyErr>)> {
+    let classes = tree::Classes::get(py)?;
+    let sql = text(sql, encoding)?;
+    let sql = sql.to_str()?;
+    let (statements, result) = py.detach(|| {
+        let mut stack = FilterStack::new();
+        stack.enable_grouping();
+        let mut statements = Vec::new();
+        let result = stack.run(Lexer::default_instance(), sql, |statement| {
+            statements.push(statement);
+            Ok(())
+        });
+        (statements, result)
+    });
+    let list = PyList::empty(py);
+    for statement in statements {
+        list.append(classes.build(py, &statement)?)?;
+    }
+    Ok((list, result.err().map(to_py_err)))
+}
+
 /// The compiled half of the `sqlparse_rust` package. Import `sqlparse_rust`.
 #[pymodule]
 mod _native {
     #[pymodule_export]
-    use super::{format, split, SQLParseError};
+    use super::{format, parse_statements, split, SQLParseError};
 
     /// The python-sqlparse release whose behaviour this module reproduces.
     #[pymodule_export]

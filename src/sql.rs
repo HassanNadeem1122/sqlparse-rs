@@ -29,6 +29,13 @@ impl NodeId {
     pub(crate) fn ix(self) -> usize {
         self.0 as usize
     }
+
+    /// Position of the node in its tree, below [`Tree::node_count`]. Use it
+    /// to keep your own data about nodes in a `Vec`.
+    #[inline]
+    pub fn index(self) -> usize {
+        self.ix()
+    }
 }
 
 /// The Python class a node corresponds to.
@@ -201,6 +208,12 @@ impl Tree {
     #[inline]
     pub(crate) fn n_mut(&mut self, id: NodeId) -> &mut NodeData {
         &mut self.nodes[id.ix()]
+    }
+
+    /// How many nodes the tree stores, including any that grouping has
+    /// taken out of it.
+    pub fn node_count(&self) -> usize {
+        self.nodes.len()
     }
 
     /// Read handle for a node.
