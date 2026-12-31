@@ -150,7 +150,10 @@ jobs:
         run: python -m pytest -q -p upstream_plugin ../upstream/tests
       - name: Django's own tests that touch SQL, with sqlparse in Rust
         run: |
-          git clone --quiet --depth 1 --branch 5.2.20 https://github.com/django/django ../django
+          # Django 5.2.20
+          git init --quiet ../django
+          git -C ../django fetch --quiet --depth 1 https://github.com/django/django 54df3f09f88092c5de84791051dbb421fce5443c
+          git -C ../django checkout --quiet FETCH_HEAD
           cd ../django/tests
           PYTHONPATH="$GITHUB_WORKSPACE/../upstream:$GITHUB_WORKSPACE/python/tests" \
             python runtests.py --settings=django_rust_settings \
