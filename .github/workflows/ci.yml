@@ -155,7 +155,7 @@ jobs:
           git -C ../django fetch --quiet --depth 1 https://github.com/django/django 54df3f09f88092c5de84791051dbb421fce5443c
           git -C ../django checkout --quiet FETCH_HEAD
           cd ../django/tests
-          PYTHONPATH="$GITHUB_WORKSPACE/../upstream:$GITHUB_WORKSPACE/python/tests" \
+          PYTHONPATH="$GITHUB_WORKSPACE/python/tests" \
             python runtests.py --settings=django_rust_settings \
             backends introspection inspectdb schema migrations test_runner test_utils
       - name: Differential test of parse, split and format
