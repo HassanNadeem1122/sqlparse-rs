@@ -2,7 +2,7 @@
 
 ## Why this library
 
-[python-sqlparse](https://github.com/andialbrecht/sqlparse) splits, parses and formats SQL without checking that it's valid. It has about 4,000 GitHub stars, and PyPI served it 128 million times in the month before this port (pypistats.org, December 2026). Django depends on it. `prepare_sql_script` uses it to split scripts and strip comments, and `format_debug_sql` uses it to print readable queries. Both are in `django/db/backends/base/operations.py`.
+[python-sqlparse](https://github.com/andialbrecht/sqlparse) splits, parses and formats SQL without checking that it's valid. It has about 4,000 GitHub stars, and PyPI served it 128 million times in the month before this port (pypistats.org, December 2026). Django depends on it. `prepare_sql_script` uses it to split scripts and strip comments, and the test runner uses it to print readable queries for `--debug-sql`.
 
 The project started in 2009. In November 2026 its author [ended maintenance](https://github.com/andialbrecht/sqlparse/discussions/945) and made 0.6.1 the last release. That's handy for a port, since the target no longer moves.
 

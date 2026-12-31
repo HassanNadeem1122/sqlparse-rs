@@ -9,14 +9,26 @@ import sqlparse
 import sqlparse.exceptions
 import sqlparse_rust
 from sqlparse import keywords, tokens as T
-from sqlparse.engine import grouping
+from sqlparse.engine import FilterStack, grouping
 from sqlparse.lexer import Lexer
 from sqlparse_rust import _install
 from trees import describe_all
 
 NAMES = ('format', 'parse', 'parsestream', 'split')
-PYTHON = {name: getattr(sqlparse, name) for name in NAMES}
+ORIGINAL = {name: getattr(sqlparse, name) for name in NAMES}
+PYTHON = dict(ORIGINAL)
 SQL = "select a, b from t where x = 'y'; select 2"
+
+
+def python_parse(sql):
+    """What Python makes of it. PYTHON['parse'] won't do: it calls parsestream,
+    which is the Rust one while installed."""
+    stack = FilterStack()
+    stack.enable_grouping()
+    return tuple(stack.run(sql))
+
+
+PYTHON['parse'] = python_parse
 TOO_DEEP = 'select 1; select ' + '(' * 200 + ')' * 200
 
 
@@ -42,11 +54,11 @@ class InstallTest(unittest.TestCase):
     def test_replaces_and_restores(self):
         self.assertRust(True)
         for name in NAMES:
-            self.assertIsNot(getattr(sqlparse, name), PYTHON[name])
+            self.assertIsNot(getattr(sqlparse, name), ORIGINAL[name])
         sqlparse_rust.install_as_sqlparse()  # a second call changes nothing
         sqlparse_rust.uninstall_as_sqlparse()
         for name in NAMES:
-            self.assertIs(getattr(sqlparse, name), PYTHON[name])
+            self.assertIs(getattr(sqlparse, name), ORIGINAL[name])
         sqlparse_rust.uninstall_as_sqlparse()
 
     def test_same_results(self):
@@ -77,6 +89,18 @@ class InstallTest(unittest.TestCase):
         self.assertEqual(sqlparse.split(sql), [sql])
         self.assertEqual(sqlparse.format(sql, keyword_case='upper'), "SELECT '\ud800'")
         self.assertEqual(describe_all(sqlparse.parse(sql)), describe_all(PYTHON['parse'](sql)))
+        # Bytes that aren't UTF-8 are read as unicode-escape, which can make one.
+        sql = b"select '\\ud800' \xe9"
+        for name in ('split', 'format'):
+            self.assertEqual(getattr(sqlparse, name)(sql), PYTHON[name](sql))
+        self.assertEqual(describe_all(sqlparse.parse(sql)), describe_all(PYTHON['parse'](sql)))
+        options = {'truncate_strings': 3, 'truncate_char': '\ud800'}
+        self.assertEqual(sqlparse.format("select 'abcdefgh'", **options), "select 'abc\ud800'")
+
+    def test_half_a_pair_in_a_file_still_raises(self):
+        # The file has been read by then, so Python would see an empty one.
+        with self.assertRaises(UnicodeEncodeError):
+            sqlparse.split(io.StringIO("select '\ud800'"))
 
     def test_a_changed_lexer_goes_to_python(self):
         lexer = Lexer.get_default_instance()
@@ -93,6 +117,40 @@ class InstallTest(unittest.TestCase):
         with mock.patch.dict(keywords.KEYWORDS, {'FOO': T.Keyword}):
             self.assertRust(False)
         self.assertRust(True)
+        with mock.patch.dict(keywords.KEYWORDS, {'ABORT': T.Name.Builtin}):
+            self.assertRust(False)
+            self.assertIs(sqlparse.parse('abort')[0].tokens[0].ttype, T.Name.Builtin)
+        self.assertRust(True)
+
+    def test_tables_changed_before_the_lexer_exists(self):
+        with mock.patch.object(Lexer, '_default_instance', None):
+            with mock.patch.dict(keywords.KEYWORDS, {'FOO': T.Keyword}):
+                self.assertRust(False)
+                self.assertIs(sqlparse.parse('foo')[0].tokens[0].ttype, T.Keyword)
+        rules = [(r'foo', T.Operator), *keywords.SQL_REGEX]
+        with mock.patch.object(Lexer, '_default_instance', None), mock.patch.object(keywords, 'SQL_REGEX', rules):
+            self.assertRust(False)
+            self.assertIs(sqlparse.parse('foo')[0].tokens[0].ttype, T.Operator)
+        self.assertRust(True)
+
+    def test_tables_changed_before_installing(self):
+        for change in ("keywords.KEYWORDS['FOO'] = T.Keyword", "keywords.KEYWORDS['ABORT'] = T.Name",
+                       "keywords.SQL_REGEX.insert(0, ('foo', T.Operator))"):
+            code = (
+                f"import sqlparse, sqlparse_rust; from sqlparse import keywords, tokens as T; {change};"
+                "sql = 'foo abort'; expected = [t.ttype for t in sqlparse.parse(sql)[0].tokens];"
+                "sqlparse.lexer.Lexer._default_instance = None; sqlparse_rust.install_as_sqlparse();"
+                "found = [t.ttype for t in sqlparse.parse(sql)[0].tokens]; raise SystemExit(found != expected)"
+            )
+            with self.subTest(change=change):
+                self.assertEqual(subprocess.run([sys.executable, '-c', code]).returncode, 0)
+
+    def test_the_tables_are_the_ones_rust_was_built_from(self):
+        code = (
+            "from sqlparse.lexer import Lexer; from sqlparse_rust import _install;"
+            "raise SystemExit(_install._fingerprint(Lexer.get_default_instance()) != _install._TABLES)"
+        )
+        self.assertEqual(subprocess.run([sys.executable, '-c', code]).returncode, 0)
 
     def test_changed_limits_go_to_python(self):
         for name, value in (('MAX_GROUPING_DEPTH', 5), ('MAX_GROUPING_TOKENS', None)):
@@ -105,7 +163,7 @@ class InstallTest(unittest.TestCase):
         with mock.patch.object(sqlparse, '__version__', '0.5.3'):
             with self.assertRaisesRegex(ImportError, r'needs sqlparse 0\.6\.1, but 0\.5\.3 is installed'):
                 sqlparse_rust.install_as_sqlparse()
-        self.assertIs(sqlparse.parse, PYTHON['parse'])
+        self.assertIs(sqlparse.parse, ORIGINAL['parse'])
 
     def test_split_and_format_do_not_import_sqlparse(self):
         code = (

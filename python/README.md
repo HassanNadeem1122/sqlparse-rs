@@ -28,7 +28,7 @@ INSTALLED_APPS = [
 ]
 ```
 
-Django calls sqlparse when it reads constraints from SQLite and MySQL tables, runs a `RunSQL` script, or prints a query in the debug log. With this app those calls run in Rust. Nothing else in the project changes, and taking the line out puts Python's version back.
+Django calls sqlparse when it reads constraints from SQLite and MySQL tables, runs a `RunSQL` script, or prints a failed test's queries for `--debug-sql`. With this app those calls run in Rust. Nothing else in the project changes, and taking the line out puts Python's version back.
 
 Django's own test suite gives the same results on both. That is 18,205 tests on SQLite, from the 5.2 branch. In that run Django called sqlparse 1,358 times and Rust answered every call.
 
@@ -83,7 +83,7 @@ You can pass a `str`, `bytes` or an open text file. Bytes are decoded with `enco
 
 Options are checked in the same order as in Python, and a bad one raises `sqlparse_rust.SQLParseError` with the same message. Python is loose in places and this copies it. For example `strip_comments=1` is fine but `strip_comments=None` is an error, and options it doesn't know are ignored. `right_margin` raises `NotImplementedError`, as it does in Python.
 
-Other Python threads keep running during a call, because the GIL is released.
+Other Python threads keep running while Rust works, because the GIL is released. `parse` takes it back to build the Python objects.
 
 ## What's missing
 
@@ -92,7 +92,7 @@ The `sql`, `tokens`, `lexer`, `filters` and `engine` modules aren't here. `parse
 ## Differences from python-sqlparse
 
 - A string with half a surrogate pair, such as `"\ud800"`, raises `UnicodeEncodeError`. Rust strings can't hold one. After `install_as_sqlparse()` such a string goes to Python instead, but one inside an open file still raises.
-- If you change Python's shared lexer or its grouping limits, the functions in `sqlparse_rust` won't notice. The ones that `install_as_sqlparse()` puts in place do, and hand the work back to Python.
+- If you change Python's shared lexer, its keyword tables or its grouping limits, the functions in `sqlparse_rust` won't notice. The ones that `install_as_sqlparse()` puts in place do, and hand the work back to Python.
 - `sqlparse_rust.SQLParseError` is its own class. After `install_as_sqlparse()` you get `sqlparse.exceptions.SQLParseError`, as before.
 - A few letters change case here but not in older Pythons, because Rust has newer Unicode tables. `ɤ` is one that Python 3.12 leaves alone.
 - With hundreds of nested `BEGIN` blocks, Python's error message depends on how deep your own call stack is. This package always gives the same one. The exception type is `SQLParseError` in both.
@@ -115,7 +115,7 @@ A tree comparison checks the class of every node, all of its attributes, its chi
 
 These ran on Python 3.12 on Windows. CI repeats a smaller set on Linux, and runs the last two rows on Python 3.10 and 3.14 as well. macOS, PyPy and free-threaded Python haven't been tried.
 
-Two larger suites were run with the Rust functions in place of the Python ones:
+Three larger suites were run with the Rust functions in place of the Python ones:
 
 | Suite | Result on Rust |
 |---|---|
