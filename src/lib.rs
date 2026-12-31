@@ -22,6 +22,7 @@
 //! let stmts = sqlparse_rs::parse("select * from foo").unwrap();
 //! assert_eq!(stmts[0].get_type(), "SELECT");
 //! ```
+#![forbid(unsafe_code)]
 #![warn(missing_docs)]
 
 pub mod error;
