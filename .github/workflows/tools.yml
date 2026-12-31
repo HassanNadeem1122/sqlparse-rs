@@ -1,0 +1,209 @@
+name: Tools
+
+# The tests of tools that use sqlparse, on Python and on Rust.
+on:
+  pull_request:
+    paths: [src/**, python/**, .github/workflows/tools.yml]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# With pipefail, so that a failed test run is a failed job.
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  wheel:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5
+        with:
+          python-version: "3.12"
+      - run: pip install --require-hashes --no-deps -r python/ci-requirements.txt
+      - run: maturin build --release --locked --manifest-path python/Cargo.toml --out dist
+      - uses: actions/upload-artifact@v4
+        with:
+          name: wheel
+          path: dist
+
+  stress:
+    name: Small stacks, leaks, threads
+    needs: wheel
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5
+        with:
+          python-version: "3.12"
+      - uses: actions/download-artifact@v4
+        with:
+          name: wheel
+          path: dist
+      - run: |
+          pip install -q sqlparse==0.6.1
+          pip install -q --no-index --find-links dist sqlparse-rust
+          python python/tests/stress.py
+
+  tool:
+    name: ${{ matrix.tool }}
+    needs: wheel
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - tool: django-debug-toolbar 9.0.0
+            repo: django-commons/django-debug-toolbar
+            commit: 13d974476ba20de8163258e29ea729730a9dfda1
+            install: . Django==5.2.20 pytest-django html5lib selenium tblib time-machine django-template-partials django-csp whitenoise jinja2 psycopg[binary]
+            env: "DJANGO_SETTINGS_MODULE=tests.settings DB_BACKEND=sqlite3 DB_NAME=:memory: PYTHONPATH=."
+            command: python "$GITHUB_WORKSPACE/rs/python/tests/tools_django.py" tests
+          - tool: django-silk 5.6.0
+            repo: jazzband/django-silk
+            commit: 5e88c839b65a73d1fbc4d41f9886c81c45c94eec
+            install: .[formatting] -r requirements.txt Django==5.2.20
+            env: "DB_ENGINE=sqlite3 DB_NAME=:memory:"
+            folder: project
+          - tool: pgcli 4.8.1
+            repo: dbcli/pgcli
+            commit: 409eb7364251cab9b64a4db50332e9248f9209ce
+            install: .[sshtunnel] pytest mock pytest-cov
+            tests: tests
+          - tool: litecli 1.17.1
+            repo: dbcli/litecli
+            commit: 5a774d6167685acd1de4091bf7efb8d2005b3596
+            install: . pytest mock pytest-cov
+            tests: tests
+          - tool: mycli 2.36.0
+            repo: dbcli/mycli
+            commit: 7a6a5fed87603cbdd697316c34f3cbaed1b81e2f
+            install: .[dev,all]
+            tests: mycli_test
+          - tool: sqllineage 1.5.10
+            repo: reata/sqllineage
+            commit: f5a37b53f60548f3eaddbd90ca5dcc0c80b7123f
+            install: . pytest
+            tests: tests
+          - tool: dbt-core 1.12.8
+            repo: dbt-labs/dbt-core
+            commit: 498631759e4a53b2ccf4bf5c881bf2a385056622
+            install: ./core dbt-postgres dbt-tests-adapter opentelemetry-sdk pytest pytest-mock freezegun hypothesis pytest-csv pytest-split pytest-xdist
+            tests: tests/unit
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+          path: rs
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+          repository: ${{ matrix.repo }}
+          ref: ${{ matrix.commit }}
+          path: tool
+          fetch-depth: 1
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5
+        with:
+          python-version: "3.12"
+      - uses: actions/download-artifact@v4
+        with:
+          name: wheel
+          path: dist
+      - name: Install
+        working-directory: tool
+        env:
+          SETUPTOOLS_SCM_PRETEND_VERSION: "99"
+        run: |
+          pip install -q ${{ matrix.install }} pytest
+          pip install -q sqlparse==0.6.1
+          pip install -q --no-index --find-links ../dist sqlparse-rust
+      - name: Run on Python, then on Rust
+        working-directory: tool/${{ matrix.folder }}
+        run: |
+          plugin="$GITHUB_WORKSPACE/rs/python/tests"
+          export ${{ matrix.env || 'NOTHING=1' }}
+          export PYTHONPATH="$plugin:${PYTHONPATH:-}"
+          export PYTHONHASHSEED=0
+          run() { ${{ matrix.command || format('python -m pytest -q -p tools_plugin {0}', matrix.tests) }}; }
+          TOOLS_RESULT=$RUNNER_TEMP/python.json run > python.log 2>&1 || true
+          SQLPARSE_RUST=1 TOOLS_RESULT=$RUNNER_TEMP/rust.json run > rust.log 2>&1 || true
+          TOOLS_RESULT=$RUNNER_TEMP/again.json run > again.log 2>&1 || true
+          tail -n 25 python.log
+          tail -n 25 rust.log
+          python "$plugin/tools_compare.py" $RUNNER_TEMP/python.json $RUNNER_TEMP/rust.json $RUNNER_TEMP/again.json
+
+  django:
+    name: Django 5.2.20, every test, ${{ matrix.database }}
+    needs: wheel
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        database: [SQLite, PostgreSQL, MySQL]
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_PASSWORD: ci-only
+        ports: ["5432:5432"]
+        options: --health-cmd pg_isready --health-interval 5s --health-retries 10
+      mysql:
+        image: mysql:8.4
+        env:
+          MYSQL_ROOT_PASSWORD: ci-only
+        ports: ["3306:3306"]
+        options: --health-cmd "mysqladmin ping -pci-only" --health-interval 5s --health-retries 20
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5
+        with:
+          python-version: "3.12"
+      - uses: actions/download-artifact@v4
+        with:
+          name: wheel
+          path: dist
+      - run: |
+          sudo apt-get update -qq && sudo apt-get install -qq -y libmemcached-dev gettext default-libmysqlclient-dev >/dev/null
+          git init --quiet ../django
+          git -C ../django fetch --quiet --depth 1 https://github.com/django/django 54df3f09f88092c5de84791051dbb421fce5443c
+          git -C ../django checkout --quiet FETCH_HEAD
+          pip install -q -e ../django sqlparse==0.6.1 tblib jinja2 numpy pillow argon2-cffi bcrypt docutils PyYAML pymemcache asgiref aiosmtpd "psycopg[binary,pool]" mysqlclient
+          pip install -q --no-index --find-links dist sqlparse-rust
+          cat > ../django/tests/rust_settings.py <<'S'
+          import os
+          import sqlparse_rust
+          from sqlparse.engine import FilterStack
+          from test_sqlite import *
+          sqlparse_rust.install_as_sqlparse()
+          def run(self, sql, encoding=None):
+              raise AssertionError("this call should have gone to Rust")
+          FilterStack.run = run
+          D = os.environ["D"]
+          if D != "SQLite":
+              DATABASES = {name: {
+                  "ENGINE": "django.db.backends." + ("postgresql" if D == "PostgreSQL" else "mysql"),
+                  "NAME": name, "HOST": "127.0.0.1", "PASSWORD": "ci-only",
+                  "USER": "postgres" if D == "PostgreSQL" else "root",
+                  "TEST": {"NAME": "test_django_" + name},
+              } for name in ("default", "other")}
+              if D == "PostgreSQL":
+                  DATABASES["default"]["NAME"] = "postgres"
+              else:
+                  DATABASES["default"]["NAME"] = "mysql"
+                  for one in DATABASES.values():
+                      one["TEST"].update(CHARSET="utf8mb4", COLLATION="utf8mb4_general_ci")
+          S
+      - env:
+          D: ${{ matrix.database }}
+        run: cd ../django/tests && python runtests.py --settings=rust_settings --parallel 4 2>&1 | tail -n 60

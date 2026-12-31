@@ -427,25 +427,29 @@ fn recurse(
     skip: &[Kind],
     f: &mut dyn FnMut(&mut Tree, NodeId) -> Result<()>,
 ) -> Result<()> {
-    recurse_at(t, list, skip, f, 0)
-}
-
-fn recurse_at(
-    t: &mut Tree,
-    list: NodeId,
-    skip: &[Kind],
-    f: &mut dyn FnMut(&mut Tree, NodeId) -> Result<()>,
-    depth: usize,
-) -> Result<()> {
-    if depth > MAX_BLOCK_RECURSION {
-        return Err(SqlParseError::Recursion);
+    // A loop with its own stack. Nested `BEGIN` blocks can be hundreds of
+    // levels deep here, and calls that deep overflow a small thread stack.
+    struct Level {
+        list: NodeId,
+        sublists: std::vec::IntoIter<NodeId>,
     }
-    for sg in t.sublists(list) {
-        if !kind_in(t, sg, skip) {
-            recurse_at(t, sg, skip, f, depth + 1)?;
+    let level = |t: &Tree, list| Level { list, sublists: t.sublists(list).into_iter() };
+    let mut open = vec![level(t, list)];
+    while let Some(last) = open.last_mut() {
+        let list = last.list;
+        if let Some(sg) = last.sublists.next() {
+            if !kind_in(t, sg, skip) {
+                if open.len() > MAX_BLOCK_RECURSION {
+                    return Err(SqlParseError::Recursion);
+                }
+                open.push(level(t, sg));
+            }
+        } else {
+            open.pop();
+            f(t, list)?;
         }
     }
-    f(t, list)
+    Ok(())
 }
 
 /// Wraps each bare or double-quoted name outside an identifier in its own [`Kind::Identifier`]

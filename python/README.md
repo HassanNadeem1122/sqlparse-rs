@@ -30,7 +30,7 @@ INSTALLED_APPS = [
 
 Django calls sqlparse when it reads constraints from SQLite and MySQL tables, runs a `RunSQL` script, or prints a failed test's queries for `--debug-sql`. With this app those calls run in Rust. Nothing else in the project changes, and taking the line out puts Python's version back.
 
-Django's own test suite gives the same results on both. That is 18,205 tests on SQLite, from the 5.2 branch. In that run Django called sqlparse 1,358 times and Rust answered every call.
+Django's own test suite passes on it with SQLite, PostgreSQL and MySQL. That is about 18,200 tests on each, from Django 5.2.20.
 
 Don't expect your site to feel faster. Django only calls sqlparse in the places above, and an ordinary page doesn't touch it. The reason to switch is that python-sqlparse [has ended](https://github.com/andialbrecht/sqlparse/discussions/945) and Django depends on it. This is one way to keep going with the same behaviour.
 
@@ -115,17 +115,43 @@ A tree comparison checks the class of every node, all of its attributes, its chi
 
 These ran on Python 3.12 on Windows. CI repeats a smaller set on Linux, and runs the last two rows on Python 3.10 and 3.14 as well. macOS, PyPy and free-threaded Python haven't been tried.
 
-Three larger suites were run with the Rust functions in place of the Python ones:
+### With Django
 
-| Suite | Result on Rust |
-|---|---|
-| python-sqlparse's own tests | 537 pass, the same as on Python |
-| Django 5.2 on SQLite, every test | 18,205 run, all pass or skip as they do on Python |
-| Django 5.2 on PostgreSQL, the tests around migrations and introspection | 2,342 run, every result the same as on Python |
+Every one of Django 5.2.20's own tests was run with the Rust functions in place.
 
-One of Django's tests, `test_crafted_xml_performance`, failed once in the Python run. It measures time, and the laptop was busy. It passes on its own.
+| Database | Tests run | Failed |
+|---|---:|---:|
+| SQLite | 18,205 | 0 |
+| PostgreSQL 17 | 18,205 | 0 |
+| MySQL 8.4 | 18,207 | 0 |
 
-There was no MySQL server to test with. Django's function that reads MySQL constraints was given 5,000 made-up `CHECK` clauses instead, and found the same columns with both libraries.
+Python's engine was switched off in these runs, so a call that didn't reach Rust would have failed its test. Django skips some tests on each database, as it always does.
+
+### With tools that use sqlparse
+
+These are the tools' own tests, run on Python and then on Rust. Every test had the same result on both.
+
+| Tool | Tests that pass | Calls answered by Rust |
+|---|---:|---:|
+| [pgcli](https://github.com/dbcli/pgcli) 4.8.1 | 2,685 | 9,737 |
+| [sqllineage](https://github.com/reata/sqllineage) 1.5.10 | 923 | 3,036 |
+| [mycli](https://github.com/dbcli/mycli) 2.36.0 | 5,170 | about 2,600 |
+| [litecli](https://github.com/dbcli/litecli) 1.17.1 | 228 | 476 |
+| [django-silk](https://github.com/jazzband/django-silk) 5.6.0 | 271 | about 160 |
+| [dbt-core](https://github.com/dbt-labs/dbt-core) 1.12.8, unit tests | 2,109 | 8 |
+| [django-debug-toolbar](https://github.com/django-commons/django-debug-toolbar) 9.0.0 | 350 | 1 |
+
+The last two say little. Their tests hardly touch sqlparse, and the toolbar builds its own `FilterStack`, which stays in Python. Where it says about, the number changes from run to run on Python as well.
+
+python-sqlparse's own 537 tests pass too.
+
+### Trying to break it
+
+[stress.py](https://github.com/HassanNadeem1122/sqlparse-rs/blob/main/python/tests/stress.py) sends 53 awkward shapes of SQL, up to 100,000 repeats each, through a thread with a 128 KiB stack. All 795 calls come back with a result or an exception. The first run didn't. About a thousand nested `BEGIN` blocks crashed the whole process, and that is fixed.
+
+It also makes the same calls 12,000 times and watches the memory, which stays level. Eight threads working at once for 20 seconds gave 33,533 rounds of answers with none wrong.
+
+A [workflow](https://github.com/HassanNadeem1122/sqlparse-rs/blob/main/.github/workflows/tools.yml) runs all of this again when the code changes.
 
 ## Speed
 

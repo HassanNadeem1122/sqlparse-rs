@@ -89,7 +89,7 @@ sqlparse_rust.format("select a from t", reindent=True, keyword_case="upper")
 
 They take the same arguments and raise the same errors as the originals. Splitting and formatting from Python was 26 to 40 times faster than sqlparse on ordinary input.
 
-Django can run on them. Add `"sqlparse_rust.django"` to `INSTALLED_APPS` and Django's calls to sqlparse go to Rust. Django 5.2's own test suite, 18,205 tests on SQLite, gives the same results that way. It won't make pages load faster, because Django only uses sqlparse for migrations, table inspection and the `--debug-sql` option of its test runner.
+Django can run on them. Add `"sqlparse_rust.django"` to `INSTALLED_APPS` and Django's calls to sqlparse go to Rust. Django 5.2's own test suite passes that way on SQLite, PostgreSQL and MySQL. So do the tests of seven tools that use sqlparse, such as pgcli, mycli and sqllineage. It won't make pages load faster, because Django only uses sqlparse for migrations, table inspection and the `--debug-sql` option of its test runner.
 
 You have to build the package from source for now, and [its README](python/README.md) explains how.
 
@@ -121,7 +121,7 @@ These are for Rust code calling the library, and are medians of 5 runs on one Wi
   <img alt="18,521 inputs run through Python and Rust, compared 34 ways each. 0 differences in 629,714 comparisons." src="docs/compared-light.svg" width="840">
 </picture>
 
-317 of upstream's 325 tests were ported and pass. Another two are ported and ignored, because upstream marks them as expected failures. This repo adds 97 of its own.
+317 of upstream's 325 tests were ported and pass. Another two are ported and ignored, because upstream marks them as expected failures. This repo adds 98 of its own.
 
 The main check runs Python and Rust on the same SQL and compares the tokens, the tree, the split and 30 kinds of formatting. That came to 629,714 comparisons with no differences, on generated queries, random strings and 2,513 real files from sqlfluff. It doesn't prove there are none. [TESTING.md](docs/TESTING.md) has the counts and the commands to run it yourself.
 

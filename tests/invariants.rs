@@ -278,7 +278,11 @@ fn plain_format_and_split_cannot_fail() {
 /// Runs `f` on a thread with a 1 MiB stack, the size of the main thread on
 /// Windows and the smallest default among the supported platforms.
 fn on_small_stack<T: Send + 'static>(f: impl FnOnce() -> T + Send + 'static) -> T {
-    std::thread::Builder::new().stack_size(1 << 20).spawn(f).unwrap().join().expect("no stack overflow")
+    on_stack(1 << 20, f)
+}
+
+fn on_stack<T: Send + 'static>(size: usize, f: impl FnOnce() -> T + Send + 'static) -> T {
+    std::thread::Builder::new().stack_size(size).spawn(f).unwrap().join().expect("no stack overflow")
 }
 
 fn nested(open: &str, close: &str, depth: usize) -> String {
@@ -358,4 +362,20 @@ fn nested_blocks_cannot_overflow_a_small_stack() {
             (20000, tokens, recursion),
         ]
     );
+}
+
+#[test]
+fn nested_blocks_fit_the_stack_of_an_alpine_thread() {
+    // musl gives a thread 128 KiB. At the default limits nested blocks are
+    // the only thing that goes deeper than 100 levels. A debug build needs
+    // more room for the same calls.
+    let size = if cfg!(debug_assertions) { 512 * 1024 } else { 128 * 1024 };
+    let results = on_stack(size, || {
+        [150, 989, 990, 2400].map(|n| {
+            let sql = "BEGIN ".repeat(n) + &"END ".repeat(n);
+            sqlparse_rs::parse(&sql).map(|_| ()).unwrap_err()
+        })
+    });
+    let (depth, recursion) = (SqlParseError::MaxDepth(100), SqlParseError::Recursion);
+    assert_eq!(results, [depth.clone(), depth, recursion.clone(), recursion]);
 }
