@@ -78,7 +78,7 @@ There is also `tokenize` if you only want the tokens. Every formatting option fr
 
 ## Python
 
-The [`python`](python/) folder has bindings for `split` and `format`.
+The [`python`](python/) folder has bindings for `parse`, `split` and `format`.
 
 ```python
 import sqlparse_rust
@@ -87,7 +87,11 @@ sqlparse_rust.split("select 1; select 2")
 sqlparse_rust.format("select a from t", reindent=True, keyword_case="upper")
 ```
 
-They take the same arguments and raise the same errors as the originals. There is no `parse` yet, so they can't replace sqlparse inside Django, which needs it. Called from Python they were 26 to 40 times faster than sqlparse on ordinary input. You have to build the package from source for now, and [its README](python/README.md) explains how.
+They take the same arguments and raise the same errors as the originals. Splitting and formatting from Python was 26 to 40 times faster than sqlparse on ordinary input.
+
+Django can run on them. Add `"sqlparse_rust.django"` to `INSTALLED_APPS` and Django's calls to sqlparse go to Rust. Django 5.2's own test suite, 18,205 tests on SQLite, gives the same results that way. It won't make pages load faster, because Django only uses sqlparse for migrations, table inspection and the `--debug-sql` option of its test runner.
+
+You have to build the package from source for now, and [its README](python/README.md) explains how.
 
 ## Is this the right tool?
 

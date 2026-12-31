@@ -4,7 +4,7 @@ build-backend = "maturin"
 
 [project]
 name = "sqlparse-rust"
-description = "split() and format() from python-sqlparse 0.6.1, run in Rust and checked against the original"
+description = "python-sqlparse 0.6.1 run in Rust and checked against the original, also inside Django"
 readme = "README.md"
 requires-python = ">=3.10"
 license = "BSD-3-Clause"
@@ -20,6 +20,10 @@ classifiers = [
 ]
 # The version comes from Cargo.toml.
 dynamic = ["version"]
+
+[project.optional-dependencies]
+# parse() returns python-sqlparse's own classes.
+parse = ["sqlparse==0.6.1"]
 
 [project.urls]
 Repository = "https://github.com/HassanNadeem1122/sqlparse-rs"

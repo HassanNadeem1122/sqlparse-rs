@@ -275,14 +275,6 @@ class Package(unittest.TestCase):
         self.assertEqual(sqlparse_rust.PYTHON_SQLPARSE_VERSION, sqlparse.__version__)
         self.assertRegex(sqlparse_rust.__version__, r'^\d+\.\d+\.\d+')
 
-    def test_parse_is_not_bound(self):
-        for name in ('parse', 'parsestream'):
-            self.assertFalse(hasattr(sqlparse_rust, name))
-            with self.assertRaisesRegex(AttributeError, 'split\\(\\) and format\\(\\) only'):
-                getattr(sqlparse_rust, name)
-        with self.assertRaisesRegex(AttributeError, "has no attribute 'nope'"):
-            sqlparse_rust.nope
-
     def test_signatures(self):
         self.assertEqual(sqlparse_rust.split.__text_signature__, '(sql, encoding=None, strip_semicolon=False)')
         self.assertEqual(sqlparse_rust.format.__text_signature__, '(sql, encoding=None, **options)')

@@ -2,7 +2,7 @@
 
 ## Why this library
 
-[python-sqlparse](https://github.com/andialbrecht/sqlparse) splits, parses and formats SQL without checking that it's valid. It has about 4,000 GitHub stars, and PyPI served it 128 million times in the month before this port (pypistats.org, December 2026). Django depends on it. `prepare_sql_script` uses it to split scripts and strip comments, and `format_debug_sql` uses it to print readable queries. Both are in `django/db/backends/base/operations.py`.
+[python-sqlparse](https://github.com/andialbrecht/sqlparse) splits, parses and formats SQL without checking that it's valid. It has about 4,000 GitHub stars, and PyPI served it 128 million times in the month before this port (pypistats.org, December 2026). Django depends on it. `prepare_sql_script` uses it to split scripts and strip comments, and the test runner uses it to print readable queries for `--debug-sql`.
 
 The project started in 2009. In November 2026 its author [ended maintenance](https://github.com/andialbrecht/sqlparse/discussions/945) and made 0.6.1 the last release. That's handy for a port, since the target no longer moves.
 
@@ -228,4 +228,4 @@ These are on purpose.
 - The command's encodings are exact only for the codecs listed in the guide. The East Asian ones use WHATWG tables, which differ from Python's for a few characters.
 - The API copies Python's method names, boolean arguments and lists. A design that started from Rust would use spans instead of a `String` per token, and would keep the grouping passes private.
 - All the benchmarks come from one Windows laptop.
-- The [Python bindings](../python/README.md) came after this study and have their own tests. They only cover `split` and `format`, so Django can't use them in place of python-sqlparse. Adding `parse` would mean turning the tree into Python objects, which would cost some of the speed.
+- The [Python bindings](../python/README.md) came after this study and have their own tests. They cover `parse`, `split` and `format`, and Django's test suite passes on them. `parse` turns the tree into Python objects, which costs some of the speed.

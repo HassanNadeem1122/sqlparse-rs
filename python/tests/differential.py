@@ -1,6 +1,6 @@
 """Differential test: the sqlparse_rust bindings against Python sqlparse.
 
-Usage: python python/tests/differential.py <corpus.json> [<corpus.json> ...] [--jobs N] [--show N]
+Usage: python python/tests/differential.py <corpus.json> [<corpus.json> ...] [--only parse|split|format] [--jobs N] [--show N]
 
 Each corpus is a JSON list of SQL strings, as written by
 tools/diff/corpus.py, tools/diff/fuzz_corpus.py and tools/diff/dir_corpus.py.
@@ -10,6 +10,7 @@ For every input this calls both libraries in the same process and compares:
 * split(sql, strip_semicolon=True)
 * format(sql, **options) for every option set in tools/diff/options.json
   and tools/diff/options2.json
+* parse(sql): the whole tree, as trees.py describes it
 
 A comparison passes when both return the same value, or both raise the
 same exception type with the same message. Exits non-zero on any
@@ -18,6 +19,7 @@ the sqlparse_rust wheel installed. Python sqlparse takes nearly all of the
 time, so the inputs are shared out over --jobs processes (default: one
 per CPU).
 """
+import functools
 import json
 import multiprocessing
 import os
@@ -25,6 +27,7 @@ import sys
 
 import sqlparse
 import sqlparse_rust
+from trees import describe_all
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 DIFF = os.path.join(HERE, '..', '..', 'tools', 'diff')
@@ -35,6 +38,10 @@ def load(path):
         return json.load(fh)
 
 
+def parsed(module):
+    return lambda sql: describe_all(module.parse(sql))
+
+
 def outcome(fn, *args, **kwargs):
     """What a call did: its value, or the exception it raised."""
     try:
@@ -43,22 +50,26 @@ def outcome(fn, *args, **kwargs):
         return 'raised', type(e).__name__, str(e)
 
 
-def operations():
+def operations(only=None):
     option_sets = load(os.path.join(DIFF, 'options.json')) + load(os.path.join(DIFF, 'options2.json'))
-    ops = [('split', 'split', {}), ('split strip_semicolon', 'split', {'strip_semicolon': True})]
-    return ops + [(f'format {json.dumps(o, ensure_ascii=False)}', 'format', o) for o in option_sets]
+    ops = [('parse', 'parse', {}), ('split', 'split', {}), ('split strip_semicolon', 'split', {'strip_semicolon': True})]
+    ops += [(f'format {json.dumps(o, ensure_ascii=False)}', 'format', o) for o in option_sets]
+    return [op for op in ops if only in (None, op[1])]
 
 
-def check(chunk):
+def check(chunk, only=None):
     """Compare every operation on a list of inputs. Runs in a worker."""
-    ops = operations()
+    ops = operations(only)
     stats = [[0, 0] for _ in ops]  # per operation: both raised, different
     examples = []
     for sql in chunk:
         for n, (label, name, kwargs) in enumerate(ops):
             # dict(kwargs): validate_options writes into the dict it is given.
-            expected = outcome(getattr(sqlparse, name), sql, **dict(kwargs))
-            actual = outcome(getattr(sqlparse_rust, name), sql, **dict(kwargs))
+            theirs, ours = getattr(sqlparse, name), getattr(sqlparse_rust, name)
+            if name == 'parse':
+                theirs, ours = parsed(sqlparse), parsed(sqlparse_rust)
+            expected = outcome(theirs, sql, **dict(kwargs))
+            actual = outcome(ours, sql, **dict(kwargs))
             if expected != actual:
                 stats[n][1] += 1
                 if len(examples) < 20:
@@ -78,12 +89,17 @@ def flag(argv, name, default):
 
 
 def main(argv):
+    only = None
+    if '--only' in argv:
+        i = argv.index('--only')
+        only = argv[i + 1]
+        del argv[i:i + 2]
     show = flag(argv, '--show', 3)
     jobs = flag(argv, '--jobs', os.cpu_count() or 1)
     if not argv:
         sys.exit(__doc__)
 
-    ops = operations()
+    ops = operations(only)
     assert sqlparse.__version__ == sqlparse_rust.PYTHON_SQLPARSE_VERSION, sqlparse.__version__
     print(f'sqlparse {sqlparse.__version__} against sqlparse_rust {sqlparse_rust.__version__}, '
           f'Python {sys.version.split()[0]}, {jobs} processes')
@@ -97,7 +113,7 @@ def main(argv):
             corpus = load(path)
             chunks = [corpus[i:i + 50] for i in range(0, len(corpus), 50)]
             before = sum(different)
-            for count, stats, found in pool.imap(check, chunks):
+            for count, stats, found in pool.imap(functools.partial(check, only=only), chunks):
                 for n, (both_raised, differs) in enumerate(stats):
                     checked[n] += count
                     raised[n] += both_raised

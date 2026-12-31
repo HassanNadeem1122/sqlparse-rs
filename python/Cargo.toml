@@ -4,7 +4,7 @@ version = "0.1.0"
 edition = "2021"
 # PyO3 0.30 needs 1.85. The library itself still builds on 1.82.
 rust-version = "1.85"
-description = "Python bindings for sqlparse-rs (the sqlparse-rust package): split() and format() from python-sqlparse 0.6.1"
+description = "Python bindings for sqlparse-rs (the sqlparse-rust package): parse(), split() and format() from python-sqlparse 0.6.1"
 license = "BSD-3-Clause"
 repository = "https://github.com/HassanNadeem1122/sqlparse-rs"
 # Built into a wheel by maturin; not a crates.io package.
