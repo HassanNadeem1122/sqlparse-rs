@@ -22,7 +22,7 @@ The Python bindings have their own tests, described in [python/README.md](../pyt
 cargo test --all-features
 ```
 
-That is 414 tests, counting doctests.
+That is 415 tests, counting doctests.
 
 ## Comparing with Python
 

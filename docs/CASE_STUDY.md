@@ -142,12 +142,16 @@ The reviewers found more.
 
 The benchmarks were redone as well. Early runs reported a median of 83x, because they timed Python in one long process on a laptop on battery, and Windows slows such a process to about half speed. That number was never published and those runs weren't kept. The table that was published (24x to 43x) came from the same laptop on battery and varied a lot between runs. The [method](#method) section describes how it's measured now.
 
+### A crash on Alpine Linux
+
+One more bug turned up after release. Those same `BEGIN ... END` blocks, about a thousand deep, still overflowed the stack of a thread with 128 KiB. That's what Alpine Linux gives a thread, and the older tests all ran on 1 MiB. The whole process went down, which for a web server means every request in it. The walk over nested blocks is now a loop. [stress.py](../python/tests/stress.py) tries 53 awkward shapes of SQL on a 128 KiB stack, and all 795 calls come back.
+
 ### Final count
 
-414 tests pass and 2 are ignored. 317 come from upstream and 97 were written for this port:
+415 tests pass and 2 are ignored. 317 come from upstream and 98 were written for this port:
 
 - 32 for parts of the API that upstream doesn't test
-- 10 on random input
+- 11 on random input and deep nesting
 - 22 for the command on any one operating system, plus two that only run on Windows or only on Unix
 - 19 unit tests
 - 13 doctests
