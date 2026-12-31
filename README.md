@@ -114,6 +114,8 @@ How many times faster than Python 3.12, by input:
 
 These are for Rust code calling the library, and are medians of 5 runs on one Windows laptop. The worst case found was 9x, for reindenting a list of 1,000 tuples. [BENCHMARKS.md](docs/BENCHMARKS.md) has every row and its spread.
 
+Long `IN` lists are a [known slow case](https://github.com/andialbrecht/sqlparse/issues/621) in sqlparse. With 2,000 ids, parsing took 90 ms there and 3 ms with the Rust package called from Python. Both are medians of nine runs, taken in turns on Linux on the same laptop.
+
 ## Tests
 
 <picture>
