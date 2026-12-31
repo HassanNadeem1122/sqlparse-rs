@@ -43,6 +43,31 @@ class ParseTest(unittest.TestCase):
             with self.subTest(sql=sql):
                 self.assertEqual(describe_all(sqlparse_rust.parse(sql)), describe_all(sqlparse.parse(sql)))
 
+    def test_the_comparison_notices_any_change(self):
+        """Every slot of a token and of a group, changed one at a time."""
+        changes = {
+            'value': 'other', 'normalized': 'OTHER', 'ttype': T.Error, 'is_keyword': None, 'is_group': None,
+            'is_whitespace': None, 'is_newline': None, 'parent': None,
+        }
+        self.assertEqual(set(sqlparse.sql.Token.__slots__), set(changes))
+        self.assertEqual(sqlparse.sql.TokenList.__slots__, 'tokens')
+        sql = 'select a.b from t'
+        expected = describe(sqlparse_rust.parse(sql)[0])
+        for name, value in changes.items():
+            statement = sqlparse_rust.parse(sql)[0]
+            group = statement.tokens[2]
+            # A leaf has no children to walk, so only a group can change is_group.
+            token = group if name == 'is_group' else group.tokens[0]
+            setattr(token, name, not getattr(token, name) if name.startswith('is_') else value)
+            with self.subTest(slot=name):
+                self.assertNotEqual(describe(statement), expected)
+        statement = sqlparse_rust.parse(sql)[0]
+        statement.tokens[2].tokens.reverse()
+        self.assertNotEqual(describe(statement), expected)
+        statement = sqlparse_rust.parse(sql)[0]
+        statement.tokens[2].__class__ = sqlparse.sql.Function
+        self.assertNotEqual(describe(statement), expected)
+
     def test_returns_what_python_returns(self):
         statements = sqlparse_rust.parse('select 1; select 2')
         self.assertIs(type(statements), tuple)

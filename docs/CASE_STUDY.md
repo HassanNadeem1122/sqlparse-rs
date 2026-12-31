@@ -228,4 +228,4 @@ These are on purpose.
 - The command's encodings are exact only for the codecs listed in the guide. The East Asian ones use WHATWG tables, which differ from Python's for a few characters.
 - The API copies Python's method names, boolean arguments and lists. A design that started from Rust would use spans instead of a `String` per token, and would keep the grouping passes private.
 - All the benchmarks come from one Windows laptop.
-- The [Python bindings](../python/README.md) came after this study and have their own tests. They only cover `split` and `format`, so Django can't use them in place of python-sqlparse. Adding `parse` would mean turning the tree into Python objects, which would cost some of the speed.
+- The [Python bindings](../python/README.md) came after this study and have their own tests. They cover `parse`, `split` and `format`, and Django's test suite passes on them. `parse` turns the tree into Python objects, which costs some of the speed.

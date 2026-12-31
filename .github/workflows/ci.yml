@@ -140,9 +140,22 @@ jobs:
         run: |
           maturin build --release --locked --manifest-path python/Cargo.toml --out dist
           pip install --no-index --find-links dist sqlparse-rust
-      - name: Options, inputs and errors against Python sqlparse
+      - name: Install Django and pytest, pinned by hash
+        run: pip install --require-hashes --no-deps -r python/ci-test-requirements.txt
+      - name: Options, inputs, errors and trees against Python sqlparse
         run: python -m unittest discover -s python/tests -v
-      - name: Differential test of split and format
+      - name: Python sqlparse's own tests, run on the Rust functions
+        env:
+          PYTHONPATH: ../upstream:python/tests
+        run: python -m pytest -q -p upstream_plugin ../upstream/tests
+      - name: Django's own tests that touch SQL, with sqlparse in Rust
+        run: |
+          git clone --quiet --depth 1 --branch 5.2.20 https://github.com/django/django ../django
+          cd ../django/tests
+          PYTHONPATH="$GITHUB_WORKSPACE/../upstream:$GITHUB_WORKSPACE/python/tests" \
+            python runtests.py --settings=django_rust_settings \
+            backends introspection inspectdb schema migrations test_runner test_utils
+      - name: Differential test of parse, split and format
         run: |
           python tools/diff/corpus.py ../upstream 3000
           python tools/diff/fuzz_corpus.py fuzz.json 4000 7
