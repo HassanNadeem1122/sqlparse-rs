@@ -14,6 +14,8 @@ cargo test --all-features
 
 If you touched how SQL is read or written, run the comparison with Python too. [TESTING.md](docs/TESTING.md) has the commands, and CI runs a smaller version on every push.
 
-If you add a number to the docs, include the command that produces it.
+If you add a number to the docs, include the command that produces it. If people will notice your change, add a line to [CHANGELOG.md](CHANGELOG.md).
+
+One person looks after this, so a review can take a few days. Everyone here follows the [code of conduct](CODE_OF_CONDUCT.md).
 
 Contributions are under the project's BSD 3-Clause license.

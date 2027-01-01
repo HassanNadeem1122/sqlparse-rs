@@ -4,9 +4,7 @@
 [![Rust 1.82+](https://img.shields.io/badge/rust-1.82%2B-orange)](#install)
 [![License: BSD-3-Clause](https://img.shields.io/badge/license-BSD--3--Clause-blue)](LICENSE)
 
-[Guide](docs/GUIDE.md) | [Benchmarks](docs/BENCHMARKS.md) | [Use it from Python](python/README.md)
-
-Python's [sqlparse](https://github.com/andialbrecht/sqlparse), rewritten in Rust. It splits SQL scripts, formats queries and parses them into a tree.
+[Guide](docs/GUIDE.md) | [Use it from Python](python/README.md) | [Benchmarks](docs/BENCHMARKS.md) | [Testing](docs/TESTING.md) | [Changelog](CHANGELOG.md)
 
 <picture>
   <source media="(prefers-reduced-motion: reduce)" srcset="docs/speed-still.png">
@@ -14,6 +12,10 @@ Python's [sqlparse](https://github.com/andialbrecht/sqlparse), rewritten in Rust
 </picture>
 
 Each square is a millisecond, and the picture runs at real speed. Both are formatting the same 500 `INSERT` statements.
+
+## What is sqlparse-rs?
+
+It's Python's [sqlparse](https://github.com/andialbrecht/sqlparse), rewritten in Rust. It splits SQL scripts into statements, formats queries and parses them into a tree.
 
 Django uses sqlparse, and in 2026 its author stopped maintaining it. I ported the last release, 0.6.1, and ran both on 18,521 pieces of SQL without finding a difference in the output.
 
@@ -31,6 +33,13 @@ WHERE o.total > 100
   AND u.active = 1
 ORDER BY name
 ```
+
+## Why use it
+
+- **It gives the same result as Python.** Names, options and even the odd corners match, so you can move code over without rewriting it.
+- **It's a lot faster.** The [numbers](#speed) are further down.
+- **It doesn't mind broken SQL.** Half a query, a typo or a dialect it doesn't know is fine.
+- **It has no unsafe code.** The library forbids it, and depends only on the regex crates.
 
 ## Install
 
@@ -96,6 +105,15 @@ Add `"sqlparse_rust.django"` to `INSTALLED_APPS` and Django uses it too. Django 
 
 On ordinary input the Rust library was 27 to 56 times faster than Python 3.12 on my laptop. The worst case I found was 9 times, for a list of 1,000 tuples. Calling it from Python was 26 to 40 times faster. [BENCHMARKS.md](docs/BENCHMARKS.md) has all the numbers.
 
+## Requirements
+
+| | |
+|---|---|
+| The library | Rust 1.82 or newer |
+| The `sqlformat` command | Rust 1.88 or newer |
+| The Python package | Python 3.10 or newer, and Rust 1.85 or newer to build it |
+| Systems | CI runs on Linux, Windows and macOS |
+
 ## When to use something else
 
 sqlparse never checks if your SQL is valid. That's handy for splitting scripts or tidying up logs, but if you need errors on bad SQL, use [sqlparser-rs](https://github.com/apache/datafusion-sqlparser-rs). [sqlglot](https://github.com/tobymao/sqlglot) translates between dialects, and [sqlfluff](https://github.com/sqlfluff/sqlfluff) and [sqruff](https://github.com/quarylabs/sqruff) are linters.
@@ -104,10 +122,22 @@ sqlparse never checks if your SQL is valid. That's handy for splitting scripts o
 
 [Claude Code](https://claude.com/claude-code) wrote the code and the tests, so every push is compared against the Python version. [TESTING.md](docs/TESTING.md) explains the checks, and the [case study](docs/CASE_STUDY.md) covers what went wrong on the way.
 
+## Documentation
+
+| | |
+|---|---|
+| [Guide](docs/GUIDE.md) | Splitting, formatting and parsing with examples, and a table for people coming from Python |
+| [Python package](python/README.md) | Installing it, using it in Django, and what it does differently |
+| [Testing](docs/TESTING.md) | What is compared with Python, and how to run it yourself |
+| [Benchmarks](docs/BENCHMARKS.md) | All the numbers and how they were measured |
+| [Case study](docs/CASE_STUDY.md) | How the port was made and the bugs found on the way |
+
 ## Contributing
 
-If some SQL comes out differently than in Python, please [open an issue](https://github.com/HassanNadeem1122/sqlparse-rs/issues/new/choose). Setup is in [CONTRIBUTING.md](CONTRIBUTING.md).
+If some SQL comes out differently than in Python, please [open an issue](https://github.com/HassanNadeem1122/sqlparse-rs/issues/new/choose). Setup is in [CONTRIBUTING.md](CONTRIBUTING.md), and everyone follows the [code of conduct](CODE_OF_CONDUCT.md).
+
+If some SQL crashes it or makes it hang, don't open an issue. [SECURITY.md](SECURITY.md) says where to write.
 
 ## License
 
-BSD 3-Clause, the same as python-sqlparse. The token rules, keyword tables and test cases come from there. See [LICENSE](LICENSE) and [AUTHORS](AUTHORS).
+BSD 3-Clause, the same as python-sqlparse. The token rules, keyword tables and test cases come from there. See [LICENSE](LICENSE), [NOTICE](NOTICE) and [AUTHORS](AUTHORS).
