@@ -368,6 +368,19 @@ impl Tree {
         s
     }
 
+    /// `str(node).endswith('\n')`, without building the string.
+    pub(crate) fn ends_with_newline(&self, id: NodeId) -> bool {
+        let mut stack = vec![id];
+        while let Some(id) = stack.pop() {
+            if self.is_group(id) {
+                stack.extend_from_slice(self.children(id));
+            } else if !self.value(id).is_empty() {
+                return self.value(id).ends_with('\n');
+            }
+        }
+        false
+    }
+
     /// Insert `token` at `idx` in `parent`'s children and set its parent.
     pub(crate) fn insert_at(&mut self, parent: NodeId, idx: usize, token: NodeId) {
         self.n_mut(token).parent = Some(parent);

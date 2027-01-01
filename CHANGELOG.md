@@ -18,6 +18,7 @@ Version numbers follow [semantic versioning](https://semver.org). Output that ch
 ### Changed
 
 - The library forbids unsafe code.
+- Reindenting a long list of tuples or function calls inside a function call no longer slows down with the square of its length. A long `IN` list of tuples takes about half the time it did.
 
 ## 0.1.0 (23 December 2026)
 

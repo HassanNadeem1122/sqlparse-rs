@@ -33,10 +33,18 @@ fn is_line_break(c: char) -> bool {
     matches!(c, '\n' | '\r' | '\x0b' | '\x0c' | '\x1c' | '\x1d' | '\x1e' | '\u{85}' | '\u{2028}' | '\u{2029}')
 }
 
+/// [`is_line_break`] for an ASCII byte.
+#[inline]
+fn is_ascii_line_break(b: u8) -> bool {
+    (b'\n'..=b'\r').contains(&b) || (0x1c..=0x1e).contains(&b)
+}
+
 /// True if `str.splitlines()` would find a line break anywhere in `s`.
 pub(crate) fn has_line_break(s: &str) -> bool {
     if s.is_ascii() {
-        s.bytes().any(|b| is_line_break(b as char))
+        // Checking a block at a time lets the compiler use vector
+        // instructions. Deep indents make this string long.
+        s.as_bytes().chunks(64).any(|block| block.iter().fold(false, |found, &b| found | is_ascii_line_break(b)))
     } else {
         s.chars().any(is_line_break)
     }
@@ -153,7 +161,12 @@ pub fn split_unquoted_newlines(text: &str) -> Vec<&str> {
             }
             pos += 1;
         } else {
-            while pos < length && !matches!(b[pos], b'\r' | b'\n' | b'\'' | b'"') {
+            let special = |&c: &u8| matches!(c, b'\r' | b'\n' | b'\'' | b'"');
+            // Whole blocks first. Deep indents make long runs of spaces.
+            while b.get(pos..pos + 32).is_some_and(|block| !block.iter().fold(false, |found, c| found | special(c))) {
+                pos += 32;
+            }
+            while pos < length && !special(&b[pos]) {
                 pos += 1;
             }
         }
