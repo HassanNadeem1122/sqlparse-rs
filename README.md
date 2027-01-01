@@ -103,7 +103,7 @@ Add `"sqlparse_rust.django"` to `INSTALLED_APPS` and Django uses it too. Django 
 
 ## Speed
 
-On ordinary input the Rust library was 27 to 56 times faster than Python 3.12 on my laptop. The worst case I found was 9 times, for a list of 1,000 tuples. Calling it from Python was 26 to 40 times faster. [BENCHMARKS.md](docs/BENCHMARKS.md) has all the numbers.
+On ordinary input the Rust library was 27 to 56 times faster than Python 3.12 on my laptop. The worst case I found was 9 times, for a list of 1,000 tuples, and that case is about twice as fast now. On a Linux server it was 29 to 51 times faster, and 19 at worst. Calling it from Python was 26 to 40 times faster. [BENCHMARKS.md](docs/BENCHMARKS.md) has all the numbers.
 
 ## Requirements
 
