@@ -113,7 +113,7 @@ Each comparison makes the same call to both libraries and expects the same resul
 
 A tree comparison checks the class of every node, all of its attributes, its children and which node its parent link points at.
 
-These ran on Python 3.12 on Windows. CI repeats a smaller set on Linux, and runs the last two rows on Python 3.10 and 3.14 as well. macOS, PyPy and free-threaded Python haven't been tried.
+These ran on Python 3.12 on Windows. CI repeats a smaller set on Linux and on an Intel Mac. On Linux it also runs the last two rows on Python 3.10 and 3.14. Macs with Apple chips, PyPy and free-threaded Python haven't been tried.
 
 ### With Django
 

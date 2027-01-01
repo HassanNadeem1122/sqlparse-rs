@@ -179,6 +179,40 @@ jobs:
           pip install --no-index --find-links dist sqlparse-rust
           python -m unittest discover -s python/tests -v
 
+  python-macos:
+    name: Python bindings on macOS
+    # Intel for the same reason as above. The wheel for arm64 isn't covered.
+    runs-on: macos-26-intel
+    env:
+      PYTHONPATH: ../upstream
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - uses: dtolnay/rust-toolchain@d915a31d3cb64096b97269d1c7dd6373c82e7d31 # master
+        with:
+          toolchain: stable
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5
+        with:
+          python-version: "3.12"
+      - name: Fetch python-sqlparse at the commit the port targets
+        run: |
+          git clone https://github.com/andialbrecht/sqlparse ../upstream
+          git -C ../upstream checkout 7d5bbe37a381913c2e86c135833ce4329c642cd0
+      - name: Install maturin, pinned by hash
+        run: pip install --require-hashes --no-deps -r python/ci-requirements.txt
+      - name: Build the wheel and install it
+        run: |
+          maturin build --release --locked --manifest-path python/Cargo.toml --out dist
+          pip install --no-index --find-links dist sqlparse-rust
+      - name: Options, inputs, errors and trees against Python sqlparse
+        run: python -m unittest discover -s python/tests -v
+      - name: Differential test of parse, split and format
+        run: |
+          python tools/diff/corpus.py ../upstream 3000
+          python tools/diff/fuzz_corpus.py fuzz.json 4000 7
+          python python/tests/differential.py tools/diff/corpus.json fuzz.json
+
   deny:
     name: licences and advisories
     runs-on: ubuntu-latest
