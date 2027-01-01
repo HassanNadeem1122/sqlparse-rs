@@ -9,6 +9,7 @@ Version numbers follow [semantic versioning](https://semver.org). Output that ch
 - `parse` in the Python package. It returns python-sqlparse's own classes, so code that walks the tree keeps working.
 - `install_as_sqlparse()`, and a Django app that calls it. Django's own tests pass with it on SQLite, PostgreSQL and MySQL.
 - CI that runs the tests of seven tools that use sqlparse, with the Rust functions in place.
+- CI builds the Python wheel on an Intel Mac and tests it there.
 
 ### Fixed
 
