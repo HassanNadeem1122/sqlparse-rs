@@ -206,7 +206,16 @@ These come from upstream's denial-of-service tests. When Python rejects one, Rus
 | 15,000 columns | 35x (split) | 51x (tokenize) |
 | 1,000 tuples in an IN list | 9x (format_reindent) | 74x (tokenize) |
 
-The weakest result is reindenting `WHERE (a, b) IN ((1, 2), (2, 4), ...)`. The list stays on one line, and to place each tuple the filter measures everything before it on that line. Python does the same. So the work grows with the square of the list. With the token limit off, Rust took 58 ms for 1,000 tuples, 221 ms for 2,000 and 976 ms for 4,000, in an earlier run on battery. The default limit of 10,000 tokens stops it before 2,000 tuples. Caching the line width would fix it but might change the output, so it hasn't been done.
+The weakest result is reindenting `WHERE (a, b) IN ((1, 2), (2, 4), ...)`. Each tuple puts its second value on a new line, indented a bit further than the one before. So 1,000 tuples come out as 3.6 MB, nearly all of it spaces, and the output grows with the square of the list. Python prints the same, so that can't change. The default limit of 10,000 tokens stops it before 2,000 tuples.
+
+An earlier version of this page blamed something else. It said the list stays on one line and gets measured again for every tuple. That's true for tuples inside a function call, like `f((1, 2), (2, 4), ...)`, and it was slow there. Both are faster since the table above was made. On the same laptop, the time in milliseconds went like this.
+
+| 1,000 tuples | Before | After |
+|---|---:|---:|
+| in an `IN` list | 69.8 | 33.0 |
+| in a function call | 154.7 | 13.4 |
+
+These are medians of 9 runs, old and new in turns. The laptop was slower that day than when the table was made, so only compare them with each other. The filter now remembers how wide a line is up to the group it's working on, and how long its own indents are. The output didn't change in 931,513 comparisons with Python's saved results. 6,000 deeply nested queries also came out the same from the old and the new version, each under 38 sets of options.
 
 ### What made the lexer faster
 

@@ -246,7 +246,7 @@ fn finish_statement(
     // With an output filter, Python's statement holds a generator that
     // serialization already used up, so it reads "".
     if stmtprocess.iter().any(|f| matches!(f, StmtFilter::Reindent(_))) {
-        let ends_nl = postprocess.is_empty() && stmt.to_string().ends_with('\n');
+        let ends_nl = postprocess.is_empty() && stmt.tree.ends_with_newline(stmt.root);
         for f in stmtprocess.iter_mut() {
             if let StmtFilter::Reindent(r) = f {
                 r.last_stmt_ends_nl = Some(ends_nl);
