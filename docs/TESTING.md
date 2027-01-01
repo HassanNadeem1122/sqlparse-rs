@@ -5,7 +5,7 @@
 | Check | Result |
 |---|---|
 | Upstream's pytest suite, ported to Rust | 319 of 325 test functions ported. 317 pass and 2 are ignored, which upstream marks `xfail` |
-| Tests written for this port | 97 pass |
+| Tests written for this port | 98 pass |
 | Generated SQL and upstream's own test strings, 4,008 inputs | 136,272 comparisons, 0 differences |
 | Random strings, 12,000 inputs | 408,000 comparisons, 0 differences |
 | Real SQL from sqlfluff's fixtures for 28 dialects, 2,513 files | 85,442 comparisons, 0 differences |
