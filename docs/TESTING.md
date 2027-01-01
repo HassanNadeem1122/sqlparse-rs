@@ -58,6 +58,8 @@ python tools/bench/run_all.py target/release/examples/bench > results.json
 python tools/bench/report.py results.json
 ```
 
+The Benchmarks workflow does the same on a Linux runner. Start it by hand from the Actions tab. It prints the tables and every sample.
+
 `tools/bench/chart.py` draws the pictures in the READMEs. Two smaller tools look at other things. `cargo run --release --example probe` shows how parsing and formatting scale, and this one measures peak memory:
 
 ```sh

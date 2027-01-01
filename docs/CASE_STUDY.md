@@ -182,6 +182,8 @@ By input, each the median of 5 paired runs:
 
 Across these 30 cells the port is 27 to 56 times faster, with a median of 37. [BENCHMARKS.md](BENCHMARKS.md) has all 55 rows with times and spread, and [bench_results.json](bench_results.json) has every sample.
 
+The same files on a [Linux server](BENCHMARKS.md#linux-server) gave 29 to 51 times, with a median of 35. That run used newer code and a newer compiler.
+
 The largest file does best because Python slows down on it. Going from 500 to 4,000 INSERTs is 8.1 times the text. Python took 11.3 times as long to parse it and 12.9 times as long to reindent it, while Rust took 9.0 and 8.0. Nobody looked into why.
 
 ### Method
@@ -240,5 +242,5 @@ These are on purpose.
 - Everything was compared with sqlparse 0.6.1 on Python 3.12 only.
 - The command's encodings are exact only for the codecs listed in the guide. The East Asian ones use WHATWG tables, which differ from Python's for a few characters.
 - The API copies Python's method names, boolean arguments and lists. A design that started from Rust would use spans instead of a `String` per token, and would keep the grouping passes private.
-- All the benchmarks come from one Windows laptop.
+- The benchmarks come from two machines, a Windows laptop and a Linux server at GitHub. Nothing was timed on a Mac or on an ARM processor.
 - The [Python bindings](../python/README.md) came after this study and have their own tests. They cover `parse`, `split` and `format`, and Django's test suite passes on them. `parse` turns the tree into Python objects, which costs some of the speed.
